@@ -1,0 +1,30 @@
+# The leak guard (docs/03-leak-prevention.md), on every push and pull request. Linux only: cheap, so it always runs.
+# Order matters: the canary first (a guard that can't catch its own plants proves nothing), then the pin, then the scans.
+name: Leak guard
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0            # the history scan needs every commit; a shallow clone fails it on purpose
+      - name: Canary (every check must catch a planted fake)
+        run: python3 -I tools/guard/app_guard.py canary
+      - name: Pin (the copy of Open's guard is Open's file at the pinned commit)
+        run: |
+          C=$(python3 -I -c "import json;print(json.load(open('tools/guard/PIN.json'))['commit'])")
+          git init -q "$RUNNER_TEMP/open"
+          git -C "$RUNNER_TEMP/open" fetch -q --depth 1 https://github.com/suhaasnara/chess-lab-open "$C"
+          git -C "$RUNNER_TEMP/open" checkout -q FETCH_HEAD
+          python3 -I tools/guard/app_guard.py pin "$RUNNER_TEMP/open"
+      - name: Repo scan (every file)
+        run: python3 -I tools/guard/app_guard.py repo
+      - name: History scan (every commit, blob, path and email)
+        run: python3 -I tools/guard/app_guard.py history

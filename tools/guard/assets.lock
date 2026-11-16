@@ -1,0 +1,4 @@
+{
+  "_about": "Every binary file in this repo (images, PDFs, fonts...), with its SHA-256 and where it came from. app_guard.py fails on a binary file that isn't listed here, or whose bytes changed: this is what keeps re-saved or hand-copied artwork out. Add an entry in the same PR as the file, with its source (an Open path at a commit, or the script that generates it).",
+  "files": {}
+}

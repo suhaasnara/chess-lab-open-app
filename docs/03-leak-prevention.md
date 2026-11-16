@@ -67,8 +67,8 @@ isn't known:
 | Scan | What it reads | Tool |
 | --- | --- | --- |
 | **Repo scan** | every file in the working tree | `privacy_guard.py` (Open's checks) + `app_guard.py` (§1, §2) |
-| **History scan** **(new)** | every blob of every commit on every branch, and every commit message and author | `tools/guard/scan_history.py`: `git rev-list --objects --all` → each blob through the same checks |
-| **Build scan** **(new)** | the built app: `App.app` and the watch app inside it (`App.app/Watch/…`), every file | `tools/guard/scan_build.py` (macOS): text through the guard; binary plists via `plutil -convert xml1`; executables (Mach-O) via `strings -a`; asset catalogs (`.car`) via `assetutil --info` (asset names); the bundled site as Open's `--build` mode; and a manifest check: the bundle may only hold the file kinds we expect |
+| **History scan** **(new)** | every blob of every commit on every branch, and every commit message and author | `app_guard.py history`: `git rev-list --objects --all` → each blob through the same checks; every path ever committed against the banned paths |
+| **Build scan** **(new)** | the built app: `App.app` and the watch app inside it (`App.app/Watch/…`), every file | `app_guard.py build` (plain Python, so the canary can test it on Linux too): text files through every check; binary plists decoded (`plistlib`); executables (Mach-O) and asset catalogs (`.car`) by their text runs, like `strings`; the bundled site with Open's checks; the app's settings in the built `Info.plist`s; and a manifest check: the bundle may only hold the file kinds we expect. PR 8 adds `assetutil --info` for asset names, on the Mac |
 
 **Why the history scan matters.** Deleting a leaked file in a later commit doesn't remove it: anyone can read the old
 commit once the repo is public. Because this repo starts **private**, a leak caught by the history scan can still be
@@ -83,10 +83,11 @@ upload.
 A guard that crashes, skips a folder or has an empty list would print nothing and pass. The canary test proves, on every
 run, that each check still fires:
 
-1. Each list carries one **canary entry**: a made-up token that means nothing (for example a host under the reserved
-   `.invalid` domain, a bundle id under `com.example`, a nonsense name, the bytes of a small made-up file). Open's own
-   lists get canary entries too (a small PR in Open), so the pinned guard can be tested the same way.
-2. `tools/guard/canary.py` builds a scratch folder and plants one item per check: a canary host in a Swift string, a
+1. Each list gets one **canary entry** at run time: a made-up token that means nothing (for example a host under the
+   reserved `.invalid` domain, a bundle id under `com.example`, a nonsense name, the bytes of a small made-up file).
+   Open's lists in the pinned copy get theirs the same way, as Open's own `tests/guard_test.py` does, so Open needs no
+   change; the pin check proves the real lists are Open's, and a size check catches a truncated list.
+2. `app_guard.py canary` builds scratch folders and plants one item per check: a canary host in a Swift string, a
    canary id inside a longer id, a canary name inside a `\u`-escaped JSON string, the canary file under a new name, the
    same bytes inlined as a `data:` URI, an image missing from `assets.lock`, an unknown file type, a fake private-key
    block, a commit by a non-noreply email (in a scratch git repo), and a canary token inside a binary's text.
