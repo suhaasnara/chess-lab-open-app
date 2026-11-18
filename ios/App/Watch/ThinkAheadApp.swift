@@ -10,11 +10,13 @@ import ThinkAheadKit
 struct ThinkAheadApp: App {
     @StateObject private var store = Store.shared
     @AppStorage(WatchSettings.welcomed) private var welcomed = false
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
-            if welcomed { HomeView().environmentObject(store) } else { FirstLaunch { welcomed = true } }
+            if welcomed { HomeView().environmentObject(store).environmentObject(store.sync) } else { FirstLaunch { welcomed = true } }
         }
+        .onChange(of: phase) { _, p in if p == .active { store.sync.flush() } }   // send what waits each time it opens
     }
 }
 
@@ -38,6 +40,7 @@ struct FirstLaunch: View {
 /// W1: the sets, each with what's waiting in it, Settings, and where progress stands.
 struct HomeView: View {
     @EnvironmentObject var store: Store
+    @EnvironmentObject var sync: Sync
     @AppStorage(WatchSettings.tacticsRange) private var range = "near"
     @AppStorage(WatchSettings.calcMode) private var calcMode = "play"
     @AppStorage(WatchSettings.blindPlies) private var plies = 4
@@ -81,10 +84,13 @@ struct HomeView: View {
         }
     }
 
-    /// Where progress stands, in plain words. Until the iPhone sync (PR 12) it is always on this watch.
+    /// Where progress stands, in plain words (W1): on this watch only, waiting for the iPhone, or synced.
     private var footer: String {
         let n = store.progress.log.count
-        return n == 0 ? "Progress on this watch" : "Progress on this watch · \(n) result\(n == 1 ? "" : "s")"
+        guard sync.companion else { return "Progress on this watch" }
+        if n > 0 { return "\(n) result\(n == 1 ? "" : "s") waiting for your iPhone" }
+        guard let at = sync.syncedAt else { return "Open Think Ahead on your iPhone to sync" }
+        return "Synced with iPhone " + at.formatted(.relative(presentation: .named))
     }
 
     private func row(_ title: String, _ count: String, _ sub: String?) -> some View {

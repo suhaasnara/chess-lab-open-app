@@ -1,0 +1,142 @@
+import Foundation
+import Capacitor
+import WatchConnectivity
+
+/*
+ WatchBridge v2 (docs/01-design.md §2.3): the bridge between the site running in this app (Chess Lab Open's
+ shared/native.js watchSync) and the Apple Watch app. Brought over from the private app's bridge
+ (tools/import_private_swift.py); v2 reverses the direction of the puzzles: the watch has its own sets and progress.
+
+ Watch -> site: the watch sends each result with transferUserInfo (queued by watchOS, delivered in order, even hours
+ later). Results are kept in a file here first ("pending"), then offered to the site: getPending() returns them, the
+ site records each one with its own code and calls ack({rids}) for the ones it has recorded. A "results" event tells an
+ open page that new ones arrived. Nothing is lost if the page isn't loaded: results wait in the file until acked.
+ A result can arrive twice (the watch sends again what isn't confirmed); the site records each rid once.
+
+ Site -> watch: sendState({json}) hands the site's merged progress (kind "state") to transferFile. A newer state
+ replaces one still waiting, so the watch never gets an old one after a new one.
+*/
+@objc(WatchBridgePlugin)
+public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
+    public let identifier = "WatchBridgePlugin"
+    public let jsName = "WatchBridge"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getPending", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ack", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sendState", returnType: CAPPluginReturnPromise)
+    ]
+
+    private let queue = DispatchQueue(label: "thinkahead.watchbridge")
+
+    private var pendingURL: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("watch-pending.json")
+    }
+
+    override public func load() {
+        if WCSession.isSupported() {
+            WCSession.default.delegate = self
+            WCSession.default.activate()
+        }
+    }
+
+    // MARK: pending results (a JSON array of result objects, each with a unique "rid")
+
+    private func readPending() -> [[String: Any]] {
+        guard let data = try? Data(contentsOf: pendingURL),
+              let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
+        return arr
+    }
+
+    private func writePending(_ arr: [[String: Any]]) {
+        if let data = try? JSONSerialization.data(withJSONObject: arr) {
+            try? data.write(to: pendingURL, options: .atomic)
+        }
+    }
+
+    // MARK: methods called by the site
+
+    @objc func status(_ call: CAPPluginCall) {
+        guard WCSession.isSupported() else { call.resolve(["supported": false, "paired": false, "installed": false]); return }
+        let s = WCSession.default
+        call.resolve([
+            "supported": true,
+            "activated": s.activationState == .activated,
+            "paired": s.isPaired,
+            "installed": s.isWatchAppInstalled,
+            "reachable": s.isReachable,
+            "outstandingFiles": s.outstandingFileTransfers.count
+        ])
+    }
+
+    @objc func getPending(_ call: CAPPluginCall) {
+        queue.async { call.resolve(["results": self.readPending()]) }
+    }
+
+    @objc func ack(_ call: CAPPluginCall) {
+        let rids = Set((call.getArray("rids") as? [String]) ?? [])
+        queue.async {
+            let left = self.readPending().filter { !rids.contains(($0["rid"] as? String) ?? "") }
+            self.writePending(left)
+            call.resolve(["left": left.count])
+        }
+    }
+
+    @objc func sendState(_ call: CAPPluginCall) {
+        guard let json = call.getString("json") else { call.reject("json missing"); return }
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated else {
+            call.resolve(["sent": false, "why": "not activated"]); return
+        }
+        let s = WCSession.default
+        guard s.isPaired, s.isWatchAppInstalled else {
+            call.resolve(["sent": false, "why": s.isPaired ? "watch app not installed" : "no watch paired"]); return
+        }
+        // one state in flight at a time: an older one still waiting is replaced by this one
+        for t in s.outstandingFileTransfers where (t.file.metadata?["kind"] as? String) == "state" {
+            t.cancel()
+            try? FileManager.default.removeItem(at: t.file.fileURL)
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("state-\(UUID().uuidString).json")
+        do {
+            try Data(json.utf8).write(to: url, options: .atomic)
+            s.transferFile(url, metadata: ["kind": "state"])
+            call.resolve(["sent": true, "bytes": json.utf8.count])
+        } catch {
+            call.reject("could not write the state: \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: WCSessionDelegate
+
+    public func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+    public func sessionDidBecomeInactive(_ session: WCSession) {}
+    public func sessionDidDeactivate(_ session: WCSession) { WCSession.default.activate() }
+
+    /// A state reached the watch (or failed for good): its temporary file is no longer needed.
+    public func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+        try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+    }
+
+    public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        guard (userInfo["kind"] as? String) == "result", let rid = userInfo["rid"] as? String else { return }
+        queue.async {
+            var arr = self.readPending()
+            if !arr.contains(where: { ($0["rid"] as? String) == rid }) {
+                arr.append(userInfo)
+                self.writePending(arr)
+            }
+            let n = arr.count
+            DispatchQueue.main.async { self.notifyListeners("results", data: ["count": n], retainUntilConsumed: true) }
+        }
+    }
+}
+
+/* The app's main screen: Capacitor's view controller plus this app's own plugin, registered before the page loads, so
+   window.Capacitor.Plugins.WatchBridge is there from the first script. */
+class ThinkAheadViewController: CAPBridgeViewController {
+    override open func capacitorDidLoad() {
+        bridge?.registerPluginInstance(WatchBridgePlugin())
+    }
+}
