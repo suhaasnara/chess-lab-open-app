@@ -1,0 +1,51 @@
+# The iPhone app on a GitHub macOS runner: an unsigned simulator build of Open (pinned, tools/open-pin.json) inside the
+# app, the build scan on the exact .app, the network check, and a screenshot of the app running in the simulator.
+# No Apple account, no signing, nothing installed anywhere but the runner's simulator.
+# Run by hand (Actions → App build → Run workflow): while this repo is private, macOS minutes count 10× against the
+# free quota (docs/03-leak-prevention.md §6). Once the repo is public it can run on every pull request.
+name: App build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Open, as pinned, into www/
+        run: python3 -I tools/fetch_open.py
+      - run: npx cap sync ios
+      - run: xcodebuild -version
+      - name: Simulator build (no signing)
+        run: |
+          set -o pipefail   # without it, a failed build piped into tail still passes
+          # No -sdk: it would force the embedded watch target onto iOS and break the build.
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: Canary, then the build scan on the built app
+        run: |
+          python3 -I tools/guard/app_guard.py canary
+          python3 -I tools/guard/app_guard.py build build/DerivedData/Build/Products/Debug-iphonesimulator/App.app
+      - name: Network (the APIs Open calls allow the app's origin)
+        run: python3 -I tools/check_network.py
+      - name: Run it in a simulator and take a screenshot
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -I -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/DerivedData/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" com.suhaasnarayanan.chessopen
+          sleep 20
+          mkdir -p build/out && xcrun simctl io "$UDID" screenshot build/out/today.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-screenshot
+          path: build/out/
+          retention-days: 14

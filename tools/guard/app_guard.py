@@ -23,9 +23,11 @@ Commands (all fail closed: a crash, an unreadable file, a shallow history or a t
   python3 -I tools/guard/app_guard.py all            canary, pin, repo, history: what CI runs on every push
   python3 -I tools/guard/app_guard.py canary         plants fake private things; every check must catch its own
   python3 -I tools/guard/app_guard.py pin [OPEN]     the copy of Open's guard matches PIN.json (and OPEN's file at the pin)
-  python3 -I tools/guard/app_guard.py repo [ROOT]    every file in the working tree
+  python3 -I tools/guard/app_guard.py repo [ROOT]    every file git would commit: tracked, and untracked but not ignored
+                                                     (every file, if ROOT is not a git checkout)
   python3 -I tools/guard/app_guard.py history [ROOT] every blob, path, message and email in every commit
-  python3 -I tools/guard/app_guard.py build PATH     a built App.app (with the watch app inside it), on a Mac
+  python3 -I tools/guard/app_guard.py build PATH     a built App.app (with the watch app inside it), on a Mac: every
+                                                     file, and the bundles' identity (ids, encryption, privacy manifest)
 A hit prints file:line and a masked token (CI logs become public with the repo).
 """
 import base64, hashlib, importlib.util, json, os, plistlib, re, subprocess, sys, tempfile, urllib.parse
@@ -120,7 +122,11 @@ ALLOWED_SUFFIX = {
     'example.com', 'example.net', 'example.org', 'invalid', 'test', 'example', 'localhost',
 }
 ALLOWED_EXACT = {'suhaasnarayanan.com', 'www.suhaasnarayanan.com', 'cdnjs.cloudflare.com', 'fonts.google.com',
-                 'fonts.googleapis.com', 'fonts.gstatic.com', '127.0.0.1'}
+                 'fonts.googleapis.com', 'fonts.gstatic.com', '127.0.0.1',
+                 # links in Capacitor's own files inside the built app (config.xml, native-bridge.js comments)
+                 'cordova.apache.org', 'stackoverflow.com', 'issues.chromium.org',
+                 # funding links npm writes into package-lock.json for some of Capacitor's dependencies
+                 'feross.org', 'www.patreon.com'}
 PUBLIC_ID = 'com.suhaasnarayanan.chessopen'
 OWNER_IDS = re.compile(r'\bcom\.suhaasnarayanan\.[a-z0-9.\-]+')
 EMAIL = re.compile(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}')
@@ -309,6 +315,16 @@ def lists_intact():
     return bad
 
 
+def committable(root):
+    """the files git would commit: tracked, and untracked but not ignored. Generated folders (www/, the Xcode build)
+    are gitignored, so they can't reach the repo; a file force-added despite .gitignore is tracked, so it is scanned"""
+    out = git(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard').decode('utf-8', 'replace')
+    for rel in sorted(set(filter(None, out.split('\0')))):
+        p = os.path.join(root, rel)
+        if os.path.lexists(p):                                  # a tracked file deleted in the working tree is gone
+            yield p, rel
+
+
 def walk(root):
     for dp, dn, fn in os.walk(root):
         dn[:] = sorted(d for d in dn if d not in SKIP_DIRS)
@@ -326,7 +342,8 @@ def scan_tree(root, mode='repo'):
     if mode == 'repo' and os.path.isfile(lp):
         lock = json.load(open(lp))['files']
     hits, n = [], 0
-    for p, rel in walk(root):
+    files = committable(root) if mode == 'repo' and os.path.isdir(os.path.join(root, '.git')) else walk(root)
+    for p, rel in files:
         if os.path.islink(p):
             hits.append((rel, 0, 'a symlink: not followed, so not allowed [type]')); continue
         try:
@@ -338,6 +355,43 @@ def scan_tree(root, mode='repo'):
         if not os.path.isfile(os.path.join(root, rel)):
             hits.append((rel, 0, 'listed in assets.lock but missing [lock]'))
     return hits, n
+
+
+def check_bundles(root):
+    """the built app's identity: every app bundle's id is this app's or under it; the iPhone app declares no non-exempt
+    encryption and carries a privacy manifest with no tracking, no tracking domains and no collected data"""
+    hits, phones = [], 0
+    for dp, dn, fn in os.walk(root):
+        dn.sort()
+        if not dp.endswith('.app'):
+            continue
+        rel = os.path.relpath(dp, root).replace(os.sep, '/')
+        try:
+            info = plistlib.load(open(os.path.join(dp, 'Info.plist'), 'rb'))
+        except Exception:
+            hits.append((rel, 0, 'an app bundle without a readable Info.plist [bundle]')); continue
+        bid = str(info.get('CFBundleIdentifier', ''))
+        if bid != PUBLIC_ID and not bid.startswith(PUBLIC_ID + '.'):
+            hits.append((rel, 0, f"a bundle id that is not this app's: {mask(bid or '?')} [bundle]"))
+        if bid != PUBLIC_ID:
+            continue
+        phones += 1
+        if info.get('ITSAppUsesNonExemptEncryption') is not False:
+            hits.append((rel, 0, 'Info.plist must say ITSAppUsesNonExemptEncryption = NO [bundle]'))
+        try:
+            pm = plistlib.load(open(os.path.join(dp, 'PrivacyInfo.xcprivacy'), 'rb'))
+        except Exception:
+            hits.append((rel, 0, 'no readable PrivacyInfo.xcprivacy in the app [bundle]')); continue
+        if pm.get('NSPrivacyTracking') is not False or pm.get('NSPrivacyTrackingDomains') or pm.get('NSPrivacyCollectedDataTypes'):
+            hits.append((rel, 0, 'the privacy manifest must declare no tracking, no tracking domains, no collected data [bundle]'))
+    if phones != 1:
+        hits.append((root, 0, f'expected one iPhone app ({PUBLIC_ID}), found {phones} [bundle]'))
+    return hits
+
+
+def scan_build(root):
+    hits, n = scan_tree(root, 'build')
+    return (hits + check_bundles(root) if os.path.isdir(root) else hits), n
 
 
 def git(root, *args, data=None):
@@ -523,6 +577,20 @@ def canary():
     for name, files, tag in cases:
         expect(name, files, tag)
 
+    print('== canary: repo scan in a git checkout (what git would commit)')
+    with tempfile.TemporaryDirectory() as d:
+        _scratch_repo(d, [('1+x@users.noreply.github.com', {**clean, '.gitignore': 'www/\n'}, 'start')])
+        _plant({'www/leak.md': f'see https://{CAN["dotted_host"]}/'}, d)
+        hits, n = scan_tree(d)
+        check('a leak in a gitignored folder is not scanned (git cannot commit it)', not hits and n == len(clean) + 1, '\n'.join(w for _, _, w in hits))
+        _plant({'new.md': f'see https://{CAN["dotted_host"]}/'}, d)
+        hits, _ = scan_tree(d)
+        check('an untracked file git would commit is scanned → caught [dotted]', any('[dotted]' in w for _, _, w in hits))
+        os.remove(os.path.join(d, 'new.md'))
+        git(d, 'add', '-f', 'www/leak.md')
+        hits, _ = scan_tree(d)
+        check('an ignored file force-added to git is scanned → caught [dotted]', any('[dotted]' in w for _, _, w in hits))
+
     print('== canary: history scan')
     with tempfile.TemporaryDirectory() as d:
         _scratch_repo(d, [('1+x@users.noreply.github.com', clean, 'start')])
@@ -556,8 +624,12 @@ def canary():
         check('a shallow clone fails (it would hide old commits)', any('shallow' in w for _, _, w in hits))
 
     print('== canary: build scan')
+    INFO_OK = {'CFBundleIdentifier': PUBLIC_ID, 'WKAppBoundDomains': ['lichess.org'], 'ITSAppUsesNonExemptEncryption': False}
+    PRIVACY_OK = {'NSPrivacyTracking': False, 'NSPrivacyTrackingDomains': [], 'NSPrivacyCollectedDataTypes': [], 'NSPrivacyAccessedAPITypes': []}
     app_clean = {
-        'App.app/Info.plist': plistlib.dumps({'CFBundleIdentifier': PUBLIC_ID, 'WKAppBoundDomains': ['lichess.org']}, fmt=plistlib.FMT_BINARY),
+        'App.app/Info.plist': plistlib.dumps(INFO_OK, fmt=plistlib.FMT_BINARY),
+        'App.app/PrivacyInfo.xcprivacy': plistlib.dumps(PRIVACY_OK).decode(),
+        'App.app/Watch/Watch.app/Info.plist': plistlib.dumps({'CFBundleIdentifier': PUBLIC_ID + '.watchkitapp'}, fmt=plistlib.FMT_BINARY),
         'App.app/App': b'\xcf\xfa\xed\xfe\x00\x00 https://lichess.org/api ' + PUBLIC_ID.encode() + b'\x00',
         'App.app/PkgInfo': b'APPL????',
         'App.app/public/index.html': '<!doctype html><title>Open</title>',
@@ -566,7 +638,7 @@ def canary():
     }
     with tempfile.TemporaryDirectory() as d:
         _plant(app_clean, d)
-        hits, n = scan_tree(d, 'build')
+        hits, n = scan_build(d)
     check('a clean build passes', not hits and n == len(app_clean), '\n'.join(w for _, _, w in hits))
     build_cases = [
         ('a private host compiled into the watch binary', {'App.app/Watch/Watch.app/Watch': b'\xcf\xfa\xed\xfe\x00 ' + CAN['dotted_host'].encode() + b'\x00'}, 'dotted'),
@@ -575,11 +647,15 @@ def canary():
         ('the private file inside the bundle', {'App.app/Watch/Watch.app/x.pdf': CAN['file']}, 'file'),
         ('an App Transport Security exception in the built Info.plist', {'App.app/Info.plist': plistlib.dumps({'NSAppTransportSecurity': {'NSAllowsArbitraryLoads': True}}, fmt=plistlib.FMT_BINARY)}, 'config'),
         ('a file the build should not hold', {'App.app/backup.zip': b'PK\x03\x04\x00\x00'}, 'manifest'),
+        ('no ITSAppUsesNonExemptEncryption = NO', {'App.app/Info.plist': plistlib.dumps({**INFO_OK, 'ITSAppUsesNonExemptEncryption': True}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
+        ('the privacy manifest missing', {'App.app/PrivacyInfo.xcprivacy': None}, 'bundle'),
+        ('a privacy manifest that declares tracking', {'App.app/PrivacyInfo.xcprivacy': plistlib.dumps({**PRIVACY_OK, 'NSPrivacyTracking': True}).decode()}, 'bundle'),
+        ('a watch app with another bundle id', {'App.app/Watch/Watch.app/Info.plist': plistlib.dumps({'CFBundleIdentifier': 'com.example.zqother.watchkitapp'}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
     ]
     for name, files, tag in build_cases:
         with tempfile.TemporaryDirectory() as d:
-            _plant({**app_clean, **files}, d)
-            hits, _ = scan_tree(d, 'build')
+            _plant({k: v for k, v in {**app_clean, **files}.items() if v is not None}, d)
+            hits, _ = scan_build(d)
         check(f'{name} → caught [{tag}]', any(f'[{tag}]' in w for _, _, w in hits), '\n'.join(w for _, _, w in hits))
 
     print('== canary: fails closed')
@@ -618,7 +694,7 @@ def main(argv):
     if cmd == 'build':
         if not arg:
             print('build needs the path of the built App.app (or a folder holding it)'); return 1
-        return report('Build scan', *scan_tree(arg, 'build'), 'files')
+        return report('Build scan', *scan_build(arg), 'files')
     if cmd == 'all':
         codes = [subprocess.run([sys.executable, '-I', __file__, 'canary']).returncode]
         codes += [main(['pin']), main(['repo']), main(['history'])]

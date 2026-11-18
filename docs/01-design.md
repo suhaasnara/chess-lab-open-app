@@ -18,7 +18,7 @@ Read in this order: this file, `02-screens.md`, `03-leak-prevention.md`, `04-sta
  chess-lab-open (public, MIT)          chess-lab-open-app (this repo, public later, GPL-3.0)
  ──────────────────────────────        ──────────────────────────────────────────────────────
  the website (static, no server)       the iPhone app (Capacitor 8) + the Apple Watch app (SwiftUI)
- site/shared/native.js   ◄──────┐      www/            = a pinned Open build, copied in by a script
+ site/shared/native.js   ◄──────┐      www/            = a pinned Open build, copied in by tools/fetch_open.py
  site/js/native.js (Open's      │      ios/App/App/    = iPhone native code (WatchBridge v2, backup)
    counters + watch sets)       │      ios/App/Watch/  = the watch app
  tools/build_watch_sets.js ─────┼────► ios/App/WatchSets/ (generated, not committed)
@@ -54,7 +54,8 @@ The private app loads its live site. This app instead ships a copy of Open insid
 3. **No dependency on GitHub Pages** staying up or unchanged.
 
 The cost: a change to Open reaches the app only in a new app build. `tools/open-pin.json` records which Open commit
-(and the SHA-256 of every copied file) each app build carries, like the private kit's `PIN.json`.
+(and the SHA-256 of every copied file) each app build carries, like the private kit's `PIN.json`; `tools/fetch_open.py`
+copies it into `www/` and refuses any file that differs from the pin.
 
 How a page that is just files can run "as an app": Capacitor serves `www/` from a private origin,
 `capacitor://localhost`. To the page it looks like a normal website, so `localStorage`, `fetch('data/tactics.json')`
