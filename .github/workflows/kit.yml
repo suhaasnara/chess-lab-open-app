@@ -19,5 +19,5 @@ jobs:
       - run: swift --version
       - name: The pinned Open, the watch sets and the chess.js fixture
         run: python3 -I tools/fetch_open.py
-      - name: Swift tests (release build: the chess.js check plays ~177,000 positions)
+      - name: "Swift tests (release build: the chess.js check plays ~177,000 positions)"
         run: cd ios/ThinkAheadKit && swift test -c release
