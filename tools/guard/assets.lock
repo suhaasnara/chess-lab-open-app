@@ -1,4 +1,21 @@
 {
   "_about": "Every binary file in this repo (images, PDFs, fonts...), with its SHA-256 and where it came from. app_guard.py fails on a binary file that isn't listed here, or whose bytes changed: this is what keeps re-saved or hand-copied artwork out. Add an entry in the same PR as the file, with its source (an Open path at a commit, or the script that generates it).",
-  "files": {}
+  "files": {
+    "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png": {
+      "sha256": "29e4777e319de3ee5a52c3a8004ec19d0568414004257e36d7c94a077d71c93b",
+      "source": "Capacitor 8.6.2 iOS template (@capacitor/cli 8.6.2, assets/ios-spm-template.tar.gz), unchanged; MIT. A placeholder until Stage 0's generated icon (PR 13)"
+    },
+    "ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png": {
+      "sha256": "1b5002b74a5500e697298ced06ca2811ac33f2771f236f3c720ff23243890530",
+      "source": "Capacitor 8.6.2 iOS template (@capacitor/cli 8.6.2, assets/ios-spm-template.tar.gz), unchanged; MIT. A placeholder until Stage 0's generated icon (PR 13)"
+    },
+    "ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png": {
+      "sha256": "1b5002b74a5500e697298ced06ca2811ac33f2771f236f3c720ff23243890530",
+      "source": "Capacitor 8.6.2 iOS template (@capacitor/cli 8.6.2, assets/ios-spm-template.tar.gz), unchanged; MIT. A placeholder until Stage 0's generated icon (PR 13)"
+    },
+    "ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png": {
+      "sha256": "1b5002b74a5500e697298ced06ca2811ac33f2771f236f3c720ff23243890530",
+      "source": "Capacitor 8.6.2 iOS template (@capacitor/cli 8.6.2, assets/ios-spm-template.tar.gz), unchanged; MIT. A placeholder until Stage 0's generated icon (PR 13)"
+    }
+  }
 }
