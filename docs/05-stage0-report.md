@@ -17,7 +17,7 @@ Stage 1 needs. Plan: [04-stage0-plan.md](04-stage0-plan.md).
 | 11 | app #7 | The watch's Calculation and Blind tactics |
 | 12 | app #8 | Sync v2: results to the iPhone, the iPhone's progress back |
 | 13 | app #9 | Placeholder icon and launch image, the README walkthrough, this report |
-| — | Open #21, app #13 | The top safe area: the page starts below the status bar (Open), and the app lets the page handle it (`contentInset: "never"`, as the private app) |
+| — | Open #21, app #12 | The top safe area: the page starts below the status bar (Open), and the app lets the page handle it (`contentInset: "never"`, as the private app) |
 | 6 | Open #20 | About, privacy and licences (`#about`): the privacy policy, live at suhaasnarayanan.com/chess-lab-open/#about; replaced Open #11 (16 Nov, closed) |
 
 ## Checked, and how
