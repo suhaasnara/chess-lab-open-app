@@ -1,0 +1,10 @@
+{
+  "appId": "com.suhaasnarayanan.chessopen",
+  "appName": "Think Ahead",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#13284a",
+    "preferredContentMode": "mobile"
+  }
+}
