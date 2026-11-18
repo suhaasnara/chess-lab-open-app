@@ -19,7 +19,7 @@ enum WatchSettings {
  Everything the screens read: the bundled sets (built from Chess Lab Open by tools/build_watch_sets.js, copied in by
  tools/fetch_open.py) and this watch's progress (ThinkAheadKit's WatchProgress: a base the iPhone confirmed, plus a log of
  results made here; docs/01-design.md §2.2). What the watch shows is always the base with the log replayed, by Open's
- rules. Sync with the iPhone comes in PR 12; until then the footer says "Progress on this watch".
+ rules. The sync with the iPhone app is in Sync.swift.
 */
 @MainActor
 final class Store: ObservableObject {
@@ -30,6 +30,7 @@ final class Store: ObservableObject {
     @Published private(set) var progress: WatchProgress
     @Published private(set) var shown: Shown
 
+    let sync = Sync()
     private let ratings: [String: [String: Int]]      // type -> id -> Lichess rating, for the Elo update
     private let file: URL
 
@@ -48,6 +49,29 @@ final class Store: ObservableObject {
         let p = WatchProgress.load(from: file, sets: s?.version ?? "")
         progress = p
         shown = p.shown(rating: { t, id in r[t]?[id] })
+        sync.start(self)
+    }
+
+    private func save() {
+        do { try progress.save(to: file) } catch { print("[watch] progress not saved: \(error)") }
+    }
+
+    func markSent(_ rids: [String]) {
+        progress.markSent(rids, at: Store.now)
+        save()
+    }
+
+    /// A state from the iPhone: it becomes the base (the phone's numbers win), confirmed results leave the log, and
+    /// Open's Blind tactics setting becomes the watch's default if the watch's own was never changed.
+    func apply(_ st: PhoneState) {
+        progress.apply(st)
+        shown = progress.shown(rating: rating)
+        save()
+        let d = UserDefaults.standard
+        if d.object(forKey: WatchSettings.blindPlies) == nil, let s = st.settings {
+            if let n = s.plies { d.set(max(2, min(16, n)), forKey: WatchSettings.blindPlies) }
+            if let a = s.auto { d.set(a, forKey: WatchSettings.blindAuto) }
+        }
     }
 
     private func rating(_ t: String, _ id: String) -> Int? { ratings[t]?[id] }
@@ -60,7 +84,8 @@ final class Store: ObservableObject {
         progress.record(r)
         progress.compact(rating: rating)
         shown = progress.shown(rating: rating)
-        do { try progress.save(to: file) } catch { print("[watch] progress not saved: \(error)") }
+        save()
+        sync.flush()
         return (r.type == "blind" ? shown.blind.r : shown.tac.r) - before
     }
 

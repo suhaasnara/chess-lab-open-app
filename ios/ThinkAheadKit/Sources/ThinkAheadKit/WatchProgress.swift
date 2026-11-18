@@ -87,13 +87,40 @@ public struct Base: Codable, Equatable {
     public init() {}
 }
 
-/// The iPhone's merged progress, as its site sends it (§2.3, kind "state").
+/// The iPhone's merged progress, as its site sends it (§2.3, kind "state"; Open's shared/native.js buildState).
 public struct PhoneState: Codable {
     public let made: Double
     public let applied: [String]
     public let tac: Rating?
     public let blind: Rating?
     public let recs: Records?
+    public let settings: PhoneSettings?
+
+    public init(made: Double, applied: [String], tac: Rating?, blind: Rating?, recs: Records?, settings: PhoneSettings? = nil) {
+        self.made = made; self.applied = applied; self.tac = tac; self.blind = blind; self.recs = recs; self.settings = settings
+    }
+
+    /// A state file from the iPhone; nil if it isn't one (another kind, or not readable).
+    public static func decode(_ data: Data) -> PhoneState? {
+        guard let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], o["kind"] as? String == "state" else { return nil }
+        return try? JSONDecoder().decode(PhoneState.self, from: data)
+    }
+}
+
+/// Open's Blind tactics setting, a default for the watch's own.
+public struct PhoneSettings: Codable, Equatable {
+    public let plies: Int?
+    public let auto: Bool?
+}
+
+extension WatchResult {
+    /// The result as WatchConnectivity carries it (transferUserInfo takes property-list values): the same fields as the
+    /// JSON, which the iPhone's plugin keeps and hands to the site.
+    public func userInfo() -> [String: Any] {
+        guard let data = try? JSONEncoder().encode(self),
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
+        return o
+    }
 }
 
 /// What the watch shows: the base with the log replayed.
@@ -108,6 +135,10 @@ public struct WatchProgress: Codable, Equatable {
     public var sets: String
     public var base = Base()
     public var log: [WatchResult] = []
+    public var sent: [String: Double]? = nil     // rid -> when it was last handed to WatchConnectivity (ms)
+
+    /// A result not confirmed this long after it was sent, and no longer in WatchConnectivity's queue, is sent again.
+    public static let resendAfter = 10 * 60 * 1000.0
 
     /// The log may grow to this many results before the oldest are folded into the base.
     public static let compactAbove = 5000
@@ -152,6 +183,22 @@ public struct WatchProgress: Codable, Equatable {
 
     public mutating func record(_ r: WatchResult) { log.append(r) }
 
+    /// The results to hand to WatchConnectivity now (§2.3, "at least once"): every unconfirmed result never sent, or
+    /// sent `resendAfter` ago and no longer waiting in the system's queue (`outstanding`: the rids still queued).
+    public func toSend(now: Double, outstanding: Set<String>) -> [WatchResult] {
+        log.filter { r in
+            guard !outstanding.contains(r.rid) else { return false }
+            guard let at = sent?[r.rid] else { return true }
+            return now - at >= WatchProgress.resendAfter
+        }.sorted { $0.at < $1.at }
+    }
+
+    public mutating func markSent(_ rids: [String], at: Double) {
+        var s = sent ?? [:]
+        for r in rids { s[r] = at }
+        sent = s
+    }
+
     /// A state from the iPhone arrives: it becomes the base, and every result it has recorded leaves the log. What is
     /// left (results made after the iPhone built the state, or not yet delivered) is replayed on top, so nothing just
     /// done disappears.
@@ -165,6 +212,8 @@ public struct WatchProgress: Codable, Equatable {
         base = b
         let done = Set(st.applied)
         log.removeAll { done.contains($0.rid) }
+        let left = Set(log.map(\.rid))
+        sent = sent?.filter { left.contains($0.key) }
     }
 
     /// Keeps the file small on a watch used for a long time without the iPhone app: past `compactAbove` results, the
