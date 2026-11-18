@@ -54,6 +54,19 @@ public struct WatchResult: Codable, Equatable {
         r.late = revealed ? "miss" : "solved-late"
         return r
     }
+
+    public static func calc(id: String, score: Double, secs: Int, mode: String, at: Double, sets: String, rid: String = UUID().uuidString) -> WatchResult {
+        var r = WatchResult(rid: rid, type: "calc", id: id, at: at, sets: sets)
+        r.score = score; r.secs = secs; r.mode = mode
+        return r
+    }
+
+    /// ok: right on the first try (before any Peek or Give up); the iPhone counts Peek and Give up as a miss.
+    public static func blind(id: String, ok: Bool, plies: Int, peek: Bool, gaveUp: Bool, at: Double, sets: String, rid: String = UUID().uuidString) -> WatchResult {
+        var r = WatchResult(rid: rid, type: "blind", id: id, at: at, sets: sets)
+        r.ok = ok; r.plies = plies; r.peek = peek; r.gaveUp = gaveUp
+        return r
+    }
 }
 
 /// What is recorded about each puzzle, in the compact form of §2.2.
@@ -121,8 +134,19 @@ public struct WatchProgress: Codable, Equatable {
             let prev = s.recs.calc[r.id]
             let score = max(min(1, max(0, r.score ?? 0)), prev?[0] ?? 0)
             s.recs.calc[r.id] = [score, r.at, (prev?[2] ?? 0) + 1]
+        case "blind":
+            // Open's BlindTactics.record (shared/blind.js): every try adds to the count; the review state (ok, okN, t)
+            // follows only a result at least as new as the last one; the rating moves on the first try ever only.
+            // Peek or Give up count as a miss, as js/native.js applies a watch result.
+            let ok = (r.ok ?? false) && !(r.peek ?? false) && !(r.gaveUp ?? false)
+            let before = s.recs.blind[r.id]
+            var rec = before ?? [0, 0, 0, 0]                    // [n, ok, okN, t]
+            rec[0] += 1
+            if before == nil || r.at >= rec[3] { rec[1] = ok ? 1 : 0; rec[2] = ok ? rec[2] + 1 : 0; rec[3] = r.at }
+            s.recs.blind[r.id] = rec
+            if before == nil, let pr = rating("blind", r.id), pr > 0 { s.blind.update(puzzle: pr, won: ok) }
         default:
-            break   // Blind tactics: replayed from PR 11 (Open's BlindTactics.record); kept in the log meanwhile
+            break   // a type this version doesn't know: kept in the log for the iPhone
         }
     }
 
@@ -153,7 +177,7 @@ public struct WatchProgress: Codable, Equatable {
         var s = Shown(tac: base.tac, blind: base.blind, recs: base.recs)
         var keep: [WatchResult] = [], folded = 0
         for (i, r) in sorted.enumerated() {
-            if i < cut, r.type == "tactic" || r.type == "calc" { WatchProgress.replay(r, into: &s, rating: rating); folded += 1 }
+            if i < cut, ["tactic", "calc", "blind"].contains(r.type) { WatchProgress.replay(r, into: &s, rating: rating); folded += 1 }
             else { keep.append(r) }
         }
         base.tac = s.tac; base.blind = s.blind; base.recs = s.recs; base.folded += folded
