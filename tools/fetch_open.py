@@ -11,7 +11,9 @@ from the pin, is missing, or isn't in the pin stops the copy (exit 1), so a buil
                                                   record its files' hashes; then run without --pin to copy
 
 The Open checkout is kept in build/open/ (gitignored) and reused. www/ is generated and gitignored: run this before
-`npx cap sync ios`. The one change made to the copy: index.html's cache-busting `__V__` (filled in by Open's own deploy)
+`npx cap sync ios`. It also builds the Apple Watch sets with the pinned Open's own tools/build_watch_sets.js (Node), into
+ios/App/Watch/Sets/ (bundled in the watch app; gitignored), and the test fixture the watch's Swift tests compare
+against, build/watch-sets-fixture.json. The one change made to the copy: index.html's cache-busting `__V__` (filled in by Open's own deploy)
 becomes the short commit, as on the website.
 """
 import hashlib
@@ -26,6 +28,8 @@ ROOT = os.path.dirname(HERE)
 PIN = os.path.join(HERE, 'open-pin.json')
 CHECKOUT = os.path.join(ROOT, 'build', 'open')
 WWW = os.path.join(ROOT, 'www')
+SETS = os.path.join(ROOT, 'ios', 'App', 'Watch', 'Sets')
+FIXTURE = os.path.join(ROOT, 'build', 'watch-sets-fixture.json')
 REPO = 'https://github.com/suhaasnara/chess-lab-open'
 
 
@@ -102,6 +106,11 @@ def main(argv):
     os.replace(tmp, WWW)
     size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fn in os.walk(WWW) for f in fn)
     print(f'www/: Chess Lab Open {head[:7]}, {len(got)} files, {size / 1e6:.1f} MB, every file as pinned.')
+    r = subprocess.run(['node', os.path.join(CHECKOUT, 'tools', 'build_watch_sets.js'), '--out', SETS, '--fixture', FIXTURE],
+                       capture_output=True, text=True)
+    print(r.stdout.rstrip())
+    if r.returncode:
+        print('fetch_open FAILED: the watch sets did not build: ' + r.stderr.strip()[-500:]); return 1
     return 0
 
 

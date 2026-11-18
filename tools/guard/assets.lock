@@ -16,6 +16,10 @@
     "ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png": {
       "sha256": "1b5002b74a5500e697298ced06ca2811ac33f2771f236f3c720ff23243890530",
       "source": "Capacitor 8.6.2 iOS template (@capacitor/cli 8.6.2, assets/ios-spm-template.tar.gz), unchanged; MIT. A placeholder until Stage 0's generated icon (PR 13)"
+    },
+    "ios/App/Watch/Assets.xcassets/maple.imageset/maple.jpg": {
+      "sha256": "bb87290d35132f95df5554e8b02ecdac91805e8298be9e77024a11c3479df85b",
+      "source": "Chess Lab Open site/assets/board/maple.jpg at 55b49bc, unchanged (tools/make_watch_assets.py); Lichess maple board, AGPLv3+"
     }
   }
 }

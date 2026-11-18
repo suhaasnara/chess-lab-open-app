@@ -106,8 +106,8 @@ ids). What comes over, and how much of it (checked against the private app on 18
 
 | Private file | Here | Why |
 | --- | --- | --- |
-| `Board.swift` | **Imported nearly whole**; the piece assets switch from alpha to cburnett | The legal-move generator (perft-checked), `inCheck` / `isCheckmate`, move labels, `CrownSteps`, `NextChip`, Double Tap: the most valuable code, nothing set-specific in it |
-| `TacticView.swift`, `BlindView.swift` | **Imported**, then adapted to the watch's own progress and W2 / W4 | The puzzle flow is the same; the results go to the watch's log instead of straight to the iPhone |
+| `Board.swift` | **Imported nearly whole**: the chess logic into the `ThinkAheadKit` package (tested with `swift test`), the views into the watch app; the piece assets switch from alpha to cburnett | The legal-move generator (perft-checked), `inCheck` / `isCheckmate`, move labels, `CrownSteps`, `NextChip`, Double Tap: the most valuable code, nothing set-specific in it |
+| `TacticView.swift`, `BlindView.swift`, `Palette.swift` | **Imported**, then adapted to the watch's own progress and W2 / W4 (and scored by Open's rule: only the first move's first try counts) | The puzzle flow is the same; the results go to the watch's log instead of straight to the iPhone |
 | `CalcView.swift` | **Not imported.** W3a / W3b are written new, following its "played like a tactic" view | It is built around the private books (their notes, End line, the book's reply) |
 | `WatchStore.swift`, the watch's app/home file | **Not imported**, written new | The pack model and the private sets' names; this app keeps its own base-plus-log progress (`01-design.md` §2.2) |
 | `WatchBridgePlugin.swift` (and its view controller, which registers the local plugins) | **Imported** as the starting point for WatchBridge v2 | The WatchConnectivity plumbing and the plugin registration are generic; the messages change to v2 |
@@ -117,9 +117,10 @@ They are brought over **once**, by `tools/import_private_swift.py`, which:
 - copies only the files on its allowlist (by path), never `.git`, the review screenshots, asset catalogs, entitlements
   or the Xcode project;
 - writes them to a staging folder and runs the full guard there first; nothing reaches this repo unless that passes;
-- **first proves the guard catches them**: run on the files exactly as they are in the private app, the guard must fail
-  (they hold private names), with a denylist hit (not only an allowlist one) in each file known to hold a private
-  name. That shows the denylist really covers the private watch's words; only the cleaned copy may pass;
+- **first proves the guard knows the private watch**: run on the private watch source folder as a whole, the guard must
+  fail with denylist hits (book titles, the private ids), or nothing is imported. (Checked on 18 Nov 2026: 11 hits, all
+  in the files that are *not* imported; the allowlisted files hold none of the denylisted words, and the guard passes
+  them. Their comments are rewritten anyway: they name the private product and its piece set.);
 - leaves the changes (cburnett, the watch's own progress, the new screens) to normal commits afterwards, each
   reviewable on its own.
 
