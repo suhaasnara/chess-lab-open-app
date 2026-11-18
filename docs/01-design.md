@@ -1,6 +1,7 @@
 # Think Ahead: Chess: design (Stage 0)
 
-Status: **proposal, waiting for Suhaas's yes.** Written 16 Nov 2026. Nothing is built yet.
+Status: **the plan being followed.** Written 16 Nov 2026, refreshed 18 Nov 2026 (what changed: `README.md` in this
+folder). Built so far: the leak guard (this repo) and the app layer in Open (`site/shared/native.js`, `site/js/native.js`).
 "Think Ahead: Chess" is a working name; the store name is only confirmed when it is reserved in App Store Connect.
 
 This repo is the public iPhone and Apple Watch app around **Chess Lab Open** (github.com/suhaasnara/chess-lab-open).
@@ -59,7 +60,8 @@ How a page that is just files can run "as an app": Capacitor serves `www/` from 
 `capacitor://localhost`. To the page it looks like a normal website, so `localStorage`, `fetch('data/tactics.json')`
 and the Stockfish worker all work. What must be tested early is everything that leaves the device: the Lichess,
 Chess.com and tablebase APIs answer cross-origin requests (CORS) from that origin, and the App-Bound Domains setting
-(which the private app needs for its service worker) must not block them. That is the first thing PR 6 checks.
+(which the private app needs for its service worker) must not block them. That is the first thing PR 8 checks: if
+an API refuses that origin, the design changes, so it is found before anything is built on top.
 
 ### 1.2 Bundle ids and targets
 
@@ -72,9 +74,29 @@ Chess.com and tablebase APIs answer cross-origin requests (CORS) from that origi
 without the iPhone app: someone can install only the watch app. That is the decision "the watch works on its own"
 written into the app's settings.
 
-Free signing (Stage 0): each device may hold 3 free-signed apps, and a free account may register 10 new App IDs per
-7 days. This app adds 1 to the iPhone (with the private app: 2) and 1 to the watch (with the private watch app: 2),
-and needs 2 new App IDs. Both limits are fine.
+**Signing.** Suhaas joined the paid Apple Developer Program on 16 Nov 2026, so Stage 0 builds use his paid team with
+automatic signing, the same team as the private app. That means a build on his devices lasts a year (no weekly
+re-run), and the free account's limits (3 apps per device, 10 new App IDs a week) no longer apply. Xcode registers the
+two bundle ids above the first time each scheme is run. What stays behind his yes: the App Store Connect record (it
+reserves the store name, which is still a working name), TestFlight, and anything else that publishes.
+
+Target and scheme names are neutral (`App`, `Watch`), not the product name, so a later rename touches only the
+display names and never the project's structure.
+
+### 1.3 The Xcode project, set up as the private app's (what already works there)
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Capacitor | 8.6.2, exact versions in `package.json` (`core`, `ios`, `cli`; `haptics` 8.0.2, `local-notifications` 8.3.1, plus `filesystem`), `package-lock.json` committed, `npm ci` | The private app's working set; exact pins so CI and the Mac build the same thing |
+| Packages | Swift Package Manager only (`CapApp-SPM`), no CocoaPods; `Package.resolved` and the shared schemes committed | A fresh clone builds the same |
+| Minimums | iOS 15 (Capacitor 8), watchOS 10 | As the private app |
+| Swift | Swift 5 language mode, no default MainActor isolation | The private watch code is written for it |
+| The watch target | Paired **by hand** in `project.pbxproj`: an "Embed Watch Content" phase on `App`, `INFOPLIST_KEY_WKCompanionAppBundleIdentifier`, `WKRunsIndependentlyOfCompanionApp = YES`; watch sources in a synced folder of that target only | In Xcode 27.2 the new-target wizard's "existing iOS app" picker is greyed out (found on the private app) |
+| Compile checks | `xcodebuild … -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build`, and the same for the `Watch` scheme with `generic/platform=watchOS Simulator`; always `set -o pipefail`; **never `-sdk`** | `-sdk` forces every target onto one platform and the embedded watch target then fails; without `pipefail` a failed build piped into `tail` passes |
+| `ios/debug.xcconfig` | `CAPACITOR_DEBUG = true` for Debug only | As the private app |
+
+These two compile checks run on the Mac (free) before every push; the macOS CI job runs them by hand only while the repo
+is private (`03-leak-prevention.md` §6).
 
 ---
 
@@ -88,27 +110,38 @@ when present, is a second place that keeps a copy of the same progress.
 
 All three sets, in full, built from the pinned Open data by `tools/build_watch_sets.js` and bundled in the watch app:
 
-| Set | Puzzles | From Open's | Size (a mock-up of the format on the real data, 16 Nov; exact in PR 7) |
+| Set | Puzzles | From Open's | Size (estimates from a 16 Nov mock-up of the format on the real data; exact in PR 7) |
 | --- | --- | --- | --- |
 | **Tactics** | 11,260, rated 1200–2900 | `data/tactics.json` | ~1.9 MB |
 | **Calculation** | 1,092 long puzzles, rated 2200–2800, 4–13 of your moves | `data/calc.json` | ~0.25 MB |
-| **Blind tactics** | 3,990, rated 1000–2899, up to 16 hidden plies | `data/blind.json` | ~2.3 MB (half of it the legal-move lists) |
+| **Blind tactics** | 3,990, rated 1000–2899, up to 16 hidden plies | `data/blind.json` | ~1.2 MB (the mock-up's 2.3 MB less the legal-move lists, no longer needed) |
 
-About 4.5 MB in all. Nothing from the private kit's book sets is on this watch.
+About 3.4 MB in all. Nothing from the private kit's book sets is on this watch.
 
-**Why the sets are rebuilt rather than copied.** The watch has no chess move generator (the private watch app doesn't
-either: it only plays moves it is given). So everything that needs chess rules is worked out once, at build time, with
-chess.js, and stored with each puzzle:
+**The watch knows the rules of chess.** Since 18 Nov the private watch's `Board.swift` has a full legal-move generator
+(`legalTargets`, checked against the standard perft counts), with `inCheck` and `isCheckmate`; this app brings it over
+(`03-leak-prevention.md` §5). So the watch itself:
+- ignores a tap that isn't a legal move (a light tick, never a miss: Open's rule) and shows the picked piece's moves as
+  dots, in Tactics and Calculation;
+- in Blind tactics, plays the hidden moves to reach the real position and checks each tap there (no dots: they would
+  give the position away), so "Not a legal move there" needs no list carried with the set;
+- accepts any mate on a tactic's last move, as Open's Tactics does, by checking `isCheckmate`.
 
-- Tactics: each move as UCI and as SAN (for the move list), and, if Open's Tactics accepts another mate in one on the
-  last move, those alternatives (`alt`), so the watch accepts them too (checked against Open's rule in PR 5).
+The puzzle's own move always counts as legal, whatever the generator says (`Board.dests`, as in the private watch), so a
+generator bug can never block a solution.
+
+**Why the sets are still rebuilt rather than copied.** Labels and anything Open decides at its own build time are worked
+out once, with chess.js, and stored with each puzzle, so the watch never has to turn moves into text:
+
+- Tactics: each move as UCI and as SAN (for the move list).
 - Calculation: the whole line as UCI and SAN.
-- Blind tactics: the 16 hidden moves as UCI (`hu`, so the watch can play them from the shown position), the real
-  position's FEN, the solution as SAN, and **the list of legal moves in the real position**. Open's rule is that "a move
-  that isn't legal in the real position is not a miss". In Blind tactics the board doesn't show the real position, so
-  illegal taps are common, and without this list the watch would count them as misses.
-- For Tactics and Calculation the board does show the real position, so the watch only ignores taps a piece can't make
-  by its shape (a bishop off its diagonal); a full legality list for every step would add ~3 MB for little gain.
+- Blind tactics: the hidden moves as UCI (`hu`, so the watch can play them from the shown position) and as SAN (the
+  "Hidden:" line), and the solution as UCI and SAN.
+
+**The cross-check.** `build_watch_sets.js` also writes a test fixture that is never shipped: for a sample of positions
+from every set (every Blind real position, and each tactic and calculation step), chess.js's legal moves and FEN. The
+watch's Swift unit tests replay the sets with `Board` and must match chess.js exactly, so the two move generators can't
+drift apart unnoticed.
 
 ### 2.2 What the watch keeps (its own progress)
 
@@ -206,7 +239,7 @@ iPhone app bundle the sets of their own build. When they meet, the iPhone sends 
 what it received.
 
 In practice both apps come from the same build and carry the same sets, so this rarely does anything. It matters when
-one side is updated and the other isn't: under free signing you can re-run only the iPhone scheme, and later on the store
+one side is updated and the other isn't: while developing you can run only the iPhone scheme, and later on the store
 iOS and watchOS update the two apps separately.
 
 ### 2.5 Conflicts, and what wins

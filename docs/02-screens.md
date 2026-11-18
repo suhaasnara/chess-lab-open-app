@@ -1,6 +1,6 @@
 # Screen sketches (Stage 0)
 
-Status: **proposal, waiting for Suhaas's yes.** Rough wireframes for agreeing on the flow, not pixel designs. The
+Status: **the plan being followed; refreshed 18 Nov 2026.** Rough wireframes for agreeing on the flow, not pixel designs. The
 private app's watch screens (his notes from 15 Nov) are the starting point; the differences are marked **new**.
 
 Sizes: Apple Watch Ultra 2 (49 mm) is 205 × 251 points; the smallest current watch (41 mm) is 176 × 215. Every screen
@@ -63,7 +63,7 @@ private watch. The footer says where progress stands, in plain words:
 - no iPhone app: "Progress on this watch"
 - iPhone app present: "Synced with iPhone 2 min ago", or "3 results waiting for your iPhone"
 
-### W2. Tactics (as the private watch since 15 Nov)
+### W2. Tactics (as the private watch since 18 Nov)
 
 ```
 ┌──────────────────────────┐        after the puzzle (scroll)
@@ -79,7 +79,14 @@ private watch. The footer says where progress stands, in plain words:
                                                                     the iPhone confirms it
 ```
 Tap a piece, then its square. Right: a tap on the wrist, the opponent replies. Wrong: a buzz, red flash, "Try again:
-2 left". Third miss: the solution plays out. The first try counts. Pieces: **cburnett** (the private watch has alpha).
+2 left". Third miss: the solution plays out. The first try counts. Any mate on the last move counts. A tap that isn't
+a legal move is ignored (a light tick, never a miss), and the picked piece's moves show as dots. Pieces: **cburnett**
+(the private watch has alpha).
+
+Carried over from the private watch as they are, on every puzzle screen: once the puzzle is over, a small **Next ›**
+above the board's top-left corner, pressed also by **Double Tap** (watchOS 11+); the **Digital Crown** steps through the
+finished line while the board has focus (green outline; a tap on the board switches the Crown back to scrolling);
+**Auto next** after a clean solve (1.2 s, as Open's `autoNext`), a setting in W5.
 
 ### W3a. Calculation, "Play it" **(new; the default)**
 
@@ -129,7 +136,8 @@ Stockfish rates as good; the watch has no engine; noted in "About").
 └──────────────────────────┘
 ```
 **New:** a tap that isn't a legal move in the real position says "Not a legal move there" and is not a miss (Open's
-rule; the set carries the legal moves). Hidden plies follow W5 (Auto as on Open: one more after 3 clean solves in a
+rule; the watch plays the hidden moves itself to know the real position, and shows no move dots here, since they
+would give the position away). Hidden plies follow W5 (Auto as on Open: one more after 3 clean solves in a
 row, one fewer after 2 misses).
 
 ### W5. Settings **(new)**
@@ -149,6 +157,8 @@ row, one fewer after 2 misses).
 └──────────────────────────┘
 ```
 These are the watch's own settings. The Blind tactics plies start from the iPhone's Open setting when there is one.
+Also here (as on the private watch): **Auto next** after a clean solve, one switch each for Tactics, Calculation and
+Blind tactics.
 
 ### W6. About **(new; required by the GPL)**
 
