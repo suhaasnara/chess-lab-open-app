@@ -17,6 +17,7 @@ Stage 1 needs. Plan: [04-stage0-plan.md](04-stage0-plan.md).
 | 11 | app #7 | The watch's Calculation and Blind tactics |
 | 12 | app #8 | Sync v2: results to the iPhone, the iPhone's progress back |
 | 13 | app #9 | Placeholder icon and launch image, the README walkthrough, this report |
+| — | Open #21, app #13 | The top safe area: the page starts below the status bar (Open), and the app lets the page handle it (`contentInset: "never"`, as the private app) |
 | 6 | Open #20 | About, privacy and licences (`#about`): the privacy policy, live at suhaasnarayanan.com/chess-lab-open/#about; replaced Open #11 (16 Nov, closed) |
 
 ## Checked, and how
@@ -60,8 +61,6 @@ app's origin, `capacitor://localhost` (`tools/check_network.py`, 7 of 7).
 
 ## Left open
 
-- **Open: the top safe area.** At first paint the header can sit under the status bar (Open's CSS has no
-  `env(safe-area-inset-top)` on the header). Invisible on the website.
 - **Open: the welcome card after a restore** shows again (its flag isn't in the backup). Harmless.
 - **Sending newer sets from the iPhone** (design §2.4): later; both apps carry the same sets while they come from one build.
 - **The real icon** (this one is a generated placeholder) and **the name** (still "Think Ahead: Chess", a working name).
