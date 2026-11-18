@@ -22,7 +22,8 @@ Stage 1 needs. Plan: [04-stage0-plan.md](04-stage0-plan.md).
 ## Checked, and how
 
 **The release build** (an unsigned `xcodebuild archive`, Release, as Stage 1's upload will be; 18 Nov 2026, Open
-`55b49bc`, sets `open-55b49bc-7dba3697`):
+`55b49bc`, sets `open-55b49bc-7dba3697`; the pin has since moved to `f5c532b`, for the About page, with the same
+puzzles, and the build scan passed again on a Debug build):
 
 | Check | Result |
 | --- | --- |
@@ -59,9 +60,6 @@ app's origin, `capacitor://localhost` (`tools/check_network.py`, 7 of 7).
 
 ## Left open
 
-- **Bump the app's Open pin** (now `55b49bc`) to `f5c532b` or later, so the app carries the About page (the privacy
-  policy is live on the website, but the bundled copy predates it) and the app card's link to it. The watch sets'
-  version changes with the pin; the next state from the iPhone carries it.
 - **Open: the top safe area.** At first paint the header can sit under the status bar (Open's CSS has no
   `env(safe-area-inset-top)` on the header). Invisible on the website.
 - **Open: the welcome card after a restore** shows again (its flag isn't in the backup). Harmless.
@@ -72,7 +70,7 @@ app's origin, `capacitor://localhost` (`tools/check_network.py`, 7 of 7).
 
 1. Devices: run both schemes on your iPhone and watch; play each set; try the sync (README step 5) and airplane mode.
 2. The privacy policy's URL for App Store Connect: https://suhaasnarayanan.com/chess-lab-open/#about (live since
-   18 Nov 2026, Open #20). Bump the app's Open pin so the app shows it too.
+   18 Nov 2026, Open #20). The app carries it since the Open pin moved to `f5c532b`.
 3. Decide the name; the final icon.
 4. App Store Connect: the app record (reserves the name), the two bundle ids, the privacy questionnaire ("Data Not
    Collected", matching the manifests), the export-compliance answer (no non-exempt encryption).
