@@ -58,12 +58,15 @@ def main():
     shutil.copyfile(os.path.join(OPEN, rel), os.path.join(d, 'maple.jpg'))
     write_json(os.path.join(d, 'Contents.json'), {'images': [{'filename': 'maple.jpg', 'idiom': 'universal'}], 'info': INFO})
     copied.append((os.path.join(d, 'maple.jpg'), rel))
-    # the accent colour (Palette.accent, the site's dark --accent) and an app icon slot (the icon itself: PR 13)
+    # the accent colour (Palette.accent, the site's dark --accent) and the app icon slot (the icon itself:
+    # tools/make_icons.swift; kept if it's there)
     write_json(os.path.join(CAT, 'AccentColor.colorset', 'Contents.json'), {'colors': [{'color': {
         'color-space': 'srgb', 'components': {'alpha': '1.000', 'red': '0x9F', 'green': '0xC2', 'blue': '0xF2'}},
         'idiom': 'universal'}], 'info': INFO})
-    write_json(os.path.join(CAT, 'AppIcon.appiconset', 'Contents.json'), {'images': [
-        {'idiom': 'universal', 'platform': 'watchos', 'size': '1024x1024'}], 'info': INFO})
+    icon = {'idiom': 'universal', 'platform': 'watchos', 'size': '1024x1024'}
+    if os.path.isfile(os.path.join(CAT, 'AppIcon.appiconset', 'AppIcon.png')):
+        icon['filename'] = 'AppIcon.png'
+    write_json(os.path.join(CAT, 'AppIcon.appiconset', 'Contents.json'), {'images': [icon], 'info': INFO})
     lock = json.load(open(LOCK))
     for path, rel in copied:
         if path.endswith('.jpg'):                                   # binary: the guard checks it against the lock
