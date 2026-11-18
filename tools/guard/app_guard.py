@@ -358,8 +358,9 @@ def scan_tree(root, mode='repo'):
 
 
 def check_bundles(root):
-    """the built app's identity: every app bundle's id is this app's or under it; the iPhone app declares no non-exempt
-    encryption and carries a privacy manifest with no tracking, no tracking domains and no collected data"""
+    """the built app's identity: every app bundle (the iPhone app, the watch app inside it) has this app's id or one under
+    it, declares no non-exempt encryption, and carries a privacy manifest with no tracking, no tracking domains and no
+    collected data; exactly one of them is the iPhone app"""
     hits, phones = [], 0
     for dp, dn, fn in os.walk(root):
         dn.sort()
@@ -373,9 +374,7 @@ def check_bundles(root):
         bid = str(info.get('CFBundleIdentifier', ''))
         if bid != PUBLIC_ID and not bid.startswith(PUBLIC_ID + '.'):
             hits.append((rel, 0, f"a bundle id that is not this app's: {mask(bid or '?')} [bundle]"))
-        if bid != PUBLIC_ID:
-            continue
-        phones += 1
+        phones += bid == PUBLIC_ID
         if info.get('ITSAppUsesNonExemptEncryption') is not False:
             hits.append((rel, 0, 'Info.plist must say ITSAppUsesNonExemptEncryption = NO [bundle]'))
         try:
@@ -629,7 +628,8 @@ def canary():
     app_clean = {
         'App.app/Info.plist': plistlib.dumps(INFO_OK, fmt=plistlib.FMT_BINARY),
         'App.app/PrivacyInfo.xcprivacy': plistlib.dumps(PRIVACY_OK).decode(),
-        'App.app/Watch/Watch.app/Info.plist': plistlib.dumps({'CFBundleIdentifier': PUBLIC_ID + '.watchkitapp'}, fmt=plistlib.FMT_BINARY),
+        'App.app/Watch/Watch.app/Info.plist': plistlib.dumps({**INFO_OK, 'CFBundleIdentifier': PUBLIC_ID + '.watchkitapp'}, fmt=plistlib.FMT_BINARY),
+        'App.app/Watch/Watch.app/PrivacyInfo.xcprivacy': plistlib.dumps(PRIVACY_OK).decode(),
         'App.app/App': b'\xcf\xfa\xed\xfe\x00\x00 https://lichess.org/api ' + PUBLIC_ID.encode() + b'\x00',
         'App.app/PkgInfo': b'APPL????',
         'App.app/public/index.html': '<!doctype html><title>Open</title>',
@@ -650,7 +650,9 @@ def canary():
         ('no ITSAppUsesNonExemptEncryption = NO', {'App.app/Info.plist': plistlib.dumps({**INFO_OK, 'ITSAppUsesNonExemptEncryption': True}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
         ('the privacy manifest missing', {'App.app/PrivacyInfo.xcprivacy': None}, 'bundle'),
         ('a privacy manifest that declares tracking', {'App.app/PrivacyInfo.xcprivacy': plistlib.dumps({**PRIVACY_OK, 'NSPrivacyTracking': True}).decode()}, 'bundle'),
-        ('a watch app with another bundle id', {'App.app/Watch/Watch.app/Info.plist': plistlib.dumps({'CFBundleIdentifier': 'com.example.zqother.watchkitapp'}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
+        ('a watch app with another bundle id', {'App.app/Watch/Watch.app/Info.plist': plistlib.dumps({**INFO_OK, 'CFBundleIdentifier': 'com.example.zqother.watchkitapp'}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
+        ('a watch app without its privacy manifest', {'App.app/Watch/Watch.app/PrivacyInfo.xcprivacy': None}, 'bundle'),
+        ('a watch app without ITSAppUsesNonExemptEncryption = NO', {'App.app/Watch/Watch.app/Info.plist': plistlib.dumps({'CFBundleIdentifier': PUBLIC_ID + '.watchkitapp'}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
     ]
     for name, files, tag in build_cases:
         with tempfile.TemporaryDirectory() as d:
