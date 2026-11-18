@@ -1,0 +1,83 @@
+# chess-lab-open-app: Think Ahead: Chess (working name), for iPhone and Apple Watch
+
+`~/Developer/chess-lab-open-app`, remote `github.com/suhaasnara/chess-lab-open-app` (**private for now, public later**,
+GPL-3.0-or-later). The public iPhone and Apple Watch app around **Chess Lab Open** (`suhaasnara/chess-lab-open`,
+`~/Developer/chess-lab-open`, the public website). The design and the plan are in `docs/` (read `docs/README.md`
+first); the README has the build steps.
+
+> **This repo will be public, and so is this file.** Nothing from the private Chess Lab (its site, app, kit, books,
+> courses, games, progress, piece set, hosts or ids) may enter it, its history, its CI logs or a build. The leak guard
+> enforces that; never weaken a check to get something through.
+
+**Explain as you go.** Suhaas wants to learn how this works, not just get it: say what you changed and why, in plain
+words, and name the Apple / Capacitor concept involved the first time it comes up.
+
+## Layout
+| Path | What |
+| --- | --- |
+| `capacitor.config.json` | `com.suhaasnarayanan.chessopen`, "Think Ahead", `webDir: www`, **no `server.url`** (the site is bundled), `contentInset: "never"` |
+| `www/` (generated, gitignored) | Chess Lab Open as pinned in `tools/open-pin.json`, copied by `tools/fetch_open.py` |
+| `ios/App/App/` | The iPhone app: Capacitor's shell, `WatchBridgePlugin.swift` (WatchBridge v2 + `ThinkAheadViewController`, which registers it), `Info.plist`, `PrivacyInfo.xcprivacy` |
+| `ios/App/Watch/` | The Apple Watch app (SwiftUI; a synced folder of the `Watch` target): Home, Tactics, Calculation, Blind tactics, Settings, About, `Store`, `Sync`, the asset catalog |
+| `ios/App/Watch/Sets/` (generated, gitignored) | The three puzzle sets the watch carries, built from the pinned Open |
+| `ios/ThinkAheadKit/` | The watch's logic as a Swift package (Board, the sets, `WatchProgress`, `Rules`), tested with `swift test` |
+| `tools/guard/` | The leak guard (`app_guard.py`; `privacy_guard.py` is a pinned copy of Open's, never edited here; `assets.lock`) |
+| `tools/` | `fetch_open.py`, `make_watch_assets.py`, `make_icons.swift`, `check_network.py`, `import_private_swift.py` |
+| `.github/workflows/` | `guard.yml` and `kit.yml` (Linux, every push), `app-build.yml` (macOS, by hand only) |
+| `.claude/agents/xcode-check.md` | Runs the two compile checks and the build scan, reports only the result |
+
+## Run / test
+- Needs Xcode 26+ (he is on 27.2), Node 22+, Python 3. Devices: iPhone 15 Pro, Apple Watch Ultra 2.
+- Setup: `npm ci` → `python3 -I tools/fetch_open.py` → `npx cap sync ios`. Re-run the last two after a pin or plugin change.
+- Free, local, before every push: `python3 -I tools/guard/app_guard.py all`; `(cd ios/ThinkAheadKit && swift test -c release)`.
+- Compile checks (prefer the `xcode-check` agent): the `App` and `Watch` schemes with
+  `-destination 'generic/platform=iOS Simulator'` / `'generic/platform=watchOS Simulator'`, `-derivedDataPath build/DerivedData
+  CODE_SIGNING_ALLOWED=NO`, **never `-sdk`** (it breaks the embedded watch target), always `set -o pipefail`. Then
+  `app_guard.py build` on the built `App.app`.
+- `python3 -I tools/check_network.py`: the APIs Open calls still answer `capacitor://localhost`.
+- Simulators: the iPhone one can be driven from the simulator panel; the watch one only by `xcrun simctl` (install,
+  launch, screenshot; the watch app takes `-open tactics|calc|blind` in Debug to open a set). Tapping the watch needs
+  macOS Accessibility and Screen Recording for Claude, which are off. Background WatchConnectivity transfers between
+  paired simulators don't arrive: sync can only be checked on devices.
+- **On devices, Suhaas presses Run himself** (App, then Watch). Never install on his devices from the command line.
+
+## Rules
+- **Spending:** the repo is private, so macOS Actions minutes cost 10× (shared USD 5/month budget). `app-build.yml` runs
+  only by hand, with his OK. Run every check locally first; push only when CI should pass.
+- Work on a branch, open a PR, merge only with his yes. Commits use his GitHub noreply address (the history scan fails
+  any other email).
+- **The leak guard:** any new binary goes into `tools/guard/assets.lock` with its source in the same PR; a new host goes
+  into `ALLOWED_SUFFIX`/`ALLOWED_EXACT` on purpose, in its own commit; `privacy_guard.py` changes only by copying Open's
+  and updating `PIN.json`. The canary must stay green.
+- **Open is pinned, never forked.** Site changes are made in Open (its own PRs, which deploy the website when merged, so
+  they need his yes), then `fetch_open.py --pin <full SHA>`; commit `tools/open-pin.json` on its own.
+- **Reusing the private watch code** goes through `tools/import_private_swift.py` (staging outside this repo; the guard
+  must fail on the private folder as a whole and pass the allowlisted files), then hand-written files here.
+- **Parity with Open:** the watch records results by Open's rules (Elo K 32 then 16; only the first move's first try
+  counts in Tactics; Calculation's share-of-line score; Blind's record, 3/7/21-day reviews and Auto). Every such rule
+  has a test with values produced by Open's own JavaScript, not by this code.
+- Signing: his paid team (`DEVELOPMENT_TEAM` in the project), automatic. Don't change the team, bundle ids or signing
+  unless he asks. Nothing goes to App Store Connect or TestFlight without his yes.
+- Licences: cburnett pieces and the maple board only (copied from Open by `make_watch_assets.py`); never the private
+  piece set.
+
+## Key decisions (don't undo)
+- **The site is bundled, not loaded** (offline from the first launch; Apple reviews what ships). `contentInset:
+  "never"`: Open keeps clear of the status bar itself (Open #21).
+- **The watch works on its own:** its own sets (Open's `tools/build_watch_sets.js`) and its own progress (a base the
+  iPhone confirmed + a log; `WatchProgress`). With the iPhone app, results go by `transferUserInfo` (at least once,
+  resent after 10 min), the iPhone's site records each `rid` once, and a `state` comes back by `transferFile`; the
+  iPhone is the source of truth.
+- **The watch's move generator** (`Board`) matches chess.js on all 177,058 positions of the sets (`kit.yml`), so the
+  sets carry no legal-move lists.
+- The watch target was paired by hand in `project.pbxproj` (objectVersion 70); don't regenerate it.
+
+## Status (18 Nov 2026, night)
+- **Stage 0 built and merged** in both repos (app PRs #1–#12, Open #10, #16, #20, #21). `main` is `bf802df`; Open is
+  pinned at `93ec592`, sets `open-93ec592-7dba3697`. `docs/05-stage0-report.md` has what's checked and what isn't.
+- **Not yet on his devices**: nothing has run on his iPhone or watch. That's next: both schemes, every set, the sync
+  (results recorded on the phone, "Synced" on the watch), airplane mode, vibration, the test reminder, backup/restore.
+- The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
+- Open later: sending newer sets from the iPhone (design §2.4); the real icon (a generated placeholder now); the name;
+  Open's welcome card shows again after a restore (harmless).
+- Stage 1 (each step asks first): the checklist at the end of `docs/05-stage0-report.md`.
