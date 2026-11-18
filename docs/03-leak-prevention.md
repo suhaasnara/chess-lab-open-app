@@ -1,6 +1,6 @@
 # Keeping the private Chess Lab out of this repo (Stage 0)
 
-Status: **proposal, waiting for Suhaas's yes.**
+Status: **the plan being followed; refreshed 18 Nov 2026.**
 
 The goal: nothing from the private Chess Lab ever reaches this repo, its history, its CI logs or a build of the app.
 "Never leaves the private repos": the private site's host, the access-control team domain, the sync store's hostnames
@@ -100,15 +100,28 @@ and a canary string compiled into a tiny test binary; the build scan must fail o
 
 ## 5. Bringing code over from the private app
 
-The watch Swift (board, tactics, blind tactics, calculation, the store) and the iPhone bridge plugin are worth reusing.
+The private watch's Swift and the iPhone bridge plugin are worth reusing, but **every one of those files carries
+private text** (book and set names in comments and labels, the alpha piece assets, the private App Group and bundle
+ids). What comes over, and how much of it (checked against the private app on 18 Nov 2026):
+
+| Private file | Here | Why |
+| --- | --- | --- |
+| `Board.swift` | **Imported nearly whole**; the piece assets switch from alpha to cburnett | The legal-move generator (perft-checked), `inCheck` / `isCheckmate`, move labels, `CrownSteps`, `NextChip`, Double Tap: the most valuable code, nothing set-specific in it |
+| `TacticView.swift`, `BlindView.swift` | **Imported**, then adapted to the watch's own progress and W2 / W4 | The puzzle flow is the same; the results go to the watch's log instead of straight to the iPhone |
+| `CalcView.swift` | **Not imported.** W3a / W3b are written new, following its "played like a tactic" view | It is built around the private books (their notes, End line, the book's reply) |
+| `WatchStore.swift`, the watch's app/home file | **Not imported**, written new | The pack model and the private sets' names; this app keeps its own base-plus-log progress (`01-design.md` §2.2) |
+| `WatchBridgePlugin.swift` (and its view controller, which registers the local plugins) | **Imported** as the starting point for WatchBridge v2 | The WatchConnectivity plumbing and the plugin registration are generic; the messages change to v2 |
+| The widget, the complication, the Share extension, the PGN inbox | **Not in Stage 0** | Later features (`01-design.md` §3); they will need this app's own App Group |
+
 They are brought over **once**, by `tools/import_private_swift.py`, which:
-- copies only the files on its allowlist (6 Swift files by path), never `.git`, the review screenshots, asset catalogs
+- copies only the files on its allowlist (by path), never `.git`, the review screenshots, asset catalogs, entitlements
   or the Xcode project;
 - writes them to a staging folder and runs the full guard there first; nothing reaches this repo unless that passes;
-- leaves the changes (cburnett, the watch's own progress, the new home screen) to normal commits afterwards, each
+- **first proves the guard catches them**: run on the files exactly as they are in the private app, the guard must fail
+  (they hold private names), with a denylist hit (not only an allowlist one) in each file known to hold a private
+  name. That shows the denylist really covers the private watch's words; only the cleaned copy may pass;
+- leaves the changes (cburnett, the watch's own progress, the new screens) to normal commits afterwards, each
   reviewable on its own.
-
-The home screen file of the private watch names the private sets, so it is not imported: it is written new here.
 
 ## 6. Where each check runs
 
