@@ -1,6 +1,6 @@
 # Stage 0: milestone plan
 
-Status: **built, except PR 6 (Open's About page); see [05-stage0-report.md](05-stage0-report.md) for what is checked and what isn't.** Refreshed 18 Nov 2026. Done: Milestone A (PRs 1, 2, 4) and PR 5 (Open PR #10,
+Status: **built; see [05-stage0-report.md](05-stage0-report.md) for what is checked and what isn't.** Refreshed 18 Nov 2026. Done: Milestone A (PRs 1, 2, 4) and PR 5 (Open PR #10,
 `815d853`). Stage 0 spends nothing new: no purchase, nothing published, the private site, app and progress store
 untouched. It ends with both public apps (iPhone and Apple Watch) running on his iPhone 15 Pro and Apple Watch Ultra 2,
 signed with his paid team (joined 16 Nov 2026; `01-design.md` §1.2), and every leak check green. No App Store Connect
@@ -34,7 +34,7 @@ empty repo, so its history starts with PR 1). Tell me when it exists and I attac
 | PR | Repo | What | What you'll see | How it's checked |
 | --- | --- | --- | --- | --- |
 | 5 ✓ | Open | **Done: Open PR #10.** `site/shared/native.js` (Native, Due, WatchSets, watchSync v2, the "iPhone app" Settings card, the first-launch, reminder-ask and restore cards) and `site/js/native.js` (Open's due counters; the tactic / calc / blind watch sets on Open's keys; the `watch-applied` ledger in the Store; the backup hook). Inert outside the app | **Nothing on the website**: screenshots before/after identical | New headless tests with fake plugins (as the kit's t55/t56): counters read only; each watch result recorded with the right keys; duplicates once; out-of-order Blind result doesn't overwrite; the state for the watch; the cards. Browser smoke in Firefox, Chromium, WebKit; guard |
-| 6 | Open | The **About** page (P5): privacy policy, licences, source links | **A new page on the website** (Extra → About, and a link in Settings) | Tests; your read of the privacy wording (it becomes the App Store privacy policy) |
+| 6 ✓ | Open | **Done: Open PR #20** (linked from the footer and Settings rather than Extra). The **About** page (P5): privacy policy, licences, source links | **A new page on the website** (Extra → About, and a link in Settings) | Tests; your read of the privacy wording (it becomes the App Store privacy policy) |
 | 7 ✓ | Open | **Done: Open PR #16.** `tools/build_watch_sets.js` (Node + Open's chess.js): the three watch sets with UCI and SAN for every move (the watch has its own move generator since 18 Nov, so no legal-move lists or mate alternatives: `01-design.md` §2.1); a version string; sizes printed; plus a **test fixture, never shipped**, of chess.js's legal moves and FENs for the watch's Swift tests | Nothing on the website; the sets and the fixture as a CI artifact | Tests: every move legal and SAN matching (as the kit's t56), every Blind hidden line playable from the shown position; sizes within budget (≤ 4 MB) |
 
 ## Milestone C: the iPhone app on your iPhone
