@@ -9,6 +9,8 @@ Written 16 Nov 2026 and followed since (Milestone A and Open's app layer are bui
 3. [03-leak-prevention.md](03-leak-prevention.md): the denylist, the allowlists, the scans, the canary test, and where
    each runs.
 4. [04-stage0-plan.md](04-stage0-plan.md): Stage 0 as 13 small PRs, each with what you'll see and how it's checked.
+5. [05-stage0-report.md](05-stage0-report.md): Stage 0 at its end: what was built and checked, what wasn't, and
+   the Stage 1 checklist.
 
 ## What changed on 18 Nov 2026
 
