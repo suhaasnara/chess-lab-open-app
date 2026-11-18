@@ -8,6 +8,11 @@ enum WatchSettings {
     static let tacticsRange = "tacticsRange"          // "easier" | "near" | "harder"
     static let vibration = "vibration"
     static let autoNextTactics = "autoNextTactics"
+    static let autoNextBlind = "autoNextBlind"
+    static let calcMode = "calcMode"                  // "play" | "reveal"
+    static let blindPlies = "blindPlies"              // 2...16 hidden plies (Open's default: 4)
+    static let blindAuto = "blindAuto"                // Auto: the plies follow your streak (Rules.autoStep)
+    static let blindRun = "blindRun"                  // Auto's streak
 }
 
 /*
@@ -47,15 +52,51 @@ final class Store: ObservableObject {
 
     private func rating(_ t: String, _ id: String) -> Int? { ratings[t]?[id] }
 
-    /// Records a finished puzzle; returns the rating change it made (shown as provisional until the iPhone confirms).
+    /// Records a finished puzzle; returns the rating change it made in its set (Tactics or Blind tactics; shown as
+    /// provisional until the iPhone confirms it).
     @discardableResult
     func record(_ r: WatchResult) -> Int {
-        let before = shown.tac.r
+        let before = r.type == "blind" ? shown.blind.r : shown.tac.r
         progress.record(r)
         progress.compact(rating: rating)
         shown = progress.shown(rating: rating)
         do { try progress.save(to: file) } catch { print("[watch] progress not saved: \(error)") }
-        return shown.tac.r - before
+        return (r.type == "blind" ? shown.blind.r : shown.tac.r) - before
+    }
+
+    static var now: Double { Date().timeIntervalSince1970 * 1000 }
+
+    // MARK: Calculation
+
+    /// Long puzzles not tried yet, easiest first (as Open's Calculation lists them, by rating).
+    var untriedCalc: [Puzzle] {
+        (sets?[.calc] ?? []).filter { shown.recs.calc[$0.id] == nil && $0.uci.count / 2 >= 4 }.sorted { $0.r < $1.r }
+    }
+    /// The next one: untried first, then ones not yet fully solved.
+    func nextCalc(not current: String? = nil) -> Puzzle? {
+        if let p = untriedCalc.first(where: { $0.id != current }) { return p }
+        return (sets?[.calc] ?? []).filter { ($0.id != current) && (shown.recs.calc[$0.id]?[0] ?? 0) < 1 }.min { $0.r < $1.r }
+    }
+
+    // MARK: Blind tactics
+
+    /// Reviews due now (Open's rule: a miss the next day, a solve after 3, 7, 21 days), oldest first.
+    func dueBlind() -> [Puzzle] {
+        let at = Store.now
+        return (sets?[.blind] ?? []).filter { Rules.due(shown.recs.blind[$0.id], at: at) }
+            .sorted { (shown.recs.blind[$0.id]?[3] ?? 0) < (shown.recs.blind[$1.id]?[3] ?? 0) }
+    }
+    /// New puzzles within 250 of your Blind rating.
+    func newBlind() -> [Puzzle] {
+        let r = shown.blind.r
+        return (sets?[.blind] ?? []).filter { shown.recs.blind[$0.id] == nil && abs($0.r - r) <= 250 }
+    }
+    /// Due reviews first, then a new one near your rating, then any untried one closest to it.
+    func nextBlind(not current: String? = nil) -> Puzzle? {
+        if let p = dueBlind().first(where: { $0.id != current }) { return p }
+        if let p = newBlind().filter({ $0.id != current }).randomElement() { return p }
+        let r = shown.blind.r
+        return (sets?[.blind] ?? []).filter { shown.recs.blind[$0.id] == nil && $0.id != current }.min { abs($0.r - r) < abs($1.r - r) }
     }
 
     // MARK: Tactics

@@ -33,6 +33,15 @@ final class BoardTests: XCTestCase {
         XCTAssertEqual(p.squares[56], "N")
     }
 
+    func testFenAfter() {
+        let f = "r1b2r1k/3nqppp/pp6/4p3/P2pP1N1/3P2QP/1PP3P1/R2B1RK1 w - - 4 20"
+        XCTAssertEqual(Board.fen(f, after: []), "r1b2r1k/3nqppp/pp6/4p3/P2pP1N1/3P2QP/1PP3P1/R2B1RK1 w - - 0 20")
+        XCTAssertEqual(Board.fen(f, after: ["g4h2"]).split(separator: " ").last, "20")
+        XCTAssertEqual(Board.fen(f, after: ["g4h2", "f8g8"]).split(separator: " ").last, "21")
+        let l = Line(fen: Board.fen(f, after: ["g4h2", "f8g8"]), uci: ["d1g4", "d7c5"], san: ["Bg4", "Nc5"])
+        XCTAssertEqual(l.labels, ["21.Bg4", "Nc5"])
+    }
+
     func testMate() {
         let m = Board(fen: "R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1")
         XCTAssertTrue(m.inCheck && m.isCheckmate)

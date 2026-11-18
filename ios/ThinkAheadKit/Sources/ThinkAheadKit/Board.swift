@@ -226,6 +226,22 @@ public struct Board: Equatable {
     }
 }
 
+extension Board {
+    /// The full FEN after playing `uci` from `fen`: the four fields chess.js compares, then the move counters
+    /// (the halfmove clock is reset to 0: nothing on the watch reads it; the fullmove number numbers the moves).
+    public static func fen(_ fen: String, after uci: [String]) -> String {
+        var b = Board(fen: fen)
+        let parts = fen.split(separator: " ")
+        var n = parts.count > 5 ? Int(parts[5]) ?? 1 : 1
+        for u in uci {
+            let black = !b.whiteToMove
+            guard b.apply(uci: u) != nil else { break }
+            if black { n += 1 }
+        }
+        return b.fen4 + " 0 \(n)"
+    }
+}
+
 /// A line of moves from a position, with every position along it, to step through after a puzzle.
 /// labels: the moves numbered as in a score sheet ("24.Qxh7+", "Kxh7"); SAN from the set, else UCI.
 public struct Line {

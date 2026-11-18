@@ -39,9 +39,15 @@ struct FirstLaunch: View {
 struct HomeView: View {
     @EnvironmentObject var store: Store
     @AppStorage(WatchSettings.tacticsRange) private var range = "near"
+    @AppStorage(WatchSettings.calcMode) private var calcMode = "play"
+    @AppStorage(WatchSettings.blindPlies) private var plies = 4
+    @AppStorage(WatchSettings.blindAuto) private var auto = false
     #if DEBUG
-    // simulator checks only: `xcrun simctl launch <watch> <bundle id> -openTactics` opens Tactics straight away
-    @State private var path = ProcessInfo.processInfo.arguments.contains("-openTactics") ? ["tactics"] : []
+    // simulator checks only: `xcrun simctl launch <watch> <bundle id> -open blind` opens a set straight away
+    @State private var path: [String] = {
+        let a = ProcessInfo.processInfo.arguments
+        return a.firstIndex(of: "-open").flatMap { $0 + 1 < a.count ? [a[$0 + 1]] : nil } ?? []
+    }()
     #else
     @State private var path: [String] = []
     #endif
@@ -55,13 +61,23 @@ struct HomeView: View {
                 NavigationLink { TacticSession() } label: {
                     row("Tactics", "\(store.untriedTactics(range).count)", "Rating \(store.shown.tac.r)")
                 }
+                NavigationLink { CalcSession() } label: {
+                    row("Calculation", "\(store.untriedCalc.count)", (calcMode == "reveal" ? "Think, then reveal" : "Play it") + " · 2200+")
+                }
+                NavigationLink { BlindSession() } label: {
+                    let due = store.dueBlind().count
+                    row("Blind tactics", due > 0 ? "\(due) due" : "\(store.newBlind().count)",
+                        "Rating \(store.shown.blind.r) · \(auto ? "Auto, " : "")\(plies) hidden")
+                }
                 NavigationLink { SettingsView() } label: { Text("Settings") }
                 Section {
                     Text(footer).font(.footnote).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Think Ahead")
-            .navigationDestination(for: String.self) { _ in TacticSession() }
+            .navigationDestination(for: String.self) { s in
+                switch s { case "calc": CalcSession(); case "blind": BlindSession(); default: TacticSession() }
+            }
         }
     }
 
@@ -88,6 +104,19 @@ struct SettingsView: View {
     @AppStorage(WatchSettings.tacticsRange) private var range = "near"
     @AppStorage(WatchSettings.vibration) private var vibration = true
     @AppStorage(WatchSettings.autoNextTactics) private var autoNext = false
+    @AppStorage(WatchSettings.autoNextBlind) private var autoNextBlind = false
+    @AppStorage(WatchSettings.calcMode) private var calcMode = "play"
+    @AppStorage(WatchSettings.blindPlies) private var plies = 4
+    @AppStorage(WatchSettings.blindAuto) private var auto = false
+    @AppStorage(WatchSettings.blindRun) private var run = 0
+
+    /// Auto, 2, 4, 6, 8 hidden plies (Auto starts from the current number and moves with your streak).
+    private var hidden: Binding<Int> {
+        Binding(get: { auto ? 0 : plies }, set: { v in
+            if v == 0 { auto = true } else { auto = false; plies = v }
+            run = 0
+        })
+    }
 
     var body: some View {
         List {
@@ -99,10 +128,23 @@ struct SettingsView: View {
                 }
                 Toggle("Auto next", isOn: $autoNext)
             }
+            Section("Calculation") {
+                Picker("Mode", selection: $calcMode) {
+                    Text("Play it").tag("play")
+                    Text("Think, then reveal").tag("reveal")
+                }
+            }
+            Section("Blind tactics") {
+                Picker("Hidden moves", selection: hidden) {
+                    Text("Auto").tag(0)
+                    ForEach([2, 4, 6, 8], id: \.self) { Text("\($0)").tag($0) }
+                }
+                Toggle("Auto next", isOn: $autoNextBlind)
+            }
             Section {
                 Toggle("Vibration", isOn: $vibration)
             } footer: {
-                Text("Auto next: after a puzzle solved first try, the next one comes up by itself.")
+                Text("Auto next: after a puzzle solved first try, the next one comes up by itself. Hidden moves, Auto: one more after 3 clean solves in a row, one fewer after 2 misses.")
             }
             NavigationLink { AboutView() } label: { Text("About") }
         }
