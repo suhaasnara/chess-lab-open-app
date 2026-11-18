@@ -16,7 +16,8 @@ Stage 1 needs. Plan: [04-stage0-plan.md](04-stage0-plan.md).
 | 10 | app #6 | The watch app: its own sets and progress, Home, Tactics, Settings, About; `ThinkAheadKit` |
 | 11 | app #7 | The watch's Calculation and Blind tactics |
 | 12 | app #8 | Sync v2: results to the iPhone, the iPhone's progress back |
-| 13 | this PR | Placeholder icon and launch image, the README walkthrough, this report |
+| 13 | app #9 | Placeholder icon and launch image, the README walkthrough, this report |
+| 6 | Open #20 | About, privacy and licences (`#about`): the privacy policy, live at suhaasnarayanan.com/chess-lab-open/#about; replaced Open #11 (16 Nov, closed) |
 
 ## Checked, and how
 
@@ -58,8 +59,9 @@ app's origin, `capacitor://localhost` (`tools/check_network.py`, 7 of 7).
 
 ## Left open
 
-- **PR 6 (Open): the About page**, which is also the privacy policy App Store Connect needs a URL for. Not built; it
-  changes the live website, so it needs your read of the wording.
+- **Bump the app's Open pin** (now `55b49bc`) to `f5c532b` or later, so the app carries the About page (the privacy
+  policy is live on the website, but the bundled copy predates it) and the app card's link to it. The watch sets'
+  version changes with the pin; the next state from the iPhone carries it.
 - **Open: the top safe area.** At first paint the header can sit under the status bar (Open's CSS has no
   `env(safe-area-inset-top)` on the header). Invisible on the website.
 - **Open: the welcome card after a restore** shows again (its flag isn't in the backup). Harmless.
@@ -69,7 +71,8 @@ app's origin, `capacitor://localhost` (`tools/check_network.py`, 7 of 7).
 ## Stage 1 checklist (each step asks first)
 
 1. Devices: run both schemes on your iPhone and watch; play each set; try the sync (README step 5) and airplane mode.
-2. Open PR 6 (About and privacy), merged and live, so the privacy policy has a URL.
+2. The privacy policy's URL for App Store Connect: https://suhaasnarayanan.com/chess-lab-open/#about (live since
+   18 Nov 2026, Open #20). Bump the app's Open pin so the app shows it too.
 3. Decide the name; the final icon.
 4. App Store Connect: the app record (reserves the name), the two bundle ids, the privacy questionnaire ("Data Not
    Collected", matching the manifests), the export-compliance answer (no non-exempt encryption).
