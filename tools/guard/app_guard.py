@@ -120,7 +120,9 @@ ALLOWED_SUFFIX = {
     'example.com', 'example.net', 'example.org', 'invalid', 'test', 'example', 'localhost',
 }
 ALLOWED_EXACT = {'suhaasnarayanan.com', 'www.suhaasnarayanan.com', 'cdnjs.cloudflare.com', 'fonts.google.com',
-                 'fonts.googleapis.com', 'fonts.gstatic.com', '127.0.0.1'}
+                 'fonts.googleapis.com', 'fonts.gstatic.com', '127.0.0.1',
+                 # links in Capacitor's own files inside the built app (config.xml, native-bridge.js comments)
+                 'cordova.apache.org', 'stackoverflow.com', 'issues.chromium.org'}
 PUBLIC_ID = 'com.suhaasnarayanan.chessopen'
 OWNER_IDS = re.compile(r'\bcom\.suhaasnarayanan\.[a-z0-9.\-]+')
 EMAIL = re.compile(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}')
