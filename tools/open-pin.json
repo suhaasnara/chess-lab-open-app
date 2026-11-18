@@ -1,6 +1,6 @@
 {
  "_about": "The Chess Lab Open build bundled in the app (www/), copied by tools/fetch_open.py. Change it only with that script's --pin, in its own commit.",
- "commit": "f5c532b3b8ad4622ec67cc4900f29c90f0df6dda",
+ "commit": "93ec5925cda50736021df629678388f0e59a50b4",
  "files": {
   "assets/board/maple.jpg": "bb87290d35132f95df5554e8b02ecdac91805e8298be9e77024a11c3479df85b",
   "assets/fonts/OFL.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
@@ -109,7 +109,7 @@
   "shared/varline.js": "0dfc67b2561f851bc5844e3eae160c30e54eadc13bb9c5265787f773beb696a8",
   "shared/winpct.js": "8dd9c0ac4c9146dbfc9b3cffcfa3dc697fa82eed8e0ea29497b37f8e09fa094c",
   "shared/yearly.js": "9a45849fcd4dacfb6235dd46f2204bcf82e3e761da5c73aaf7fd18f9def75af6",
-  "style.css": "7d94dd2632902bf01beb538a985a408e72ef750996c669fcad36bb72bbfa5e8b",
+  "style.css": "e327c3bf1760c6c05b3554d61b8d5c69bcfb8ab1dcd3ce4ace77a3fb5687c1fa",
   "vendor/LICENSE-chessjs.txt": "c09370a8369f5626b396dbb8f77306dd9bbcc48f973977f37067e06de29684ad",
   "vendor/chess.js": "1a6803b787dc4a6f71aabdd0b010cee7bf0fc70ce032f5ed8d7738684d431bfc"
  },

@@ -95,6 +95,7 @@ display names and never the project's structure.
 | The watch target | Paired **by hand** in `project.pbxproj`: an "Embed Watch Content" phase on `App`, `INFOPLIST_KEY_WKCompanionAppBundleIdentifier`, `WKRunsIndependentlyOfCompanionApp = YES`; watch sources in a synced folder of that target only | In Xcode 27.2 the new-target wizard's "existing iOS app" picker is greyed out (found on the private app) |
 | Compile checks | `xcodebuild … -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build`, and the same for the `Watch` scheme with `generic/platform=watchOS Simulator`; always `set -o pipefail`; **never `-sdk`** | `-sdk` forces every target onto one platform and the embedded watch target then fails; without `pipefail` a failed build piped into `tail` passes |
 | `ios/debug.xcconfig` | `CAPACITOR_DEBUG = true` for Debug only | As the private app |
+| `contentInset` | `"never"` in `capacitor.config.json`: the page is drawn under the status bar and keeps clear of it itself (Open's `env(safe-area-inset-top)`, Open #21) | As the private app; `"always"` left the page's first paint under the clock |
 
 These two compile checks run on the Mac (free) before every push; the macOS CI job runs them by hand only while the repo
 is private (`03-leak-prevention.md` §6).
