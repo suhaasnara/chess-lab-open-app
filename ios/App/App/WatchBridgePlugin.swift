@@ -134,9 +134,17 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
 }
 
 /* The app's main screen: Capacitor's view controller plus this app's own plugin, registered before the page loads, so
-   window.Capacitor.Plugins.WatchBridge is there from the first script. */
+   window.Capacitor.Plugins.WatchBridge is there from the first script.
+   No pinch-zoom in the app (18 Nov 2026, his first run on the phone): a page zoomed in by accident scrolled sideways and
+   couldn't be reset. The website keeps pinch-zoom; the app's pages are laid out for the phone. */
 class ThinkAheadViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(WatchBridgePlugin())
+        if let sv = webView?.scrollView {
+            sv.pinchGestureRecognizer?.isEnabled = false
+            sv.minimumZoomScale = 1
+            sv.maximumZoomScale = 1
+            sv.bouncesZoom = false
+        }
     }
 }
