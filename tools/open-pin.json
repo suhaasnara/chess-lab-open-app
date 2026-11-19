@@ -1,6 +1,6 @@
 {
  "_about": "The Chess Lab Open build bundled in the app (www/), copied by tools/fetch_open.py. Change it only with that script's --pin, in its own commit.",
- "commit": "5ce72aab81566a7512bcb9833595f873dce31669",
+ "commit": "ae4a23e01f6ba9a9ed95f6d3c29dc3fc4d4b1648",
  "files": {
   "assets/board/maple.jpg": "bb87290d35132f95df5554e8b02ecdac91805e8298be9e77024a11c3479df85b",
   "assets/fonts/OFL.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
@@ -104,7 +104,7 @@
   "shared/site.js": "50018d50cad4e3a229748681895225b30a29920ccdc4c07db271ae3c725fc7eb",
   "shared/theme.css": "5b90382c4cd5433735577941e95f0ccab9dffecbc91729d92cba82e5cf9898cd",
   "shared/trainer-core.js": "0fa233992caad31cd1e20b88cae00dfabc9e4d4dc9fc119d2b8fa1ad128e444c",
-  "shared/trainview.css": "d358889db3f589bb2f2e5d853884d5066fc302d67a6c126b89d0fdba2b6d7224",
+  "shared/trainview.css": "d5333b57125bf85e02363e2cb4268763f38d0f13a31cd879f0441e847e670bd7",
   "shared/trainview.js": "0c45946fbad3db5d5c11f5de68b11090986c468af1c6ae0ad3d307bbb3c8586c",
   "shared/varline.js": "0dfc67b2561f851bc5844e3eae160c30e54eadc13bb9c5265787f773beb696a8",
   "shared/winpct.js": "8dd9c0ac4c9146dbfc9b3cffcfa3dc697fa82eed8e0ea29497b37f8e09fa094c",
