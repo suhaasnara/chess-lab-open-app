@@ -12,6 +12,7 @@ enum WatchSettings {
     static let calcMode = "calcMode"                  // "play" | "reveal"
     static let blindPlies = "blindPlies"              // 2...16 hidden plies (Open's default: 4)
     static let blindAuto = "blindAuto"                // Auto: the plies follow your streak (Rules.autoStep)
+    static let coords = "coords"                      // Board coordinates (Settings), on by default, as on the site
     static let blindRun = "blindRun"                  // Auto's streak
 }
 
