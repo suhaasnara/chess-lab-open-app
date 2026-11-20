@@ -63,6 +63,7 @@ struct BlindView: View {
     @State private var ply = 0
     @State private var run = 0
     @State private var scored = false
+    @State private var goOn = false          // Auto next: go to the next puzzle once the line has played out
     @State private var delta: Int? = nil
 
     private let shown: Board
@@ -195,11 +196,10 @@ struct BlindView: View {
         let clean = !failed && !assisted
         status = clean ? "Solved first try ✓" : "Solved, not first try"
         if !failed { score(true) }
+        // Auto next: only after a puzzle solved first try, and only once the board has played the whole line out, so
+        // you see it before the next puzzle comes
+        goOn = clean && autoNext
         end()
-        if clean, autoNext {
-            let r = run
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { if r == run { onNext() } }
-        }
     }
 
     /// The board plays it all out from the position shown: the hidden moves, then the solution.
@@ -211,8 +211,13 @@ struct BlindView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { playThrough(r, 1) }
     }
 
+    /// One move every 0.9 s; stepping with ‹ › or the Crown stops it (and Auto next with it). At the end, Auto next.
     private func playThrough(_ r: Int, _ next: Int) {
-        guard r == run, next <= line.count, ply == next - 1 else { return }
+        guard r == run, ply == next - 1 else { return }
+        guard next <= line.count else {
+            if goOn { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { if r == run, ply == line.count { onNext() } } }
+            return
+        }
         ply = next
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { playThrough(r, next + 1) }
     }

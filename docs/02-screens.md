@@ -86,7 +86,8 @@ a legal move is ignored (a light tick, never a miss), and the picked piece's mov
 Carried over from the private watch as they are, on every puzzle screen: once the puzzle is over, a small **Next ›**
 above the board's top-left corner, pressed also by **Double Tap** (watchOS 11+); the **Digital Crown** steps through the
 finished line while the board has focus (green outline; a tap on the board switches the Crown back to scrolling);
-**Auto next** after a clean solve (1.2 s, as Open's `autoNext`), a setting in W5.
+**Auto next** after a clean solve (1.2 s, as Open's `autoNext`), a setting in W5; in Blind tactics it waits until the
+board has played the whole line out (his ask, 20 Nov 2026).
 
 ### W3a. Calculation, "Play it" **(new; the default)**
 
@@ -158,8 +159,8 @@ row, one fewer after 2 misses).
 └──────────────────────────┘
 ```
 These are the watch's own settings. The Blind tactics plies start from the iPhone's Open setting when there is one.
-Also here (as on the private watch): **Auto next** after a clean solve, one switch each for Tactics, Calculation and
-Blind tactics.
+Also here (as on the private watch): **Auto next** after a clean solve, one switch each for Tactics, Calculation (Play it
+only) and Blind tactics.
 
 ### W6. About **(new; required by the GPL)**
 
