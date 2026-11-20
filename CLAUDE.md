@@ -72,13 +72,15 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   sets carry no legal-move lists.
 - The watch target was paired by hand in `project.pbxproj` (objectVersion 70); don't regenerate it.
 
-## Status (19 Nov 2026, evening)
+## Status (20 Nov 2026)
 - **Stage 0 built and merged** in both repos (app PRs #1–#12, Open #10, #16, #20, #21). `docs/05-stage0-report.md` has
   what's checked and what isn't.
 - **Since then** (app #14–#17, Open #22–#24): phone polish from his first look in the app, then a finish pass on every
   page at iPhone size (Open's new `tests/browser/polish.js`, in its Browsers workflow); the watch got in-square board
   coordinates (Settings → Board → Coordinates), a fade behind the clock with Next kept in reach, fact rows under each
   puzzle and labelled Home counts. `main` is `33badb3`; Open is pinned at `a505166`, sets `open-a505166-7dba3697`.
+- **20 Nov** (app #19, tried on his watch): Auto next for Calculation (Play it; Settings → Calculation), and Blind's
+  Auto next waits until the board has played the whole line out. Every set you play through has Auto next.
 - **On his devices since 19 Nov**: both schemes run and look right. Still to check there: the sync (results recorded on
   the phone, "Synced" on the watch), airplane mode, vibration, the test reminder, backup/restore, tapping through each set.
 - The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
