@@ -36,7 +36,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   `app_guard.py build` on the built `App.app`.
 - `python3 -I tools/check_network.py`: the APIs Open calls still answer `capacitor://localhost`.
 - Simulators: the iPhone one can be driven from the simulator panel; the watch one only by `xcrun simctl` (install,
-  launch, screenshot; the watch app takes `-open tactics|calc|blind` in Debug to open a set). Tapping the watch needs
+  launch, screenshot; the watch app takes `-open tactics|calc|blind|settings|about` and `-scroll` (the bottom of a puzzle page) in Debug). Tapping the watch needs
   macOS Accessibility and Screen Recording for Claude, which are off. Background WatchConnectivity transfers between
   paired simulators don't arrive: sync can only be checked on devices.
 - **On devices, Suhaas presses Run himself** (App, then Watch). Never install on his devices from the command line.
@@ -72,12 +72,17 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   sets carry no legal-move lists.
 - The watch target was paired by hand in `project.pbxproj` (objectVersion 70); don't regenerate it.
 
-## Status (18 Nov 2026, night)
-- **Stage 0 built and merged** in both repos (app PRs #1–#12, Open #10, #16, #20, #21). `main` is `bf802df`; Open is
-  pinned at `93ec592`, sets `open-93ec592-7dba3697`. `docs/05-stage0-report.md` has what's checked and what isn't.
-- **Not yet on his devices**: nothing has run on his iPhone or watch. That's next: both schemes, every set, the sync
-  (results recorded on the phone, "Synced" on the watch), airplane mode, vibration, the test reminder, backup/restore.
+## Status (19 Nov 2026, evening)
+- **Stage 0 built and merged** in both repos (app PRs #1–#12, Open #10, #16, #20, #21). `docs/05-stage0-report.md` has
+  what's checked and what isn't.
+- **Since then** (app #14–#17, Open #22–#24): phone polish from his first look in the app, then a finish pass on every
+  page at iPhone size (Open's new `tests/browser/polish.js`, in its Browsers workflow); the watch got in-square board
+  coordinates (Settings → Board → Coordinates), a fade behind the clock with Next kept in reach, fact rows under each
+  puzzle and labelled Home counts. `main` is `33badb3`; Open is pinned at `a505166`, sets `open-a505166-7dba3697`.
+- **On his devices since 19 Nov**: both schemes run and look right. Still to check there: the sync (results recorded on
+  the phone, "Synced" on the watch), airplane mode, vibration, the test reminder, backup/restore, tapping through each set.
 - The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
 - Open later: sending newer sets from the iPhone (design §2.4); the real icon (a generated placeholder now); the name;
-  Open's welcome card shows again after a restore (harmless).
+  Open's welcome card shows again after a restore (harmless); the private kit still has to pull Open's shared changes
+  from #24 (`help.js`, `shared.css`, `controls.js`, `trainview.js`, `blind.js`).
 - Stage 1 (each step asks first): the checklist at the end of `docs/05-stage0-report.md`.
