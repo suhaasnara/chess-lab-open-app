@@ -85,7 +85,7 @@ struct TacticView: View {
                     LineBar(line: line, ply: $ply)
                     Button("Next puzzle") { onNext() }.tint(Palette.accent)
                 }
-                Text(info).font(.footnote).foregroundStyle(.secondary)
+                Facts(rows: info)
             }
             .multilineTextAlignment(.center)
         }
@@ -96,15 +96,14 @@ struct TacticView: View {
         guard finished else { return status }
         if revealed { return "The solution" }
         let base = otherMate ? "Solved with another mate" : "Solved"
-        return failedFirst ? base + ", not on the first try" : base + " ✓"
+        return failedFirst ? base + ", not first try" : base + " ✓"
     }
     private var tone: Color { finished ? (clean ? Palette.success : Palette.warn) : (status.hasPrefix("Try") ? Palette.error : .primary) }
-    private var info: String {
-        var lines = ["Puzzle \(t.r) · you \(store.shown.tac.r)"]
-        if let d = delta { lines.append("\(d >= 0 ? "+" : "")\(d) (on this watch)") }
-        if finished, !t.m.isEmpty { lines.append(theme(t.m)) }
-        lines.append("Lichess puzzle · you play \(me ? "White" : "Black")")
-        return lines.joined(separator: "\n")
+    private var info: [(String, String)] {
+        var rows = [("Puzzle", "\(t.r)"), ("Your rating", "\(store.shown.tac.r)" + (delta.map { " (\($0 >= 0 ? "+" : "−")\(abs($0)))" } ?? ""))]
+        if finished, !t.m.isEmpty { rows.append(("Theme", theme(t.m))) }
+        rows.append(("From", "Lichess"))
+        return rows
     }
 
     private var expected: String? { step < moves.count ? moves[step] : nil }

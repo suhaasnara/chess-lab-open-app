@@ -152,6 +152,7 @@ row, one fewer after 2 misses).
 │  Hidden moves   Auto ›   │  ← Auto, 2, 4, 6, 8
 │ Tactics                  │
 │  Puzzles   Near rating › │  ← Easier / Near / Harder (±250 around your rating, shifted 200)
+│ Board coordinates On  ◉  │  ← a–h and 1–8 inside the edge squares, as on Open
 │ Vibration         On  ◉  │
 │ About ›                  │  ← W6
 └──────────────────────────┘

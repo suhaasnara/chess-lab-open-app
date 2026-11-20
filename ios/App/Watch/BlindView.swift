@@ -103,7 +103,7 @@ struct BlindView: View {
             VStack(spacing: 8) {
                 Text(status).font(.headline)
                     .foregroundStyle(finished ? (failed || assisted || gaveUp ? Palette.warn : Palette.success) : Color.primary)
-                Text(info).font(.footnote).foregroundStyle(.secondary)
+                Facts(rows: info)
                 if finished {
                     LineBar(line: line, ply: $ply)
                     Button("Next puzzle") { onNext() }.tint(Palette.accent)
@@ -118,10 +118,9 @@ struct BlindView: View {
         }
     }
 
-    private var info: String {
-        var s = "\(z.r) · \(plies) hidden \(plies == 1 ? "ply" : "plies") · \(me ? "White" : "Black") to play"
-        if let d = delta { s += "\nBlind rating \(store.shown.blind.r) (\(d >= 0 ? "+" : "")\(d) on this watch)" }
-        return s
+    private var info: [(String, String)] {
+        [("Puzzle", "\(z.r)"), ("Hidden", "\(plies) \(plies == 1 ? "ply" : "plies")"), ("You play", me ? "White" : "Black"),
+         ("Blind rating", "\(store.shown.blind.r)" + (delta.map { " (\($0 >= 0 ? "+" : "−")\(abs($0)))" } ?? ""))]
     }
 
     /// The hidden moves, then your moves and the replies in the accent colour, small enough to fit under the board.
@@ -173,7 +172,7 @@ struct BlindView: View {
             marks = [from: Palette.wrongSquare, sq: Palette.wrongSquare]; cross = sq
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { marks = [:]; cross = nil }
             if !failed { failed = true; score(false) }
-            status = "\(Board.name(from))–\(Board.name(sq)) isn't it. Try again: only the first try counts."
+            status = "\(Board.name(from))–\(Board.name(sq)) isn't it. Try again (only the first try counts)."
         }
     }
 
@@ -194,7 +193,7 @@ struct BlindView: View {
 
     private func finish() {
         let clean = !failed && !assisted
-        status = clean ? "Solved ✓ first try" : "Solved, not on the first try"
+        status = clean ? "Solved first try ✓" : "Solved, not first try"
         if !failed { score(true) }
         end()
         if clean, autoNext {

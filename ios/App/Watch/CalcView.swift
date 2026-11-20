@@ -68,7 +68,7 @@ struct CalcPlayView: View {
         _last = State(initialValue: l)
         me = b.whiteToMove
         line = Line(fen: c.fen, uci: c.uci, san: c.san)
-        _status = State(initialValue: "\(b.whiteToMove ? "White" : "Black") to move · \(c.uci.count / 2) moves")
+        _status = State(initialValue: "\(b.whiteToMove ? "White" : "Black") to move")
     }
 
     private var total: Int { c.uci.count - 1 }
@@ -88,7 +88,7 @@ struct CalcPlayView: View {
                     LineBar(line: line, ply: $ply)
                     Button("Next") { onNext() }.tint(Palette.accent)
                 }
-                Text("Puzzle \(c.r) · Lichess").font(.footnote).foregroundStyle(.secondary)
+                Facts(rows: [("Puzzle", "\(c.r)"), ("From", "Lichess")])
             }
             .multilineTextAlignment(.center)
         }
@@ -97,7 +97,7 @@ struct CalcPlayView: View {
     private var headline: String {
         guard finished else { return status }
         let yours = (matched + 1) / 2, of = c.uci.count / 2
-        return score >= 1 ? "Solved: the whole line ✓" : "\(yours) of \(of) moves · \(Int((score * 100).rounded()))%"
+        return score >= 1 ? "Solved the whole line ✓" : "\(yours) of \(of) moves · \(Int((score * 100).rounded()))%"
     }
     private var tone: Color { finished ? (score >= 1 ? Palette.success : score > 0 ? Palette.warn : Palette.error) : .primary }
     private var expected: String? { step < c.uci.count ? c.uci[step] : nil }
@@ -173,8 +173,8 @@ struct CalcRevealView: View {
         } below: {
             VStack(spacing: 8) {
                 if !revealed {
-                    Text("\(me ? "White" : "Black") to move.").font(.headline)
-                    Text("See the whole line, \(c.uci.count / 2) of your moves.").font(.footnote)
+                    Text("\(me ? "White" : "Black") to move").font(.headline)
+                    Text("Work out the whole line in your head, then reveal it.").font(.footnote).foregroundStyle(.secondary)
                     Button("Reveal") { reveal() }.tint(Palette.accent)
                 } else {
                     LineBar(line: line, ply: $ply)
@@ -192,7 +192,7 @@ struct CalcRevealView: View {
                         .font(.footnote)
                     }
                 }
-                Text("Puzzle \(c.r) · Lichess").font(.footnote).foregroundStyle(.secondary)
+                Facts(rows: [("Puzzle", "\(c.r)"), ("Line", "\(c.uci.count / 2) of your moves"), ("From", "Lichess")])
             }
             .multilineTextAlignment(.center)
         }

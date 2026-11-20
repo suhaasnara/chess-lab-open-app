@@ -32,7 +32,7 @@ struct FirstLaunch: View {
                     .font(.footnote).foregroundStyle(.secondary)
                 Button("Start", action: start).buttonStyle(.borderedProminent).tint(Palette.accentSolid)
             }
-            .padding(.horizontal, 6)
+            .scenePadding(.horizontal)
         }
     }
 }
@@ -62,15 +62,15 @@ struct HomeView: View {
                     Text("The puzzles didn't load (\(err)). Reinstall the app.").font(.footnote).foregroundStyle(Palette.error)
                 }
                 NavigationLink { TacticSession() } label: {
-                    row("Tactics", "\(store.untriedTactics(range).count)", "Rating \(store.shown.tac.r)")
+                    row("Tactics", "Rating \(store.shown.tac.r)", "\(store.untriedTactics(range).count.formatted()) new")
                 }
                 NavigationLink { CalcSession() } label: {
-                    row("Calculation", "\(store.untriedCalc.count)", (calcMode == "reveal" ? "Think, then reveal" : "Play it") + " · 2200+")
+                    row("Calculation", (calcMode == "reveal" ? "Think, then reveal" : "Play it") + " · 2200+", "\(store.untriedCalc.count.formatted()) new")
                 }
                 NavigationLink { BlindSession() } label: {
                     let due = store.dueBlind().count
-                    row("Blind tactics", due > 0 ? "\(due) due" : "\(store.newBlind().count)",
-                        "Rating \(store.shown.blind.r) · \(auto ? "Auto, " : "")\(plies) hidden")
+                    row("Blind tactics", "Rating \(store.shown.blind.r) · \(auto ? "Auto, " : "")\(plies) hidden",
+                        due > 0 ? "\(due.formatted()) due for review" : "\(store.newBlind().count.formatted()) new")
                 }
                 NavigationLink { SettingsView() } label: { Text("Settings") }
                 Section {
@@ -79,7 +79,7 @@ struct HomeView: View {
             }
             .navigationTitle("Think Ahead")
             .navigationDestination(for: String.self) { s in
-                switch s { case "calc": CalcSession(); case "blind": BlindSession(); default: TacticSession() }
+                switch s { case "calc": CalcSession(); case "blind": BlindSession(); case "settings": SettingsView(); case "about": AboutView(); default: TacticSession() }
             }
         }
     }
@@ -93,14 +93,12 @@ struct HomeView: View {
         return "Synced with iPhone " + at.formatted(.relative(presentation: .named))
     }
 
-    private func row(_ title: String, _ count: String, _ sub: String?) -> some View {
+    /// A set: its name, how you stand in it, and what waits (19 Nov 2026: the count had no word beside it).
+    private func row(_ title: String, _ sub: String, _ waiting: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text(title).font(.headline)
-                Spacer()
-                Text(count).font(.headline.monospacedDigit()).foregroundStyle(Palette.success)
-            }
-            if let sub { Text(sub).font(.footnote).foregroundStyle(.secondary) }
+            Text(title).font(.headline)
+            Text(sub).font(.footnote).foregroundStyle(.secondary)
+            Text(waiting).font(.footnote.monospacedDigit()).foregroundStyle(Palette.success)
         }
     }
 }
@@ -115,6 +113,7 @@ struct SettingsView: View {
     @AppStorage(WatchSettings.blindPlies) private var plies = 4
     @AppStorage(WatchSettings.blindAuto) private var auto = false
     @AppStorage(WatchSettings.blindRun) private var run = 0
+    @AppStorage(WatchSettings.coords) private var coords = true
 
     /// Auto, 2, 4, 6, 8 hidden plies (Auto starts from the current number and moves with your streak).
     private var hidden: Binding<Int> {
@@ -147,6 +146,9 @@ struct SettingsView: View {
                 }
                 Toggle("Auto next", isOn: $autoNextBlind)
             }
+            Section("Board") {
+                Toggle("Coordinates", isOn: $coords)
+            }
             Section {
                 Toggle("Vibration", isOn: $vibration)
             } footer: {
@@ -167,15 +169,23 @@ struct AboutView: View {
     }
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
                 Text("Think Ahead \(version)").font(.headline)
-                Text("Puzzles: Lichess, CC0 (\(store.sets?.version ?? "no sets")).")
-                Text("Pieces: cburnett (GPLv2+). Board: Lichess maple (AGPLv3+).")
-                Text("This app is free software (GPL-3.0). Source: github.com/suhaasnara/chess-lab-open-app")
-                Text("Your progress stays on this watch and your iPhone. Nothing is sent anywhere else.")
+                section("Privacy", "Your progress stays on this watch and your iPhone. Nothing is sent anywhere else.")
+                section("Puzzles", "Lichess, CC0. Set \(store.sets?.version ?? "not loaded").")
+                section("Pieces and board", "Pieces: cburnett (GPLv2+). Board: Lichess maple (AGPLv3+).")
+                section("Source", "Free software (GPL-3.0): github.com/suhaasnara/chess-lab-open-app")
             }
-            .font(.footnote)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .scenePadding(.horizontal)
         }
         .navigationTitle("About")
+    }
+
+    private func section(_ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
+            Text(text).font(.footnote)
+        }
     }
 }

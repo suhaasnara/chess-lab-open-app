@@ -17,6 +17,7 @@ struct BoardView: View {
     var dots: Set<Int> = []                  // the picked piece's legal moves: a dot, or a ring on a piece it can take
     var cross: Int? = nil                    // a wrong move's square: a ✗ badge over the orange wash (the site's flash)
     var onTap: ((Int) -> Void)? = nil
+    @AppStorage(WatchSettings.coords) private var coords = true
 
     var body: some View {
         GeometryReader { geo in
@@ -29,7 +30,8 @@ struct BoardView: View {
                     ForEach(0..<8, id: \.self) { row in
                         HStack(spacing: 0) {
                             ForEach(0..<8, id: \.self) { col in
-                                square(flipped ? row * 8 + (7 - col) : (7 - row) * 8 + col, size: s)
+                                square(flipped ? row * 8 + (7 - col) : (7 - row) * 8 + col, size: s,
+                                       file: coords && row == 7, rank: coords && col == 7)
                             }
                         }
                     }
@@ -45,10 +47,34 @@ struct BoardView: View {
         "piece-" + (Board.isWhite(p) ? "w" : "b") + String(p).uppercased()
     }
 
+    /*
+     Coordinates inside the edge squares, as on Lichess and Chess Lab Open (style.css .coord, 19 Nov 2026): the file
+     letter at the bottom left of each square on the bottom row, the rank number at the top right of each square in the
+     right-hand column, from whichever side you play. Each takes the other square colour (Open's #a66f3c on a light
+     square, #f3e2c4 on a dark one), so it reads on the wood without covering the piece. Settings → Board coordinates.
+    */
+    private static let coordOnLight = Color(hex: 0xa66f3c)
+    private static let coordOnDark = Color(hex: 0xf3e2c4)
+
     @ViewBuilder
-    private func square(_ sq: Int, size s: CGFloat) -> some View {
+    private func coord(_ text: String, light: Bool, size s: CGFloat, at a: Alignment) -> some View {
+        Text(text)
+            .font(.system(size: max(6, s * 0.27), weight: .semibold, design: .rounded))
+            .foregroundStyle(light ? Self.coordOnLight : Self.coordOnDark)
+            .padding(.horizontal, s * 0.05)
+            .padding(.vertical, s * 0.02)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: a)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func square(_ sq: Int, size s: CGFloat, file: Bool = false, rank: Bool = false) -> some View {
+        let light = (sq / 8 + sq % 8) % 2 == 1        // a1 (0) is dark
         ZStack {
             Color.clear
+            if file { coord(String(Board.name(sq).prefix(1)), light: light, size: s, at: .bottomLeading) }
+            if rank { coord(String(sq / 8 + 1), light: light, size: s, at: .topTrailing) }
             if let l = last, l.0 == sq || l.1 == sq { Palette.lastMove }
             if selected == sq { Palette.picked }
             if let c = marks[sq] { c }
@@ -98,7 +124,7 @@ struct LineBar: View {
                     .disabled(ply >= line.count)
             }
             moves.font(.footnote).multilineTextAlignment(.center)
-            Text("While the board is outlined, the Crown steps the moves. Tap the board to make the Crown scroll again.")
+            Text("Turn the Crown to step through the moves. Tap the board to scroll instead.")
                 .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
     }
@@ -134,18 +160,12 @@ struct PuzzlePage<Top: View, Strip: View, Below: View>: View {
         let room: CGFloat = stripHeight > 0 ? stripHeight + 4 : 0
         let bottom: CGFloat = stripHeight > 0 ? 12 : 28
         let side = max(100, min(w * 0.86, h - gap - bottom - room)).rounded()
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 10) {
                 VStack(spacing: 4) {
                     top()
                         .frame(width: side, height: side)
-                        .overlay(alignment: .topLeading) {
-                            if let next {
-                                NextChip(action: next)
-                                    .padding(.leading, 12)              // clear of the screen's rounded corner
-                                    .offset(y: -(NextChip.height + 6))  // in the gap above the board, level with the clock
-                            }
-                        }
                     if stripHeight > 0 {
                         strip()
                             .frame(width: side, height: stripHeight)
@@ -159,11 +179,51 @@ struct PuzzlePage<Top: View, Strip: View, Below: View>: View {
                     .tint(.gray)
                     .frame(width: side)
                     .padding(.bottom, 30)
+                    .id("end")
             }
             .frame(width: w)
         }
+        #if DEBUG
+        // simulator checks only: `-scroll` opens the page at its bottom (the watch simulator can't be scrolled by hand)
+        .onAppear { if ProcessInfo.processInfo.arguments.contains("-scroll") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("end", anchor: .bottom) } } }
+        #endif
+        }
         .ignoresSafeArea()
+        /* 19 Nov 2026: the band behind the clock stays put. The page scrolls under a fade to black, so the board never
+           runs into the time, and Next (once the puzzle is over) stays in reach however far you scroll. */
+        .overlay(alignment: .topLeading) {
+            ZStack(alignment: .bottomLeading) {
+                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.7),
+                                       .init(color: .black.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                    .allowsHitTesting(false)
+                if let next {
+                    NextChip(action: next)
+                        .padding(.leading, (w - side) / 2 + 12)     // over the board's left edge, clear of the rounded corner
+                        .padding(.bottom, 4)
+                }
+            }
+            .frame(width: w, height: gap - 2)
+            .ignoresSafeArea()
+        }
         .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// The facts under a puzzle, as label and value rows (Puzzle 1678, You 1500, Theme Fork …), instead of a run-on line.
+struct Facts: View {
+    let rows: [(String, String)]
+    var body: some View {
+        VStack(spacing: 3) {
+            ForEach(rows.indices, id: \.self) { i in
+                HStack(alignment: .firstTextBaseline) {
+                    Text(rows[i].0).foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    Text(rows[i].1).multilineTextAlignment(.trailing)
+                }
+            }
+        }
+        .font(.footnote)
+        .padding(.horizontal, 4)
     }
 }
 
