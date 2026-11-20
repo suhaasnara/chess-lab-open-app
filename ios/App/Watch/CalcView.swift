@@ -7,6 +7,7 @@ import ThinkAheadKit
  - "Play it" (the default): play your moves; the opponent answers. A wrong move ends the try, the rest of the line plays
    out, and the score is Open's: the share of the line you followed (Rules.calcScore). Only the solution's moves count
    (the site also accepts a first move Stockfish rates as good; the watch has no engine). Illegal taps are ignored.
+ - Auto next (Settings, Play it only): after the whole line solved, the next puzzle comes up by itself, as in Tactics.
  - "Think, then reveal": work the line out, Reveal plays it through, and you grade yourself (Solved 1, Partly 0.5,
    Missed 0).
 */
@@ -59,6 +60,7 @@ struct CalcPlayView: View {
     private let me: Bool
     private let line: Line
     private let started = Date()
+    @AppStorage(WatchSettings.autoNextCalc) private var autoNext = false
 
     init(c: Puzzle, onNext: @escaping () -> Void) {
         self.c = c
@@ -144,6 +146,10 @@ struct CalcPlayView: View {
         ply = min(line.count, matched + 1)        // the board where you stopped; step on from there
         store.record(.calc(id: c.id, score: score, secs: Int(Date().timeIntervalSince(started).rounded()), mode: "play",
                            at: Store.now, sets: store.sets?.version ?? ""))
+        // Auto next (Settings), as in Tactics: only after the whole line solved, and not once you've started stepping it
+        if score >= 1, autoNext {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { if ply == line.count { onNext() } }
+        }
     }
 }
 

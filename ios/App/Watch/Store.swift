@@ -9,6 +9,7 @@ enum WatchSettings {
     static let vibration = "vibration"
     static let autoNextTactics = "autoNextTactics"
     static let autoNextBlind = "autoNextBlind"
+    static let autoNextCalc = "autoNextCalc"          // Calculation, Play it: after the whole line solved
     static let calcMode = "calcMode"                  // "play" | "reveal"
     static let blindPlies = "blindPlies"              // 2...16 hidden plies (Open's default: 4)
     static let blindAuto = "blindAuto"                // Auto: the plies follow your streak (Rules.autoStep)

@@ -109,6 +109,7 @@ struct SettingsView: View {
     @AppStorage(WatchSettings.vibration) private var vibration = true
     @AppStorage(WatchSettings.autoNextTactics) private var autoNext = false
     @AppStorage(WatchSettings.autoNextBlind) private var autoNextBlind = false
+    @AppStorage(WatchSettings.autoNextCalc) private var autoNextCalc = false
     @AppStorage(WatchSettings.calcMode) private var calcMode = "play"
     @AppStorage(WatchSettings.blindPlies) private var plies = 4
     @AppStorage(WatchSettings.blindAuto) private var auto = false
@@ -138,6 +139,7 @@ struct SettingsView: View {
                     Text("Play it").tag("play")
                     Text("Think, then reveal").tag("reveal")
                 }
+                if calcMode == "play" { Toggle("Auto next", isOn: $autoNextCalc) }
             }
             Section("Blind tactics") {
                 Picker("Hidden moves", selection: hidden) {
@@ -152,7 +154,7 @@ struct SettingsView: View {
             Section {
                 Toggle("Vibration", isOn: $vibration)
             } footer: {
-                Text("Auto next: after a puzzle solved first try, the next one comes up by itself. Hidden moves, Auto: one more after 3 clean solves in a row, one fewer after 2 misses.")
+                Text("Auto next: after a puzzle solved first try (Calculation: the whole line), the next one comes up by itself; in Blind tactics once the board has played the line out. Hidden moves, Auto: one more after 3 clean solves in a row, one fewer after 2 misses.")
             }
             NavigationLink { AboutView() } label: { Text("About") }
         }
