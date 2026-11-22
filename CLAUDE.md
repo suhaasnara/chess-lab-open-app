@@ -39,7 +39,14 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   launch, screenshot; the watch app takes `-open tactics|calc|blind|settings|about` and `-scroll` (the bottom of a puzzle page) in Debug). Tapping the watch needs
   macOS Accessibility and Screen Recording for Claude, which are off. Background WatchConnectivity transfers between
   paired simulators don't arrive: sync can only be checked on devices.
-- **On devices, Suhaas presses Run himself** (App, then Watch). Never install on his devices from the command line.
+- **On devices, Claude may build and install** (his OK, 22 Nov 2026; he can still press Run himself): a Release build
+  (`-configuration Release -destination generic/platform=iOS -derivedDataPath build/DerivedData-device
+  -allowProvisioningUpdates`), then `xcrun devicectl device install app --device <his iPhone> …/App.app` and
+  `--device <his watch> …/App.app/Watch/Watch.app` (`xcrun devicectl list devices` names them). Install only; he opens
+  the apps. Release, not Debug: Debug Swift is slow enough to stall when he taps through quickly.
+- `app_guard.py build` on a **signed** device build reports this app's own id as `…chessopen01`: the bytes after
+  `application-identifier` in the code signature's entitlements are DER (`0x30 0x31`). A known false positive of the
+  scan (made for the unsigned compile checks); the unsigned checks must still pass clean.
 
 ## Rules
 - **Spending:** the repo is private, so macOS Actions minutes cost 10× (shared USD 5/month budget). `app-build.yml` runs
