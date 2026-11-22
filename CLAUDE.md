@@ -100,6 +100,6 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   the phone, "Synced" on the watch), airplane mode, vibration, the test reminder, backup/restore, tapping through each set.
 - The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
 - Open later: sending newer sets from the iPhone (design §2.4); the real icon (a generated placeholder now); the name;
-  Open's welcome card shows again after a restore (harmless); the private kit still has to pull Open's shared changes
-  from #24 (`help.js`, `shared.css`, `controls.js`, `trainview.js`, `blind.js`) and #25 (`router.js`, `shared.css`).
+  Open's welcome card shows again after a restore (harmless). The private kit's shared copy is current (pinned at Open
+  `b94f219`, #25; since then only comment headers changed, in #28).
 - Stage 1 (each step asks first): the checklist at the end of `docs/05-stage0-report.md`.
