@@ -2,7 +2,7 @@ import SwiftUI
 import ThinkAheadKit
 
 /*
- Calculation (docs/02-screens.md W3a, W3b): Lichess's long puzzles from Chess Lab Open's Calculation, 4 to 13 of your
+ Calculation (docs/02-screens.md W3a, W3b): Lichess's long puzzles from Open's Calculation, 4 to 13 of your
  moves. Written here, not imported (the private watch's Calculation is built around other material).
  - "Play it" (the default): play your moves; the opponent answers. A wrong move ends the try, the rest of the line plays
    out, and the score is Open's: the share of the line you followed (Rules.calcScore). Only the solution's moves count

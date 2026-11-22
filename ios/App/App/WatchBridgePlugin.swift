@@ -3,7 +3,7 @@ import Capacitor
 import WatchConnectivity
 
 /*
- WatchBridge v2 (docs/01-design.md §2.3): the bridge between the site running in this app (Chess Lab Open's
+ WatchBridge v2 (docs/01-design.md §2.3): the bridge between the site running in this app (Open's
  shared/native.js watchSync) and the Apple Watch app. Brought over from the private app's bridge
  (tools/import_private_swift.py); v2 reverses the direction of the puzzles: the watch has its own sets and progress.
 

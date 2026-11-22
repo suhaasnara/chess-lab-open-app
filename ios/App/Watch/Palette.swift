@@ -1,7 +1,7 @@
 import SwiftUI
 
 /*
- The watch's colours: Chess Lab Open's tokens (site/shared/theme.css, colour direction A), so the watch and the iPhone
+ The watch's colours: Open's tokens (site/shared/theme.css, colour direction A), so the watch and the iPhone
  app's page read as one product. The watch is always dark, so these are the site's dark-theme values; the board's
  colours are the same everywhere because the wood is. Brought over from the private watch app (import_private_swift.py).
  Right and wrong differ in lightness as well as hue (teal and orange, after Okabe and Ito), and a wrong move also gets a

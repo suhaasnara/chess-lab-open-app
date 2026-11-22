@@ -1,6 +1,7 @@
 # docs
 
-Design for Stage 0 of Think Ahead: Chess (working name), the public iPhone and Apple Watch app around Chess Lab Open.
+Design for Stage 0 of Think Ahead, the public iPhone and Apple Watch app around Think Ahead's website (the `chess-lab-open`
+repo, "Open" in these docs; called Chess Lab Open until 22 Nov 2026).
 Written 16 Nov 2026 and followed since (Milestone A and Open's app layer are built); refreshed 18 Nov 2026.
 
 1. [01-design.md](01-design.md): what lives where, how the watch works on its own, how it syncs with the iPhone

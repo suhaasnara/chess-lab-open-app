@@ -2,7 +2,7 @@
 """Leak guard for this repo (the public Think Ahead app). Design: docs/03-leak-prevention.md.
 
 Nothing from the private Chess Lab may reach this repo, its history or a build of the app. This file adds the app's own
-checks around Chess Lab Open's guard (tools/guard/privacy_guard.py, a pinned copy that is never edited here):
+checks around Open's guard (tools/guard/privacy_guard.py, a pinned copy that is never edited here):
 
   denylist (hashes only; the plain words live in the private kit, tools/privacy/app_denylist.json)
     DOTTED_HASHES    private hosts, bundle ids, Worker / D1 names: every run of dot-separated labels in a token is

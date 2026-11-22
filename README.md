@@ -1,6 +1,7 @@
-# Think Ahead: Chess (working name)
+# Think Ahead
 
-An iPhone and Apple Watch app around [Chess Lab Open](https://github.com/suhaasnara/chess-lab-open): openings,
+An iPhone and Apple Watch app around Think Ahead's website ([chess-lab-open](https://github.com/suhaasnara/chess-lab-open),
+called Chess Lab Open until November 2026): openings,
 tactics, calculation, blind tactics and endgames, offline, with no account and no server. The Apple Watch app works on
 its own, with its own puzzle sets (Lichess, CC0) and its own progress; with the iPhone app, the two keep each other up
 to date.
@@ -8,7 +9,7 @@ to date.
 **Status: Stage 0 built** (see [docs/05-stage0-report.md](docs/05-stage0-report.md) for what is checked and what is
 not). Nothing is on the App Store or TestFlight. The design and the plan are in [docs/](docs/README.md).
 
-Licence: GPL-3.0-or-later (see [LICENSE](LICENSE)), because the app ships Stockfish. Chess Lab Open's own code, which
+Licence: GPL-3.0-or-later (see [LICENSE](LICENSE)), because the app ships Stockfish. The website's own code, which
 the app bundles, is MIT; the other parts and their licences are listed in
 [docs/01-design.md](docs/01-design.md#4-licences-of-what-ships-from-opens-creditsmd).
 
@@ -16,7 +17,7 @@ the app bundles, is MIT; the other parts and their licences are listed in
 
 | Path | What |
 | --- | --- |
-| `www/` (generated) | Chess Lab Open, the pinned build the iPhone app bundles (`tools/open-pin.json`) |
+| `www/` (generated) | The website, the pinned build the iPhone app bundles (`tools/open-pin.json`) |
 | `ios/App/App/` | The iPhone app: Capacitor's shell, `WatchBridgePlugin.swift` (the watch sync), `Info.plist`, `PrivacyInfo.xcprivacy` |
 | `ios/App/Watch/` | The Apple Watch app (SwiftUI): Home, Tactics, Calculation, Blind tactics, Settings, About, the sync |
 | `ios/App/Watch/Sets/` (generated) | The three puzzle sets the watch carries, built from the pinned Open |

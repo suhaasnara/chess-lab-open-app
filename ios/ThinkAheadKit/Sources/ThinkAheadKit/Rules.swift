@@ -1,7 +1,7 @@
 import Foundation
 
 /*
- The small rules the watch shares with Chess Lab Open, each written after the site's own code so the two agree
+ The small rules the watch shares with Open, each written after the site's own code so the two agree
  (checked against that code in RulesTests).
 */
 public enum Rules {

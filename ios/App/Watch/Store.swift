@@ -18,7 +18,7 @@ enum WatchSettings {
 }
 
 /*
- Everything the screens read: the bundled sets (built from Chess Lab Open by tools/build_watch_sets.js, copied in by
+ Everything the screens read: the bundled sets (built from Open by tools/build_watch_sets.js, copied in by
  tools/fetch_open.py) and this watch's progress (ThinkAheadKit's WatchProgress: a base the iPhone confirmed, plus a log of
  results made here; docs/01-design.md §2.2). What the watch shows is always the base with the log replayed, by Open's
  rules. The sync with the iPhone app is in Sync.swift.

@@ -6,7 +6,7 @@ layer exists, is in [docs/03-leak-prevention.md](../../docs/03-leak-prevention.m
 | File | What |
 | --- | --- |
 | `app_guard.py` | the checks, the canary and the command line (`all`, `canary`, `pin`, `repo`, `history`, `build`) |
-| `privacy_guard.py` | Chess Lab Open's guard, a pinned copy: **never edit it here** |
+| `privacy_guard.py` | Open's guard, a pinned copy: **never edit it here** |
 | `PIN.json` | which Open commit the copy comes from, and its SHA-256 |
 | `assets.lock` | every binary file in the repo, its SHA-256 and where it came from |
 
