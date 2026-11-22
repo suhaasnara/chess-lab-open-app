@@ -46,9 +46,9 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   -allowProvisioningUpdates`), then `xcrun devicectl device install app --device <his iPhone> …/App.app` and
   `--device <his watch> …/App.app/Watch/Watch.app` (`xcrun devicectl list devices` names them). Install only; he opens
   the apps. Release, not Debug: Debug Swift is slow enough to stall when he taps through quickly.
-- `app_guard.py build` on a **signed** device build reports this app's own id as `…chessopen01`: the bytes after
-  `application-identifier` in the code signature's entitlements are DER (`0x30 0x31`). A known false positive of the
-  scan (made for the unsigned compile checks); the unsigned checks must still pass clean.
+- `app_guard.py build` also scans **signed** device builds: it reads the code signature's DER entitlements by their
+  own lengths (`binary_runs`), so this app's id no longer reads as `…chessopen01`. Run it on the exact build before
+  installing or uploading; it must pass clean.
 
 ## Rules
 - **Spending:** the repo is private, so macOS Actions minutes cost 10× (shared USD 5/month budget). `app-build.yml` runs

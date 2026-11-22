@@ -252,6 +252,58 @@ def runs_of(raw):
     return b'\n'.join(re.findall(rb'[\x20-\x7e]{4,}', raw)).decode('ascii')
 
 
+DER_ENTITLEMENTS = b'\xfa\xde\x71\x72'   # a code signature's DER entitlements blob: this magic, then its length (4 bytes)
+DER_TEXT_TAGS = {0x0c, 0x13, 0x16}       # UTF8String, PrintableString, IA5String
+
+
+def der_values(buf):
+    """every value in a DER blob, cut by the blob's own lengths: text values whole, any other value as its printable runs;
+    ValueError if a length doesn't add up (then the caller keeps the plain runs)"""
+    out, i = [], 0
+    while i < len(buf):
+        if i + 2 > len(buf):
+            raise ValueError('cut short')
+        tag, n = buf[i], buf[i + 1]
+        i += 2
+        if n & 0x80:
+            k = n & 0x7f
+            if not 1 <= k <= 4 or i + k > len(buf):
+                raise ValueError('bad length')
+            n = int.from_bytes(buf[i:i + k], 'big')
+            i += k
+        if i + n > len(buf):
+            raise ValueError('runs past the end')
+        v = buf[i:i + n]
+        i += n
+        if tag & 0x20:
+            out += der_values(v)
+        elif tag in DER_TEXT_TAGS:
+            out.append(v.decode('utf-8'))
+        else:
+            out += [r for r in runs_of(v).split('\n') if r]
+    return out
+
+
+def binary_runs(raw):
+    """runs_of(raw) for a built binary, except that a signature's DER entitlements are read by their own lengths. As plain
+    runs, an id's length byte and the next element's header (0x30 0x31 = '0' '1') join the id and make it look like
+    another id. A blob that doesn't parse stays in the plain runs, so nothing is scanned less."""
+    vals, buf, start = [], bytearray(raw), 0
+    while (i := raw.find(DER_ENTITLEMENTS, start)) >= 0:
+        start = i + 4
+        n = int.from_bytes(raw[i + 4:i + 8], 'big') if i + 8 <= len(raw) else 0
+        if n < 8 or i + n > len(raw):
+            continue
+        try:
+            v = der_values(raw[i + 8:i + n])
+        except ValueError:
+            continue
+        vals += v
+        buf[i:i + n] = bytes(n)
+        start = i + n
+    return '\n'.join([runs_of(bytes(buf))] + vals)
+
+
 def check_file(rel, raw, mode, lock=None):
     """mode: 'repo' (working tree), 'history' (a blob of an old commit), 'build' (a built app)"""
     out, name = [], rel.rsplit('/', 1)[-1]
@@ -277,7 +329,7 @@ def check_file(rel, raw, mode, lock=None):
             return check_text(text, rel, out=out)
         if not (ext in BUILD_BINARY_EXT or name in BUILD_NAMES or raw[:4] in MACHO):
             out.append((rel, 0, f'a file the build should not hold ({ext or "no extension"}) [manifest]'))
-        return check_text(runs_of(raw), rel, names=False, urls=False, out=out)
+        return check_text(binary_runs(raw), rel, names=False, urls=False, out=out)
     for pat in list(G.BANNED_PATHS) + APP_BANNED_PATHS:
         if re.search(pat, rel):
             out.append((rel, 0, f'a banned path ({pat}) [path]'))
@@ -640,6 +692,19 @@ def canary():
         _plant(app_clean, d)
         hits, n = scan_build(d)
     check('a clean build passes', not hits and n == len(app_clean), '\n'.join(w for _, _, w in hits))
+    # a signed binary's DER entitlements, as Xcode writes them: the app id, then an element whose header is 0x30 0x31
+    der = lambda tag, v: bytes([tag, len(v)]) + v
+    def signed(app_id, value_tag=0x0c, length=None):
+        body = (der(0x30, der(0x0c, b'application-identifier') + der(value_tag, b'574GW6GR75.' + app_id.encode()))
+                + der(0x30, der(0x0c, b'com.apple.developer.team-identifier') + der(0x0c, b'574GW6GR75')))
+        blob = DER_ENTITLEMENTS + (length or 8 + len(body)).to_bytes(4, 'big') + body
+        return b'\xcf\xfa\xed\xfe\x00 ' + blob + b'\x00'
+    check('the signed-binary plant is the real case (plain runs misread the id)',
+          any('[id]' in w for _, _, w in check_text(runs_of(signed(PUBLIC_ID)), 'App', names=False, urls=False)))
+    with tempfile.TemporaryDirectory() as d:
+        _plant({**app_clean, 'App.app/App': signed(PUBLIC_ID)}, d)
+        hits, _ = scan_build(d)
+    check('a signed binary with this app\'s id passes (DER entitlements read by their lengths)', not hits, '\n'.join(w for _, _, w in hits))
     build_cases = [
         ('a private host compiled into the watch binary', {'App.app/Watch/Watch.app/Watch': b'\xcf\xfa\xed\xfe\x00 ' + CAN['dotted_host'].encode() + b'\x00'}, 'dotted'),
         ('… in a binary plist', {'App.app/Info.plist': plistlib.dumps({'X': 'https://' + CAN['dotted_host']}, fmt=plistlib.FMT_BINARY)}, 'dotted'),
@@ -652,6 +717,9 @@ def canary():
         ('a privacy manifest that declares tracking', {'App.app/PrivacyInfo.xcprivacy': plistlib.dumps({**PRIVACY_OK, 'NSPrivacyTracking': True}).decode()}, 'bundle'),
         ('a watch app with another bundle id', {'App.app/Watch/Watch.app/Info.plist': plistlib.dumps({**INFO_OK, 'CFBundleIdentifier': 'com.example.zqother.watchkitapp'}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
         ('a watch app without its privacy manifest', {'App.app/Watch/Watch.app/PrivacyInfo.xcprivacy': None}, 'bundle'),
+        ("another of the owner's ids in a signed binary's entitlements", {'App.app/App': signed(PUBLIC_ID.rsplit('.', 1)[0] + '.zqother')}, 'id'),
+        ('… in entitlements whose length does not add up (read as plain runs)', {'App.app/App': signed(PUBLIC_ID.rsplit('.', 1)[0] + '.zqother', length=9999)}, 'id'),
+        ('… in an entitlements value that is not text', {'App.app/App': signed(PUBLIC_ID.rsplit('.', 1)[0] + '.zqother', value_tag=0x04)}, 'id'),
         ('a watch app without ITSAppUsesNonExemptEncryption = NO', {'App.app/Watch/Watch.app/Info.plist': plistlib.dumps({'CFBundleIdentifier': PUBLIC_ID + '.watchkitapp'}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
     ]
     for name, files, tag in build_cases:
