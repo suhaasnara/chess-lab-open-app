@@ -91,7 +91,11 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 - **20 Nov** (app #19, tried on his watch): Auto next for Calculation (Play it; Settings → Calculation), and Blind's
   Auto next waits until the board has played the whole line out. Every set you play through has Auto next.
 - **22 Nov** (app #21): Open pinned at `8ab8ef6` (Open #25–#27: a crossfade between tabs, your prep in your games, Practise
-  a prep slip). Sets `open-8ab8ef6-7dba3697`, the same puzzles as before. `main` is `25005da`.
+  a prep slip). Sets `open-8ab8ef6-7dba3697`, the same puzzles as before.
+- **22 Nov, the rename** (Open #28, app #24): the site and the app are shown as **Think Ahead** (his call; final once
+  App Store Connect accepts it, #35/#36). Kept: repo names, `/chess-lab-open/`, storage keys and the export format,
+  bundle ids. Open pinned at `e995470`, sets `open-e995470-7dba3697` (same puzzles). Device testing: script in
+  `docs/06-device-test.md` (not committed yet); section 1 passed 22 Nov, sections 2–6 to do.
 - **On his devices since 19 Nov**: both schemes run and look right. Still to check there: the sync (results recorded on
   the phone, "Synced" on the watch), airplane mode, vibration, the test reminder, backup/restore, tapping through each set.
 - The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
