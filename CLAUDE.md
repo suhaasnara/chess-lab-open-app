@@ -29,7 +29,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 | `.claude/agents/xcode-check.md` | Runs the two compile checks and the build scan, reports only the result |
 
 ## Run / test
-- Needs Xcode 26+ (he is on 27.2), Node 22+, Python 3. Devices: iPhone 15 Pro, Apple Watch Ultra 2.
+- Needs Xcode 26+ (he is on 27.2), Node 22+, Python 3. Devices: iPhone 15 Pro, Apple Watch Ultra 2, iPad (9th gen).
 - Setup: `npm ci` → `python3 -I tools/fetch_open.py` → `npx cap sync ios`. Re-run the last two after a pin or plugin change.
 - Free, local, before every push: `python3 -I tools/guard/app_guard.py all`; `(cd ios/ThinkAheadKit && swift test -c release)`.
 - Compile checks (prefer the `xcode-check` agent): the `App` and `Watch` schemes with
@@ -94,12 +94,16 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   a prep slip). Sets `open-8ab8ef6-7dba3697`, the same puzzles as before.
 - **22 Nov, the rename** (Open #28, app #24): the site and the app are shown as **Think Ahead** (his call; final once
   App Store Connect accepts it, #35/#36). Kept: repo names, `/chess-lab-open/`, storage keys and the export format,
-  bundle ids. Open pinned at `e995470`, sets `open-e995470-7dba3697` (same puzzles). Device testing: script in
-  `docs/06-device-test.md` (not committed yet); section 1 passed 22 Nov, sections 2–6 to do.
+  bundle ids.
+- **22 Nov, iPad** (Open #29, app #28; `docs/08-ipad.md`): 1.0 ships for iPhone and iPad. `WatchBridge.status()` says
+  which device; the site names the iPad and hides the watch and vibration rows there; in the app only the bundled
+  Stockfish is used (no CDN fallback: 2.5.2); iPad layout fixes; Browsers checks iPad sizes. Open pinned at `94194dc`,
+  sets `open-94194dc-7dba3697` (same puzzles). App Store prep (nothing sent): `docs/07-app-store.md` (app #27).
+  Device testing: `docs/06-device-test.md`; section 1 passed 22 Nov, sections 2–7 (7 = iPad) to do.
 - **On his devices since 19 Nov**: both schemes run and look right. Still to check there: the sync (results recorded on
   the phone, "Synced" on the watch), airplane mode, vibration, the test reminder, backup/restore, tapping through each set.
 - The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
 - Open later: sending newer sets from the iPhone (design §2.4); the real icon (a generated placeholder now); the name;
-  Open's welcome card shows again after a restore (harmless). The private kit's shared copy is current (pinned at Open
-  `b94f219`, #25; since then only comment headers changed, in #28).
+  Open's welcome card shows again after a restore (harmless). The private kit's shared copy (pinned at Open `b94f219`)
+  needs a pull for Open #29's `shared/native.js` and `shared/trainview.css` (the Settings row fix).
 - Stage 1 (each step asks first): the checklist at the end of `docs/05-stage0-report.md`.
