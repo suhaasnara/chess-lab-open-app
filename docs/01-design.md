@@ -85,6 +85,13 @@ reserves the store name, which is still a working name), TestFlight, and anythin
 Target and scheme names are neutral (`App`, `Watch`), not the product name, so a later rename touches only the
 display names and never the project's structure.
 
+### 1.2a iPad (added 22 Nov 2026)
+
+The App target runs on iPhone and iPad (`TARGETED_DEVICE_FAMILY = "1,2"`); the watch pairs only with an iPhone. The site
+learns which device it is on from `WatchBridge.status()` (`device: "phone" | "pad"`). On an iPad it names the iPad and
+hides the Apple Watch and vibration rows. Inside the app, only the bundled Stockfish is ever used (no CDN fallback;
+App Review 2.5.2). The plan and what was checked: `08-ipad.md`.
+
 ### 1.3 The Xcode project, set up as the private app's (what already works there)
 
 | Setting | Value | Why |

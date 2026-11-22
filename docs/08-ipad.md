@@ -16,7 +16,7 @@ Found:
 | 1 | Open `js/native.js` welcome card | "Your progress stays on this iPhone (and your Apple Watch)" |
 | 2 | Open `shared/native.js` Settings card | Titled "iPhone app"; the Apple Watch row says "No Apple Watch is paired with this iPhone" (an iPad can't pair one: hide the row); the vibration row (iPads have no Taptic Engine: hide it); "the iPhone's Settings → Notifications"; restore sheet "on this iPhone"; backup path "On My iPhone" |
 | 3 | Open `index.html` About and privacy policy | Says the app is for "iPhone and Apple Watch", and data "on your iPhone" |
-| 4 | Open layout, landscape | The board is sized by width, so on a wide, short screen (iPad landscape, laptops) it runs below the bottom toolbar |
+| 4 | Open layout, landscape | *Looked* cut off, but only under the one-time "New here" card: with it closed the board and toolbar fit (checked 22 Nov). No change needed |
 | 5 | Open copy (roadmap row, same files) | "runs in your browser" and about ten more "browser" notes read wrong in the app |
 
 ## The plan
@@ -55,4 +55,27 @@ answers, so neither breaks the other), then steps 3 and 4. About one session; tw
 Nothing changes for the watch app, the bundle ids or signing.
 
 **Not in 1.0 (later, if wanted):** an iPad-specific layout beyond the site's wide one, pointer hover effects,
-iPad-only keyboard shortcut help. The site's keys (N, F, H…) already work with an iPad keyboard.
+iPad-only keyboard shortcut help. The keys the site shows on its buttons (N for Next, F for Flip) work with an iPad keyboard.
+
+## What was built and checked (22 Nov 2026)
+
+- **App:** `WatchBridge.status()` returns `device`; both schemes compile with no Swift warnings; build scan clean.
+- **Open #29:**
+  - Device-aware wording, and hidden watch and vibration rows on iPad.
+  - About and privacy name iPhone, iPad and Apple Watch.
+  - The "browser" copy pass.
+  - **In the app, only the bundled Stockfish** (the website's unpkg/cdnjs fallback could fire after a 12 s timeout,
+    which would have been downloaded code, guideline 2.5.2).
+  - Layout fixes the iPad sizes found:
+    - Settings' long choice row crushed its label.
+    - Analyze tables were squeezed on an iPad mini (container queries: ≤700 px stacked rows, 701–760 px a narrower
+      name column).
+    - The app's own card fell into the 300 px preview column on wide screens.
+  - Tests: iPad cases in `tests/native.js`; `polish.js` passes at iPhone 393×852 and iPad 1032×1376, 1376×1032 and
+    744×1133 in WebKit, and Browsers now runs the iPad sizes.
+- **Simulator (13" iPad Pro, portrait and landscape):** welcome card, Settings → iPad app, Today, Openings, Endgames,
+  Calculation all right. Four App Store screenshots at 2064×2752 in `build/app-store/screenshots/`.
+- **His iPad (9th gen):** the Release build installed with devicectl; scan clean. His own tapping-through is §7 of
+  `06-device-test.md`.
+- **Not checked by Claude:** Split View and Stage Manager windows by hand (the browser checks cover the widths), and
+  anything on his iPad beyond the install.

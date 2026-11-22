@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import Capacitor
 import WatchConnectivity
 
@@ -15,6 +16,9 @@ import WatchConnectivity
 
  Site -> watch: sendState({json}) hands the site's merged progress (kind "state") to transferFile. A newer state
  replaces one still waiting, so the watch never gets an old one after a new one.
+
+ status() also says which device the app runs on (device: "phone" or "pad", 22 Nov 2026), so the site names the right
+ device and hides the watch and vibration rows on an iPad. An older site ignores the field.
 */
 @objc(WatchBridgePlugin)
 public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
@@ -28,6 +32,7 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     ]
 
     private let queue = DispatchQueue(label: "thinkahead.watchbridge")
+    private var device = "phone"   // read once on the main thread in load(): "phone" or "pad"
 
     private var pendingURL: URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -36,6 +41,7 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     }
 
     override public func load() {
+        device = UIDevice.current.userInterfaceIdiom == .pad ? "pad" : "phone"
         if WCSession.isSupported() {
             WCSession.default.delegate = self
             WCSession.default.activate()
@@ -59,9 +65,12 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     // MARK: methods called by the site
 
     @objc func status(_ call: CAPPluginCall) {
-        guard WCSession.isSupported() else { call.resolve(["supported": false, "paired": false, "installed": false]); return }
+        guard WCSession.isSupported() else {
+            call.resolve(["device": device, "supported": false, "paired": false, "installed": false]); return
+        }
         let s = WCSession.default
         call.resolve([
+            "device": device,
             "supported": true,
             "activated": s.activationState == .activated,
             "paired": s.isPaired,
