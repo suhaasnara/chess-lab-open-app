@@ -26,9 +26,9 @@ publishes nothing. Only "Submit for Review" (and then releasing) makes it public
 | Privacy manifests | Complete: no tracking, no data collected; reasons given for file timestamps (iPhone) and UserDefaults (watch). The three Capacitor plugins add no other declared APIs. |
 | Encryption answer | `ITSAppUsesNonExemptEncryption = NO` in both apps, so App Store Connect asks no export questions |
 | Offline from first launch (guideline 4.2) | Yes (the site is bundled); device test §4 checks it on your phone |
-| No downloaded code (2.5.2) | Yes: the site, Stockfish and all data ship inside the app |
+| No downloaded code (2.5.2) | Yes once Open #29 is in: the site, Stockfish and all data ship inside the app, and in the app the site no longer falls back to a CDN copy of Stockfish (it could after a 12-second timeout) |
 | Release archive | **Built 22 Nov** (`build/app-store/ThinkAhead.xcarchive`, Release, 45 MB, iPhone + watch, dSYMs); leak scan on exactly that archive: clean (148 files). Not uploaded. |
-| Screenshots | **Taken 22 Nov** (`build/app-store/screenshots/`, gitignored): iPhone 6.9" 1320×2868 ×4, Apple Watch Ultra 422×514 ×4 |
+| Screenshots | **Taken 22 Nov** (`build/app-store/screenshots/`, gitignored): iPhone 6.9" 1320×2868 ×4, iPad 13" 2064×2752 ×4, Apple Watch Ultra 422×514 ×4 |
 | Icon | 1024 px, no transparency (passes Apple's checks), but **still the generated placeholder** |
 | Privacy policy | Live: https://suhaasnarayanan.com/chess-lab-open/#about |
 | Device testing (#75) | §1 passed; §2–6 to do |
@@ -38,11 +38,9 @@ publishes nothing. Only "Submit for Review" (and then releasing) makes it public
 1. **The name.** App Store names are unique, and the record either accepts "Think Ahead" or says it's taken. Fallbacks
    in order: `Think Ahead: Chess Trainer`, `Think Ahead Chess`. The name can be up to 30 characters. The home-screen
    name stays "Think Ahead" either way (that comes from the app, not the store).
-2. **iPhone only, or iPad too?** The app is built for iPhone *and* iPad today (Capacitor's default, never decided).
-   With iPad on, Apple requires iPad screenshots (13", 2064×2752) and may review it on an iPad.
-   **Recommendation: iPhone only for 1.0.** That is what we've designed and tested. iPads can still run it in iPhone
-   mode, and iPad can come in a later version. The change is one build setting (`TARGETED_DEVICE_FAMILY` = 1 for the
-   App target).
+2. ~~iPhone only, or iPad too?~~ **Decided 22 Nov: 1.0 ships for iPhone and iPad.** The iPad work, its checks and its
+   screenshots are in `08-ipad.md` (Open #29 and the app's iPad PR). Apple may review it on an iPad, often in
+   landscape.
 3. **The real icon.** The placeholder is acceptable for TestFlight. For the store, a real one is worth it, because it's
    the first thing people see.
 4. **Make this repo public (#37)**, after a last history scan. GPL-3.0 (Stockfish) means the source must be available
@@ -82,8 +80,8 @@ Collected**.
   app can declare **non-trader**. A trader's address and phone number are shown on the product page. This is your
   call.
 
-**E. The 1.0 version page.** Paste the listing text below. Upload the screenshots (iPhone 6.9" and Apple Watch; Apple
-scales them down for smaller devices). Support URL: `https://github.com/suhaasnara/chess-lab-open/issues`, or a page
+**E. The 1.0 version page.** Paste the listing text below. Upload the screenshots (iPhone 6.9", iPad 13" and Apple Watch;
+Apple scales them down for smaller devices). Support URL: `https://github.com/suhaasnara/chess-lab-open/issues`, or a page
 you prefer (it must show a way to contact you). Marketing URL (optional): `https://suhaasnarayanan.com/chess-lab-open/`.
 Copyright: `2026 Suhaas Narayanan`. Version: 1.0. App Review contact: your name, phone and email (only Apple sees
 them). Sign-in required: **No**. Review notes: below.
@@ -107,11 +105,11 @@ usually takes a day or two. "Manually release this version" keeps it unpublished
 **Subtitle** (30 max): `Openings, tactics, calculation`
 
 **Promotional text** (170 max; can be changed any time without review):
-> A free chess trainer for iPhone and Apple Watch: drill openings against real games, solve 11,000 puzzles, see whole
-> lines ahead. No account, no ads, works offline.
+> A free chess trainer for iPhone, iPad and Apple Watch: drill openings against real games, solve 11,000 puzzles, see
+> whole lines ahead. No account, no ads, works offline.
 
 **Description** (4,000 max):
-> Think Ahead is a free, open-source chess trainer. Everything runs on your iPhone, works offline, and needs no
+> Think Ahead is a free, open-source chess trainer. Everything runs on your iPhone or iPad, works offline, and needs no
 > account. Nothing you do is uploaded.
 >
 > OPENINGS
@@ -161,15 +159,14 @@ usually takes a day or two. "Manually release this version" keeps it unpublished
 | Guideline | Risk | Covered by |
 | --- | --- | --- |
 | 4.2 Minimum functionality | "A website in an app" | Bundled and offline; native haptics, notifications, Files backup; a full native Apple Watch app with sync |
-| 2.5.2 | Downloading code | None is downloaded; Open is pinned at build time |
+| 2.5.2 | Downloading code | None is downloaded: Open is pinned at build time, and since Open #29 the app never fetches the CDN Stockfish the website can fall back to |
 | 2.3.7 | Other apps' names in keywords | None used; Lichess and Chess.com named only in the description, as sources |
 | 5.1.1 | Data and accounts | No account, no data collected, privacy policy live |
-| 4.0 Design | Wording that suggests a browser | **To fix before review:** the first screen says "It all runs in your browser", and about ten other notes say "browser". A small copy pass in Open makes them read right in the app (roadmap) |
+| 4.0 Design | Wording that suggests a browser | **Fixed in Open #29:** "runs on your device"; the notes say "on this device" wherever that's true on the web and in the app |
 | GPL-3.0 | Source must be available | Make this repo public before anyone else gets a build (#37) |
 
 ## What I can do next, each with your yes
 
-- Set iPhone only (one build setting) and re-run the compile checks.
-- The copy pass in Open ("browser" → device-neutral where the app shows it), then a pin bump.
+- Merge Open #29 (iPad wording, layout fixes, no downloaded engine), then pin it in the app's iPad PR.
 - Draft icon options for you to choose from.
 - After you make the record: the fresh archive, its scan, and the upload to TestFlight.
