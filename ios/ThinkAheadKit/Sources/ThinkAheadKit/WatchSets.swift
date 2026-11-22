@@ -1,7 +1,7 @@
 import Foundation
 
 /*
- The three puzzle sets the watch carries, as Chess Lab Open's tools/build_watch_sets.js writes them
+ The three puzzle sets the watch carries, as Open's tools/build_watch_sets.js writes them
  (docs/01-design.md §2.1): tactics.json, calc.json, blind.json, and manifest.json. Every file names its sets version
  ("open-<commit>-<sha8>") and `made`, the Open commit's time; a line of moves is one string, moves separated by spaces.
 */

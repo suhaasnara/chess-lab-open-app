@@ -1,7 +1,7 @@
 import XCTest
 @testable import ThinkAheadKit
 
-/// Every expected value here was produced by Chess Lab Open's own JavaScript (shared/blind.js BlindTactics.record,
+/// Every expected value here was produced by Open's own JavaScript (shared/blind.js BlindTactics.record,
 /// shared/native.js Due.spaced, js/calc.js submit), run in Node on the pinned build, not by this code.
 final class RulesTests: XCTestCase {
     func testBlindRecordMatchesOpen() {

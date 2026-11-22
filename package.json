@@ -2,7 +2,7 @@
   "name": "chess-lab-open-app",
   "private": true,
   "version": "0.1.0",
-  "description": "Think Ahead: Chess. The iPhone and Apple Watch app around Chess Lab Open (Capacitor shell around a bundled copy of the site)",
+  "description": "Think Ahead: the iPhone and Apple Watch app around its website (Capacitor shell around a bundled copy of the site)",
   "license": "GPL-3.0-or-later",
   "scripts": {
     "open-site": "python3 -I tools/fetch_open.py",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Do the web APIs Chess Lab Open calls still answer the app? (docs/01-design.md §1.1)
+"""Do the web APIs Open calls still answer the app? (docs/01-design.md §1.1)
 
 Inside the app the site runs from the origin capacitor://localhost, so every request it makes to another site is
 cross-origin: the browser engine only hands the answer to the page if the server says that origin may read it (CORS,

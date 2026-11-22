@@ -1,5 +1,5 @@
 // Stage 0's placeholder app icon and launch image, generated (docs/04-stage0-plan.md PR 13):
-// Chess Lab Open's cburnett white knight (Lichess, GPLv2+; build/open/site/assets/pieces/cburnett/wN.svg from the
+// Open's cburnett white knight (Lichess, GPLv2+; build/open/site/assets/pieces/cburnett/wN.svg from the
 // pinned Open) on the app's navy (#13284a, the site's theme-color and the app's backgroundColor).
 //
 //   swift tools/make_icons.swift        (on a Mac, after tools/fetch_open.py; then update tools/guard/assets.lock)

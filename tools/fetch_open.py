@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy a pinned build of Chess Lab Open into www/, the folder Capacitor bundles into the iPhone app.
+"""Copy a pinned build of Open into www/, the folder Capacitor bundles into the iPhone app.
 
 Design: docs/01-design.md §1.1. The app ships the site, it doesn't load it from the web, so every app build carries
 exactly one Open commit: tools/open-pin.json says which, and the SHA-256 of every file it copies. A file that differs
@@ -72,7 +72,7 @@ def main(argv):
             print('--pin needs the full 40-character commit SHA'); return 1
         head = checkout(argv[1])
         files = site_files(os.path.join(CHECKOUT, 'site'))
-        json.dump({'_about': 'The Chess Lab Open build bundled in the app (www/), copied by tools/fetch_open.py. '
+        json.dump({'_about': 'The Open build bundled in the app (www/), copied by tools/fetch_open.py. '
                              'Change it only with that script\'s --pin, in its own commit.',
                    'repo': REPO, 'commit': head, 'files': files}, open(PIN, 'w'), indent=1, sort_keys=True)
         open(PIN, 'a').write('\n')
@@ -105,7 +105,7 @@ def main(argv):
     shutil.rmtree(WWW, ignore_errors=True)
     os.replace(tmp, WWW)
     size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fn in os.walk(WWW) for f in fn)
-    print(f'www/: Chess Lab Open {head[:7]}, {len(got)} files, {size / 1e6:.1f} MB, every file as pinned.')
+    print(f'www/: Open {head[:7]}, {len(got)} files, {size / 1e6:.1f} MB, every file as pinned.')
     r = subprocess.run(['node', os.path.join(CHECKOUT, 'tools', 'build_watch_sets.js'), '--out', SETS, '--fixture', FIXTURE],
                        capture_output=True, text=True)
     print(r.stdout.rstrip())

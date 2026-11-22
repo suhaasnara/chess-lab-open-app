@@ -2,7 +2,7 @@ import XCTest
 @testable import ThinkAheadKit
 
 final class SyncTests: XCTestCase {
-    /// The state Chess Lab Open's own app layer sent after recording three watch results (captured by running its
+    /// The state Open's own app layer sent after recording three watch results (captured by running its
     /// shared/native.js watchSync under its test harness, with a fake WatchBridge, on the pinned build).
     let openState = #"""
     {"kind":"state","v":2,"made":1795036392723,"applied":["r-tac","r-calc","r-blind"],

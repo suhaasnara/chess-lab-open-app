@@ -1,10 +1,11 @@
-# Think Ahead: Chess: design (Stage 0)
+# Think Ahead: design (Stage 0)
 
 Status: **the plan being followed.** Written 16 Nov 2026, refreshed 18 Nov 2026 (what changed: `README.md` in this
 folder). Built so far: the leak guard (this repo) and the app layer in Open (`site/shared/native.js`, `site/js/native.js`).
-"Think Ahead: Chess" is a working name; the store name is only confirmed when it is reserved in App Store Connect.
+"Think Ahead" is the name since 22 Nov 2026 (the website carries it too); the store name is only confirmed when it is
+reserved in App Store Connect.
 
-This repo is the public iPhone and Apple Watch app around **Chess Lab Open** (github.com/suhaasnara/chess-lab-open).
+This repo is the public iPhone and Apple Watch app around **Open**, Think Ahead's website (github.com/suhaasnara/chess-lab-open; called Chess Lab Open until 22 Nov 2026).
 It is GPL-3.0-or-later because it ships Stockfish (GPL-3.0). It started empty and is never a fork, subtree or
 history copy of the private app.
 

@@ -1,8 +1,10 @@
-# chess-lab-open-app: Think Ahead: Chess (working name), for iPhone and Apple Watch
+# chess-lab-open-app: Think Ahead, for iPhone and Apple Watch
 
 `~/Developer/chess-lab-open-app`, remote `github.com/suhaasnara/chess-lab-open-app` (**private for now, public later**,
-GPL-3.0-or-later). The public iPhone and Apple Watch app around **Chess Lab Open** (`suhaasnara/chess-lab-open`,
-`~/Developer/chess-lab-open`, the public website). The design and the plan are in `docs/` (read `docs/README.md`
+GPL-3.0-or-later). The public iPhone and Apple Watch app around **Open**, the public website
+(`suhaasnara/chess-lab-open`, `~/Developer/chess-lab-open`). Both are shown to people as **Think Ahead** since 22 Nov 2026
+(called Chess Lab Open before; final once App Store Connect accepts the name); repo names, URLs and storage keys keep
+the old name. The design and the plan are in `docs/` (read `docs/README.md`
 first); the README has the build steps.
 
 > **This repo will be public, and so is this file.** Nothing from the private Chess Lab (its site, app, kit, books,
@@ -16,7 +18,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 | Path | What |
 | --- | --- |
 | `capacitor.config.json` | `com.suhaasnarayanan.chessopen`, "Think Ahead", `webDir: www`, **no `server.url`** (the site is bundled), `contentInset: "never"` |
-| `www/` (generated, gitignored) | Chess Lab Open as pinned in `tools/open-pin.json`, copied by `tools/fetch_open.py` |
+| `www/` (generated, gitignored) | Open as pinned in `tools/open-pin.json`, copied by `tools/fetch_open.py` |
 | `ios/App/App/` | The iPhone app: Capacitor's shell, `WatchBridgePlugin.swift` (WatchBridge v2 + `ThinkAheadViewController`, which registers it), `Info.plist`, `PrivacyInfo.xcprivacy` |
 | `ios/App/Watch/` | The Apple Watch app (SwiftUI; a synced folder of the `Watch` target): Home, Tactics, Calculation, Blind tactics, Settings, About, `Store`, `Sync`, the asset catalog |
 | `ios/App/Watch/Sets/` (generated, gitignored) | The three puzzle sets the watch carries, built from the pinned Open |

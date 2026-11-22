@@ -5,7 +5,7 @@ import ThinkAheadKit
 /*
  The board and the parts every puzzle screen shares, brought over from the private watch app's Board.swift
  (import_private_swift.py); the chess itself is in ThinkAheadKit's Board.
- Pieces: Lichess's cburnett set (GPLv2+), the board: Lichess's maple wood (AGPLv3+), both copied from Chess Lab Open by
+ Pieces: Lichess's cburnett set (GPLv2+), the board: Lichess's maple wood (AGPLv3+), both copied from Open by
  tools/make_watch_assets.py into the asset catalog ("maple", "piece-wK" ... "piece-bP").
 */
 struct BoardView: View {
@@ -48,7 +48,7 @@ struct BoardView: View {
     }
 
     /*
-     Coordinates inside the edge squares, as on Lichess and Chess Lab Open (style.css .coord, 19 Nov 2026): the file
+     Coordinates inside the edge squares, as on Lichess and Open (style.css .coord, 19 Nov 2026): the file
      letter at the bottom left of each square on the bottom row, the rank number at the top right of each square in the
      right-hand column, from whichever side you play. Each takes the other square colour (Open's #a66f3c on a light
      square, #f3e2c4 on a dark one), so it reads on the wood without covering the piece. Settings → Board coordinates.

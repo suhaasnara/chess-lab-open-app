@@ -2,7 +2,7 @@
  A chess position for the watch: enough to show a puzzle, play its moves, and tell a legal move from a mis-tap.
  Adapted from the private watch app's Board.swift (docs/03-leak-prevention.md §5); the move generator is the same,
  checked there against the standard perft counts and here against chess.js on every position of the watch sets
- (BoardTests, with the fixture from Chess Lab Open's tools/build_watch_sets.js).
+ (BoardTests, with the fixture from Open's tools/build_watch_sets.js).
 
  Moves are UCI ("e2e4", "e7e8q"). Squares are 0...63: a1 = 0, b1 = 1, ..., h8 = 63.
  A tap that isn't a legal move is ignored, as on the site, where an illegal move can't be played at all.

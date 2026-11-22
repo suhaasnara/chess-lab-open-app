@@ -3,7 +3,7 @@ import ThinkAheadKit
 
 /*
  Tactics (docs/02-screens.md W2), brought over from the private watch app's TacticView (import_private_swift.py) and
- scored by Chess Lab Open's rule (js/tactics.js), so the iPhone records the same result the site would:
+ scored by Open's rule (js/tactics.js), so the iPhone records the same result the site would:
  - tap a piece, then its square; a tap that isn't a legal move is ignored (a light tick, never a miss);
  - a right move: a tap on the wrist, and the opponent answers; a wrong one: a buzz, an orange flash with a ✗,
    "Try again" (3 tries a move; after the third miss the rest of the solution plays out);

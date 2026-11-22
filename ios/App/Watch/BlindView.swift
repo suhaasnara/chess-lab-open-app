@@ -3,7 +3,7 @@ import ThinkAheadKit
 
 /*
  Blind tactics (docs/02-screens.md W4), brought over from the private watch app's BlindView (import_private_swift.py) and
- recorded by Chess Lab Open's rules (shared/blind.js):
+ recorded by Open's rules (shared/blind.js):
  - the board shows the position a few plies before the puzzle and stays there; the hidden moves are right under it;
    picture the position after them, then tap the squares of your move (from, then to) on the board as it is;
  - a tap that isn't a legal move in the real position says so and is not a miss; no move dots here (they would give

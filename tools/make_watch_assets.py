@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fill the watch app's asset catalog from the pinned Chess Lab Open, and record where every file came from.
+"""Fill the watch app's asset catalog from the pinned Open, and record where every file came from.
 
   python3 -I tools/make_watch_assets.py      (after tools/fetch_open.py, which checks out the pinned Open in build/open)
 
@@ -72,7 +72,7 @@ def main():
         if path.endswith('.jpg'):                                   # binary: the guard checks it against the lock
             lock['files'][os.path.relpath(path, ROOT)] = {
                 'sha256': hashlib.sha256(open(path, 'rb').read()).hexdigest(),
-                'source': f'Chess Lab Open {rel} at {commit[:7]}, unchanged (tools/make_watch_assets.py); Lichess maple board, AGPLv3+'}
+                'source': f'Open {rel} at {commit[:7]}, unchanged (tools/make_watch_assets.py); Lichess maple board, AGPLv3+'}
     with open(LOCK, 'w') as f:
         json.dump(lock, f, indent=2, sort_keys=True)
         f.write('\n')
