@@ -1,0 +1,175 @@
+# Getting Think Ahead onto the App Store (Stage 1, steps 2–5)
+
+Prepared 22 Nov 2026. **Nothing has been sent to Apple.** Everything below is ready to paste or click. The steps marked
+**You** need your Apple account or a decision.
+
+## What "the listing" is
+
+An app on the App Store has two halves, both made in **App Store Connect** (appstoreconnect.apple.com, the website
+where developers manage their apps):
+
+- **The app record and its product page:** the name, subtitle, description, keywords, screenshots, category, age
+  rating, privacy answers, and the support and privacy-policy links. This is what people see in the store.
+- **The build:** the app itself, uploaded from Xcode. It goes first to **TestFlight** (Apple's beta-testing app, where
+  you install it like a store app) and later to **App Review** (a person at Apple checks it against the App Review
+  Guidelines before it goes public).
+
+Making the record **reserves the name**. Uploading a build and using TestFlight with yourself as the only tester
+publishes nothing. Only "Submit for Review" (and then releasing) makes it public.
+
+## Where things stand
+
+| | State |
+| --- | --- |
+| Bundle ids `com.suhaasnarayanan.chessopen` (+ `.watchkitapp`) | Registered (automatic signing, used for your device installs) |
+| Version / build | 1.0 (1) |
+| Privacy manifests | Complete: no tracking, no data collected; reasons given for file timestamps (iPhone) and UserDefaults (watch). The three Capacitor plugins add no other declared APIs. |
+| Encryption answer | `ITSAppUsesNonExemptEncryption = NO` in both apps, so App Store Connect asks no export questions |
+| Offline from first launch (guideline 4.2) | Yes (the site is bundled); device test §4 checks it on your phone |
+| No downloaded code (2.5.2) | Yes: the site, Stockfish and all data ship inside the app |
+| Release archive | **Built 22 Nov** (`build/app-store/ThinkAhead.xcarchive`, Release, 45 MB, iPhone + watch, dSYMs); leak scan on exactly that archive: clean (148 files). Not uploaded. |
+| Screenshots | **Taken 22 Nov** (`build/app-store/screenshots/`, gitignored): iPhone 6.9" 1320×2868 ×4, Apple Watch Ultra 422×514 ×4 |
+| Icon | 1024 px, no transparency (passes Apple's checks), but **still the generated placeholder** |
+| Privacy policy | Live: https://suhaasnarayanan.com/chess-lab-open/#about |
+| Device testing (#75) | §1 passed; §2–6 to do |
+
+## Decide before the record (You)
+
+1. **The name.** App Store names are unique, and the record either accepts "Think Ahead" or says it's taken. Fallbacks
+   in order: `Think Ahead: Chess Trainer`, `Think Ahead Chess`. The name can be up to 30 characters. The home-screen
+   name stays "Think Ahead" either way (that comes from the app, not the store).
+2. **iPhone only, or iPad too?** The app is built for iPhone *and* iPad today (Capacitor's default, never decided).
+   With iPad on, Apple requires iPad screenshots (13", 2064×2752) and may review it on an iPad.
+   **Recommendation: iPhone only for 1.0.** That is what we've designed and tested. iPads can still run it in iPhone
+   mode, and iPad can come in a later version. The change is one build setting (`TARGETED_DEVICE_FAMILY` = 1 for the
+   App target).
+3. **The real icon.** The placeholder is acceptable for TestFlight. For the store, a real one is worth it, because it's
+   the first thing people see.
+4. **Make this repo public (#37)**, after a last history scan. GPL-3.0 (Stockfish) means the source must be available
+   to everyone who gets the app. The app's About page already links to this repo, which is a dead link while it's
+   private. Do this before anyone but you gets a build, and before review.
+
+## App Store Connect, step by step (You; about 20 minutes)
+
+**A. Create the record.** My Apps → **+** → New App:
+- Platform: iOS (the watch app comes inside the iPhone app; there is no separate watchOS record)
+- Name: `Think Ahead` (see above)
+- Primary language: English (U.S.)
+- Bundle ID: `com.suhaasnarayanan.chessopen`
+- SKU: `think-ahead-ios` (private, never shown)
+- User access: Full access
+
+**B. App Information.**
+- Subtitle: see the listing text below
+- Category: **Games › Board** (primary) and **Education** (secondary), where people look for chess apps. Lichess
+  and Chess.com both list under Games. The catch: China mainland needs a game licence number for anything in Games,
+  so leave **China mainland** out under Availability (step E). Picking Education as primary avoids that, but makes
+  the app harder to find.
+- Content rights: "Yes, it contains third-party content, and I have the rights". Lichess puzzles and games are CC0,
+  Stockfish is GPL-3.0, the pieces GPL-2.0+, the board AGPL-3.0+; all allow this, as the About page and `CREDITS.md`
+  say.
+- Age rating questionnaire: **None** to every content question; no unrestricted web access (outside links open in
+  Safari, not inside the app); no user-generated content, chat or gambling; no in-app purchases or ads. Expected
+  rating: **4+**.
+
+**C. App Privacy.** Privacy policy URL: `https://suhaasnarayanan.com/chess-lab-open/#about`. Data collection: **"No,
+we do not collect data from this app."** (True: no account, no analytics, no server. Fetching your own games from
+Lichess or Chess.com goes from your device to them, and nothing comes to us.) The label will read **Data Not
+Collected**.
+
+**D. Pricing and availability.** Free. All countries except China mainland (if Games is primary).
+- **EU trader status:** EU law (the DSA) asks every developer whether they are a "trader". A free, unmonetised hobby
+  app can declare **non-trader**. A trader's address and phone number are shown on the product page. This is your
+  call.
+
+**E. The 1.0 version page.** Paste the listing text below. Upload the screenshots (iPhone 6.9" and Apple Watch; Apple
+scales them down for smaller devices). Support URL: `https://github.com/suhaasnara/chess-lab-open/issues`, or a page
+you prefer (it must show a way to contact you). Marketing URL (optional): `https://suhaasnarayanan.com/chess-lab-open/`.
+Copyright: `2026 Suhaas Narayanan`. Version: 1.0. App Review contact: your name, phone and email (only Apple sees
+them). Sign-in required: **No**. Review notes: below.
+
+**F. Upload a build (Claude can do this with your yes, or you can).** Make a fresh archive from `main`, scan **that
+exact archive** (`python3 -I tools/guard/app_guard.py build <archive>/Products/Applications/App.app`), save the scan
+output with the release notes, then in Xcode: Window → Organizer → the archive → **Distribute App** → App Store
+Connect → Upload. The first upload makes an **Apple Distribution** certificate in your account (Xcode does it). After
+about 10–30 minutes of processing, the build shows under TestFlight.
+
+**G. TestFlight, internal.** TestFlight → Internal Testing → add yourself. Internal testing needs no Apple review.
+Install the TestFlight app on your iPhone; the watch app installs with it.
+
+**H. Submit for review (later, with your yes).** Pick the build on the 1.0 page → Add for Review → Submit. Review
+usually takes a day or two. "Manually release this version" keeps it unpublished until you press Release.
+
+## The listing text (paste as is; lengths checked)
+
+**Name** (30 max): `Think Ahead`
+
+**Subtitle** (30 max): `Openings, tactics, calculation`
+
+**Promotional text** (170 max; can be changed any time without review):
+> A free chess trainer for iPhone and Apple Watch: drill openings against real games, solve 11,000 puzzles, see whole
+> lines ahead. No account, no ads, works offline.
+
+**Description** (4,000 max):
+> Think Ahead is a free, open-source chess trainer. Everything runs on your iPhone, works offline, and needs no
+> account. Nothing you do is uploaded.
+>
+> OPENINGS
+> Drill your repertoire against moves real players choose, from 1000-rated club games up to elite play. Import your
+> own repertoire as a PGN file and practise the lines you keep forgetting.
+>
+> PUZZLES AND CALCULATION
+> • 11,260 tactics puzzles, matched to your rating
+> • Calculation: 1,092 long puzzles (rated 2200 to 2800) where you enter the whole line before you play it
+> • Blind tactics: 3,990 puzzles shown a few moves early. Play the listed moves in your head, then find the tactic
+>
+> YOUR OWN GAMES
+> Fetch your public games from Lichess or Chess.com, or open a PGN file. Think Ahead turns them into a report card and
+> drills from your own mistakes, and shows where you left your opening prep. Blunder check brings back the positions
+> where you blundered and asks first what your opponent was threatening.
+>
+> ENDGAMES
+> 39 textbook endings played out against perfect defence, each with the idea explained.
+>
+> APPLE WATCH
+> Tactics, Calculation and Blind tactics on your wrist, with their own puzzle sets. The watch app works on its own; with
+> your iPhone, results sync both ways.
+>
+> ALSO
+> • A short daily session built from what's due
+> • Review reminders at the time you choose
+> • Progress backed up to Files after every session
+> • Play against Stockfish at a chosen strength
+> • Guess the move through instructive games, from the winner's side
+>
+> Puzzles come from the Lichess open database (CC0). Think Ahead is open source: the website's code is MIT, and the app
+> is GPL-3.0 because it ships the Stockfish engine.
+
+**Keywords** (100 max, commas without spaces; no other apps' names, guideline 2.3.7):
+`chess,puzzles,tactics,openings,trainer,endgames,calculation,blindfold,repertoire,pgn,offline,watch`
+
+**Review notes** (only Apple sees these):
+> No account or sign-in is needed. Everything is bundled and works offline, including in airplane mode. To try it:
+> Today shows a short session; Openings, Tactics and Extra → Calculation or Endgames each work at once. Analyze my
+> games (Extra) fetches public games from Lichess or Chess.com for any username, e.g. "DrNykterstein" on Lichess.
+> Settings (Extra → Settings) → iPhone app has the review reminder, with a "Send a test reminder" button. The Apple
+> Watch app is independent (WKRunsIndependentlyOfCompanionApp) and has its own puzzle sets; with the iPhone app
+> installed, results sync via WatchConnectivity. No data is collected; outside links open in Safari.
+
+## Risks at review, and what covers them
+
+| Guideline | Risk | Covered by |
+| --- | --- | --- |
+| 4.2 Minimum functionality | "A website in an app" | Bundled and offline; native haptics, notifications, Files backup; a full native Apple Watch app with sync |
+| 2.5.2 | Downloading code | None is downloaded; Open is pinned at build time |
+| 2.3.7 | Other apps' names in keywords | None used; Lichess and Chess.com named only in the description, as sources |
+| 5.1.1 | Data and accounts | No account, no data collected, privacy policy live |
+| 4.0 Design | Wording that suggests a browser | **To fix before review:** the first screen says "It all runs in your browser", and about ten other notes say "browser". A small copy pass in Open makes them read right in the app (roadmap) |
+| GPL-3.0 | Source must be available | Make this repo public before anyone else gets a build (#37) |
+
+## What I can do next, each with your yes
+
+- Set iPhone only (one build setting) and re-run the compile checks.
+- The copy pass in Open ("browser" → device-neutral where the app shows it), then a pin bump.
+- Draft icon options for you to choose from.
+- After you make the record: the fresh archive, its scan, and the upload to TestFlight.
