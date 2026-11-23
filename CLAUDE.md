@@ -81,7 +81,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   sets carry no legal-move lists.
 - The watch target was paired by hand in `project.pbxproj` (objectVersion 70); don't regenerate it.
 
-## Status (22 Nov 2026)
+## Status (23 Nov 2026)
 - **Stage 0 built and merged** in both repos (app PRs #1–#12, Open #10, #16, #20, #21). `docs/05-stage0-report.md` has
   what's checked and what isn't.
 - **Since then** (app #14–#17, Open #22–#24): phone polish from his first look in the app, then a finish pass on every
@@ -99,11 +99,23 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   which device; the site names the iPad and hides the watch and vibration rows there; in the app only the bundled
   Stockfish is used (no CDN fallback: 2.5.2); iPad layout fixes; Browsers checks iPad sizes. Open pinned at `94194dc`,
   sets `open-94194dc-7dba3697` (same puzzles). App Store prep (nothing sent): `docs/07-app-store.md` (app #27).
-  Device testing: `docs/06-device-test.md`; section 1 passed 22 Nov, sections 2–7 (7 = iPad) to do.
-- **On his devices since 19 Nov**: both schemes run and look right. Still to check there: the sync (results recorded on
-  the phone, "Synced" on the watch), airplane mode, vibration, the test reminder, backup/restore, tapping through each set.
+- **22 Nov, the App Store record** (app #30): "Think Ahead: Chess Trainer" (Apple ID 6838133966), explicit App IDs, 4+,
+  Data Not Collected, free in 174 regions, DSA non-trader, the 1.0 text, screenshots, review notes and contact, manual
+  release. Only a build is missing (`docs/07-app-store.md` steps F–G, written out; a trial archive scanned clean).
+- **22 Nov, his device test** (all of `docs/06-device-test.md`, on iPhone, watch and iPad; his notes are in the
+  checklist artifact, see memory): **the sync works** (steps 10–13, 18), and airplane mode, backup/restore and the iPad
+  passed. Fixed on 23 Nov (Open #32, app #34; Open pinned at `7d4d742`, sets `open-7d4d742-7dba3697`, same puzzles):
+  a wrong tap left stale dots, Hint kept the old selection, a vertical drag scrolled instead of moving the piece,
+  reminder wording, iPad welcome width, Win% notes shortened with a new **Help** page (Extra → Help), the watch's
+  Calculation grade buttons, a sync after a restore or a new watch app (WatchBridge `watch` event). Installed on his
+  three devices; **his recheck** of steps 3, 4/4a/29a, 7, 19, 25 is next, then TestFlight (with his yes).
+- Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
+  the failed job (that leaves two artifacts): start a fresh run with `gh workflow run ci.yml --ref main`.
+- Open's unit tests run out of memory on his Mac's Node 26; run them with `node --max-old-space-size=8192 run.js`
+  (CI uses Node 22).
 - The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
 - Open later: sending newer sets from the iPhone (design §2.4); the name;
-  Open's welcome card shows again after a restore (harmless). The private kit's shared copy (pinned at Open `b94f219`)
-  needs a pull for Open #29's `shared/native.js` and `shared/trainview.css` (the Settings row fix).
+  Open's welcome card shows again after a restore (harmless); a visual refresh, Back up to a chosen place, longer watch
+  lines (roadmap ideas from the device test). The private kit's shared copy (at Open `94194dc`) is being moved to
+  `7d4d742` for the board fixes (a separate session, its own PR).
 - Stage 1 (each step asks first): the checklist at the end of `docs/05-stage0-report.md`.
