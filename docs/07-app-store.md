@@ -1,6 +1,16 @@
 # Getting Think Ahead onto the App Store (Stage 1, steps 2–5)
 
-Prepared 22 Nov 2026. **Nothing has been sent to Apple.** Everything below is ready to paste or click. The steps marked
+Prepared 22 Nov 2026. **Nothing has been sent to Apple.**
+
+> **22 Nov 2026 (evening): the App Store Connect record exists** (Apple ID 6838133966), made with his yes. "Think
+> Ahead" was taken, so the store name is **Think Ahead: Chess Trainer** (his fallback); the home-screen name stays
+> "Think Ahead". Done: explicit App IDs `com.suhaasnarayanan.chessopen` ("Think Ahead") and `…chessopen.watchkitapp`
+> ("Think Ahead Watch") registered (device builds had used Xcode's wildcard ID); App Information (subtitle, Games ›
+> Board + Education, content rights, age rating **4+**); App Privacy published (**Data Not Collected**, policy URL);
+> Free, 174 regions (all but China mainland); EU DSA: non-trader (account-wide); the 1.0 page's promotional text,
+> description, keywords, support and marketing URLs, copyright. **Still to do:** screenshots, App Review contact
+> (his name, phone, email) and notes, a build (step F), TestFlight (G). Watch: Korea shows "Add RCN" (a Korean game
+> rating number may be needed for Games there; leave Korea out if review asks). Everything below is ready to paste or click. The steps marked
 **You** need your Apple account or a decision.
 
 ## What "the listing" is
