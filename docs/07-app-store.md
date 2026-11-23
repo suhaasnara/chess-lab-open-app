@@ -11,7 +11,7 @@ Prepared 22 Nov 2026. **Nothing has been sent to Apple.**
 > description, keywords, support and marketing URLs, copyright; **screenshots** (iPhone ×4, iPad 13" ×4, Apple Watch ×4,
 > all accepted); review notes, "Sign-in required" off, and **Manually release this version**. Apple's iPhone slot is
 > now the 6.3" one (1206×2622), so the iPhone shots were retaken on the iPhone 17 simulator at Open `94194dc`.
-> **Still to do:** the App Review contact (his name, phone, email), a build (step F), TestFlight (G). Watch: Korea shows "Add RCN" (a Korean game
+> The App Review contact is saved (by him, 22 Nov). **Still to do:** a build (step F), TestFlight (G). Watch: Korea shows "Add RCN" (a Korean game
 > rating number may be needed for Games there; leave Korea out if review asks). Everything below is ready to paste or click. The steps marked
 **You** need your Apple account or a decision.
 
@@ -97,11 +97,27 @@ you prefer (it must show a way to contact you). Marketing URL (optional): `https
 Copyright: `2026 Suhaas Narayanan`. Version: 1.0. App Review contact: your name, phone and email (only Apple sees
 them). Sign-in required: **No**. Review notes: below.
 
-**F. Upload a build (Claude can do this with your yes, or you can).** Make a fresh archive from `main`, scan **that
-exact archive** (`python3 -I tools/guard/app_guard.py build <archive>/Products/Applications/App.app`), save the scan
-output with the release notes, then in Xcode: Window → Organizer → the archive → **Distribute App** → App Store
-Connect → Upload. The first upload makes an **Apple Distribution** certificate in your account (Xcode does it). After
-about 10–30 minutes of processing, the build shows under TestFlight.
+**F. Upload a build (Claude can do this with your yes, or you can).** The exact steps (a trial archive of `main` at
+`7451576` built and scanned clean on 23 Nov 2026; nothing was sent):
+
+1. Start from `main`, up to date, with the pinned Open copied in:
+   `git checkout main && git pull`, then `python3 -I tools/fetch_open.py` and `npx cap sync ios`.
+2. Check the build number. Version `1.0`, build `1` for the first upload. **Every later upload needs a higher build
+   number** (`CURRENT_PROJECT_VERSION` on all four App and Watch configurations in `project.pbxproj`: 2, 3, …). The
+   version stays `1.0` until something ships.
+3. Archive (an *archive* is the Release build Xcode keeps for distribution, with its debug symbols):
+   `cd ios/App && xcodebuild archive -project App.xcodeproj -scheme App -configuration Release -destination
+   generic/platform=iOS -archivePath ../../build/archives/ThinkAhead-1.0-<build>.xcarchive -allowProvisioningUpdates`
+   (`set -o pipefail`; never `-sdk`, it breaks the embedded watch app).
+4. Scan **that exact archive**, and keep the output with the notes for this build:
+   `python3 -I tools/guard/app_guard.py build build/archives/ThinkAhead-1.0-<build>.xcarchive/Products/Applications/App.app`.
+   It must say clean. Also check the bundled site is the pin: `grep -o 'v=[0-9a-f]*'` on its `public/index.html`.
+   (The archive is signed for development; Distribute App re-signs it for the App Store.)
+5. Upload: Xcode → Window → Organizer → the archive → **Distribute App** → **App Store Connect** → Upload. The first
+   upload makes an **Apple Distribution** certificate in your account (Xcode does it). Export compliance is already
+   answered in both Info.plists (`ITSAppUsesNonExemptEncryption` = NO: the app uses no encryption beyond Apple's own),
+   so no question comes up per build.
+6. After about 10–30 minutes of processing, the build shows under TestFlight (you get an email).
 
 **G. TestFlight, internal.** TestFlight → Internal Testing → add yourself. Internal testing needs no Apple review.
 Install the TestFlight app on your iPhone; the watch app installs with it.
@@ -178,6 +194,5 @@ usually takes a day or two. "Manually release this version" keeps it unpublished
 
 ## What I can do next, each with your yes
 
-- Merge Open #29 (iPad wording, layout fixes, no downloaded engine), then pin it in the app's iPad PR.
-- Draft icon options for you to choose from.
-- After you make the record: the fresh archive, its scan, and the upload to TestFlight.
+- After his recheck of the device-test fixes (Open #32, app #34): steps F and G above, the upload to TestFlight.
+- Before anyone else gets a build: make the app repo public (roadmap #37), since the licence (GPL) promises the source.
