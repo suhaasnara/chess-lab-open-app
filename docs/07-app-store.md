@@ -27,9 +27,9 @@ publishes nothing. Only "Submit for Review" (and then releasing) makes it public
 | Encryption answer | `ITSAppUsesNonExemptEncryption = NO` in both apps, so App Store Connect asks no export questions |
 | Offline from first launch (guideline 4.2) | Yes (the site is bundled); device test §4 checks it on your phone |
 | No downloaded code (2.5.2) | Yes once Open #29 is in: the site, Stockfish and all data ship inside the app, and in the app the site no longer falls back to a CDN copy of Stockfish (it could after a 12-second timeout) |
-| Release archive | **Built 22 Nov** (`build/app-store/ThinkAhead.xcarchive`, Release, 45 MB, iPhone + watch, dSYMs); leak scan on exactly that archive: clean (148 files). Not uploaded. |
+| Release archive | **Remade 22 Nov with the real icon** (`build/app-store/ThinkAhead.xcarchive`, from main 32abf15, Release, 60 MB, iPhone + watch, dSYMs); leak scan on exactly that archive: clean (148 files). Not uploaded. |
 | Screenshots | **Taken 22 Nov** (`build/app-store/screenshots/`, gitignored): iPhone 6.9" 1320×2868 ×4, iPad 13" 2064×2752 ×4, Apple Watch Ultra 422×514 ×4 |
-| Icon | **His design, in since 22 Nov** (`docs/icon/`, `tools/install_icon.swift`): 1024 px, no alpha channel; iPhone has default, dark and tinted, the watch the default. The 22 Nov archive above still has the placeholder: rebuild it before uploading |
+| Icon | **His design, in since 22 Nov** (`docs/icon/`, `tools/install_icon.swift`): 1024 px, no alpha channel; iPhone has default, dark and tinted, the watch the default. In the archive above and on his iPhone and watch |
 | Privacy policy | Live: https://suhaasnarayanan.com/chess-lab-open/#about |
 | Device testing (#75) | §1 passed; §2–6 to do |
 
