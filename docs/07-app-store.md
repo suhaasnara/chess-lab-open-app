@@ -39,9 +39,9 @@ publishes nothing. Only "Submit for Review" (and then releasing) makes it public
 | Encryption answer | `ITSAppUsesNonExemptEncryption = NO` in both apps, so App Store Connect asks no export questions |
 | Offline from first launch (guideline 4.2) | Yes (the site is bundled); device test §4 checks it on your phone |
 | No downloaded code (2.5.2) | Yes once Open #29 is in: the site, Stockfish and all data ship inside the app, and in the app the site no longer falls back to a CDN copy of Stockfish (it could after a 12-second timeout) |
-| Release archive | **Built 22 Nov** (`build/app-store/ThinkAhead.xcarchive`, Release, 45 MB, iPhone + watch, dSYMs); leak scan on exactly that archive: clean (148 files). Not uploaded. |
+| Release archive | **Remade 22 Nov with the real icon** (`build/app-store/ThinkAhead.xcarchive`, from main 32abf15, Release, 60 MB, iPhone + watch, dSYMs); leak scan on exactly that archive: clean (148 files). Not uploaded. |
 | Screenshots | **Taken 22 Nov** (`build/app-store/screenshots/`, gitignored): iPhone 6.3" 1206×2622 ×4 (iPhone 17 simulator; Apple's slot is 6.1"/6.3" now), iPad 13" 2064×2752 ×4, Apple Watch Ultra 422×514 ×4 |
-| Icon | 1024 px, no transparency (passes Apple's checks), but **still the generated placeholder** |
+| Icon | **His design, in since 22 Nov** (`docs/icon/`, `tools/install_icon.swift`): 1024 px, no alpha channel; iPhone has default, dark and tinted, the watch the default. In the archive above and on his iPhone and watch |
 | Privacy policy | Live: https://suhaasnarayanan.com/chess-lab-open/#about |
 | Device testing (#75) | §1 passed; §2–6 to do |
 
@@ -53,8 +53,7 @@ publishes nothing. Only "Submit for Review" (and then releasing) makes it public
 2. ~~iPhone only, or iPad too?~~ **Decided 22 Nov: 1.0 ships for iPhone and iPad.** The iPad work, its checks and its
    screenshots are in `08-ipad.md` (Open #29 and the app's iPad PR). Apple may review it on an iPad, often in
    landscape.
-3. **The real icon.** The placeholder is acceptable for TestFlight. For the store, a real one is worth it, because it's
-   the first thing people see.
+3. ~~**The real icon.**~~ **Done 22 Nov:** his design, a board-square shield (`docs/icon/`).
 4. **Make this repo public (#37)**, after a last history scan. GPL-3.0 (Stockfish) means the source must be available
    to everyone who gets the app. The app's About page already links to this repo, which is a dead link while it's
    private. Do this before anyone but you gets a build, and before review.

@@ -1,4 +1,4 @@
-// Stage 0's placeholder app icon and launch image, generated (docs/04-stage0-plan.md PR 13):
+// Stage 0's placeholder launch image (and, until 22 Nov 2026, the app icons), generated (docs/04-stage0-plan.md PR 13):
 // Open's cburnett white knight (Lichess, GPLv2+; build/open/site/assets/pieces/cburnett/wN.svg from the
 // pinned Open) on the app's navy (#13284a, the site's theme-color and the app's backgroundColor).
 //
@@ -30,7 +30,5 @@ func render(size: Int, knightShare: CGFloat, to rel: String) {
     print("  \(rel) (\(size) px)")
 }
 
-print("Placeholder icons from cburnett wN.svg:")
-render(size: 1024, knightShare: 0.78, to: "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
-render(size: 1024, knightShare: 0.62, to: "ios/App/Watch/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+print("Placeholder launch image from cburnett wN.svg (the app icons are his design now: tools/install_icon.swift):")
 render(size: 2732, knightShare: 0.16, to: "ios/App/App/Assets.xcassets/Splash.imageset/splash.png")

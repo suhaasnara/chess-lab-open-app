@@ -24,7 +24,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 | `ios/App/Watch/Sets/` (generated, gitignored) | The three puzzle sets the watch carries, built from the pinned Open |
 | `ios/ThinkAheadKit/` | The watch's logic as a Swift package (Board, the sets, `WatchProgress`, `Rules`), tested with `swift test` |
 | `tools/guard/` | The leak guard (`app_guard.py`; `privacy_guard.py` is a pinned copy of Open's, never edited here; `assets.lock`) |
-| `tools/` | `fetch_open.py`, `make_watch_assets.py`, `make_icons.swift`, `check_network.py`, `import_private_swift.py` |
+| `tools/` | `fetch_open.py`, `make_watch_assets.py`, `install_icon.swift` (his icon), `make_icons.swift` (the placeholder splash), `check_network.py`, `import_private_swift.py` |
 | `.github/workflows/` | `guard.yml` and `kit.yml` (Linux, every push), `app-build.yml` (macOS, by hand only) |
 | `.claude/agents/xcode-check.md` | Runs the two compile checks and the build scan, reports only the result |
 
@@ -103,7 +103,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 - **On his devices since 19 Nov**: both schemes run and look right. Still to check there: the sync (results recorded on
   the phone, "Synced" on the watch), airplane mode, vibration, the test reminder, backup/restore, tapping through each set.
 - The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
-- Open later: sending newer sets from the iPhone (design §2.4); the real icon (a generated placeholder now); the name;
+- Open later: sending newer sets from the iPhone (design §2.4); the name;
   Open's welcome card shows again after a restore (harmless). The private kit's shared copy (pinned at Open `b94f219`)
   needs a pull for Open #29's `shared/native.js` and `shared/trainview.css` (the Settings row fix).
 - Stage 1 (each step asks first): the checklist at the end of `docs/05-stage0-report.md`.
