@@ -1,6 +1,6 @@
 {
  "_about": "The Open build bundled in the app (www/), copied by tools/fetch_open.py. Change it only with that script's --pin, in its own commit.",
- "commit": "7d4d7428f6d148e8b93ffdeda5c213f6b2c654f6",
+ "commit": "466dfd38da26198f73eb3bf0be91eb7ebcd76a3b",
  "files": {
   "assets/board/maple.jpg": "bb87290d35132f95df5554e8b02ecdac91805e8298be9e77024a11c3479df85b",
   "assets/fonts/OFL.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
@@ -104,7 +104,7 @@
   "shared/site.js": "50018d50cad4e3a229748681895225b30a29920ccdc4c07db271ae3c725fc7eb",
   "shared/theme.css": "a568aee3d9e651c0e4d22d6a912647402f4ebe3cb0548611003ec1ef46a7b064",
   "shared/trainer-core.js": "51dc4686126cbb9245c95bb89206067ec57a18261f620823c6ac10c018ffee13",
-  "shared/trainview.css": "d813fa129b20d8069cd20cea6ca5ccacc333e8c85ec3c4b116cabbf03ec1a848",
+  "shared/trainview.css": "850eb13f40526d94cf08d2d818af402a7141f845e467382477c7841f5c75116b",
   "shared/trainview.js": "7573d88d1a59b462a653a0bdeab5c8c96faca0f6222b36ecfe1b2d46a8bbf774",
   "shared/varline.js": "9c82c554e21828284a490f8eb6937ed902b01976e9cb4833b834e3e6d146b280",
   "shared/winpct.js": "e528a9fd91150b1d2cadcfebc591e7d57953bac9c58a298e3bcb8fac53253040",
