@@ -81,7 +81,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   sets carry no legal-move lists.
 - The watch target was paired by hand in `project.pbxproj` (objectVersion 70); don't regenerate it.
 
-## Status (23 Nov 2026)
+## Status (23 Nov 2026, evening)
 - **Stage 0 built and merged** in both repos (app PRs #1–#12, Open #10, #16, #20, #21). `docs/05-stage0-report.md` has
   what's checked and what isn't.
 - **Since then** (app #14–#17, Open #22–#24): phone polish from his first look in the app, then a finish pass on every
@@ -108,7 +108,16 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   a wrong tap left stale dots, Hint kept the old selection, a vertical drag scrolled instead of moving the piece,
   reminder wording, iPad welcome width, Win% notes shortened with a new **Help** page (Extra → Help), the watch's
   Calculation grade buttons, a sync after a restore or a new watch app (WatchBridge `watch` event). Installed on his
-  three devices; **his recheck** of steps 3, 4/4a/29a, 7, 19, 25 is next, then TestFlight (with his yes).
+  three devices; his recheck followed.
+- **23 Nov, his recheck** (round 2 of the checklist): the fixes held. From his notes (Open #33–#36, app #36/#37; Open
+  pinned at `94d354c`): the iPad board fits above the bottom bar on its side, then an iPad on its side (touch,
+  landscape, 1000–1180 px) gets the desktop's three columns; a drag on your own piece while the reply is coming no
+  longer scrolls; Settings has jump buttons; Help answers are in labelled lines; Guess the move has **critical
+  moments** (★, a brass ring, `site/data/gtm/critical.json`, 12 of 17 games marked; 5 left for him) and a tries
+  setting. Installed on his three devices (23 Nov). His verdict was "ready after fixes": a look at these, then
+  TestFlight (with his yes). Not reproduced: a jump down on Today's first puzzle once (roadmap).
+- Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
+  Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
   the failed job (that leaves two artifacts): start a fresh run with `gh workflow run ci.yml --ref main`.
 - Open's unit tests run out of memory on his Mac's Node 26; run them with `node --max-old-space-size=8192 run.js`
