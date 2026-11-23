@@ -10,8 +10,8 @@ Wi-Fi, Bluetooth on, watch on your wrist and unlocked.
 
 ## 1. The iPhone on its own (5 min)
 
-0. The home screen. **You should see** the new icon (the shield of four board squares on dark brown). Long-press the
-   home screen → Edit → Customize: in **Dark** it looks the same, in **Tinted** it turns into shades of your tint.
+0. The home screen. **You should see** the new icon (the shield of four board squares on dark brown). Long-press an
+   **empty spot** of the home screen (not an app: that opens the app's menu) → Edit (top left) → Customize: in **Dark** it looks the same, in **Tinted** it turns into shades of your tint.
    The watch's app list shows the shield in a circle.
 1. Open Think Ahead. **You should see** the shield on dark brown for a moment (the launch screen), then the site, no
    white flash, nothing under the status bar. (If the old knight still shows, iOS kept its cached launch screen:

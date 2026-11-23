@@ -123,6 +123,13 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     public func sessionDidBecomeInactive(_ session: WCSession) {}
     public func sessionDidDeactivate(_ session: WCSession) { WCSession.default.activate() }
 
+    /// The watch was paired, or the watch app installed or removed (23 Nov 2026, his device test: a reinstalled watch app
+    /// waited for Sync now). The page answers "watch" by syncing, so a fresh watch app gets the progress straight away.
+    public func sessionWatchStateDidChange(_ session: WCSession) {
+        let installed = session.isPaired && session.isWatchAppInstalled
+        DispatchQueue.main.async { self.notifyListeners("watch", data: ["installed": installed]) }
+    }
+
     /// A state reached the watch (or failed for good): its temporary file is no longer needed.
     public func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
         try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)

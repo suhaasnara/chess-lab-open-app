@@ -241,6 +241,11 @@ On arrival the watch sets `base` = this state and drops from `log` every entry w
 left in `log` (results made after the iPhone built the state) is replayed on top, so nothing the user just did
 disappears.
 
+**When the iPhone syncs:** 4 s after the page loads, each time the app comes to the front, when results arrive (the
+bridge's `results` event), after a restore from a file, and when a watch app is newly installed (the bridge's `watch`
+event, from `sessionWatchStateDidChange`; added 23 Nov 2026 after his device test, where a reinstalled watch waited for
+Sync now). Settings → the app card also has **Sync now**.
+
 ### 2.4 Which sets the watch uses ("the iPhone refreshes the sets")
 
 Every set file carries a version, `open-<Open commit>-<first 8 hex of the data's SHA-256>`. Both the watch app and the

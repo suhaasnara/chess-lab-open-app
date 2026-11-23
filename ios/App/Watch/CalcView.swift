@@ -190,12 +190,12 @@ struct CalcRevealView: View {
                         Button("Next") { onNext() }.tint(Palette.accent)
                     } else {
                         Text("How did you do?").font(.headline)
-                        HStack(spacing: 4) {
-                            Button("Solved") { grade(1) }
-                            Button("Partly") { grade(0.5) }
-                            Button("Missed") { grade(0) }
+                        // One full-width button per row (23 Nov 2026, his device test: three side by side were cut off).
+                        VStack(spacing: 6) {
+                            Button("Solved") { grade(1) }.tint(Palette.success)
+                            Button("Partly") { grade(0.5) }.tint(Palette.warn)
+                            Button("Missed") { grade(0) }.tint(Palette.error)
                         }
-                        .font(.footnote)
                     }
                 }
                 Facts(rows: [("Puzzle", "\(c.r)"), ("Line", "\(c.uci.count / 2) of your moves"), ("From", "Lichess")])
