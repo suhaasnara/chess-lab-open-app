@@ -3,13 +3,19 @@
 One sitting, about 30–40 minutes, on the iPhone 15 Pro and Apple Watch Ultra 2. Note anything that doesn't match
 **You should see** and keep going; the last section says what to report.
 
-Before you start: the Release build of `main` (`cba37d0`, Open pinned at `94194dc`) is already installed on the
-iPhone, the iPad and the watch (by Claude, 22 Nov evening); if you rebuild, use `main` at `cba37d0` or later. Both on
+Before you start: the Release build of `main` with the real icon and launch screen (Open pinned at `94194dc`) is
+already installed on the iPhone, the iPad and the watch (by Claude, 22 Nov night); if you rebuild, use `main` from
+then or later. Both on
 Wi-Fi, Bluetooth on, watch on your wrist and unlocked.
 
 ## 1. The iPhone on its own (5 min)
 
-1. Open Think Ahead. **You should see** the site, no white flash, nothing under the status bar.
+0. The home screen. **You should see** the new icon (the shield of four board squares on dark brown). Long-press the
+   home screen → Edit → Customize: in **Dark** it looks the same, in **Tinted** it turns into shades of your tint.
+   The watch's app list shows the shield in a circle.
+1. Open Think Ahead. **You should see** the shield on dark brown for a moment (the launch screen), then the site, no
+   white flash, nothing under the status bar. (If the old knight still shows, iOS kept its cached launch screen:
+   restart the phone once.)
 2. Open Settings, find the **iPhone app** card. **You should see** "Apple Watch: Ready." (or "Checking…" for a moment).
 3. Play two Tactics puzzles: one right, one wrong. **You should feel** a light tap for the right move and an error
    buzz for the wrong one. Then set "Vibrate on right and wrong moves" to Off, play one more: no vibration. Set it

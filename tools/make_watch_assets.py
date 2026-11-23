@@ -59,7 +59,7 @@ def main():
     write_json(os.path.join(d, 'Contents.json'), {'images': [{'filename': 'maple.jpg', 'idiom': 'universal'}], 'info': INFO})
     copied.append((os.path.join(d, 'maple.jpg'), rel))
     # the accent colour (Palette.accent, the site's dark --accent) and the app icon slot (the icon itself:
-    # tools/make_icons.swift; kept if it's there)
+    # tools/install_icon.swift; kept if it's there)
     write_json(os.path.join(CAT, 'AccentColor.colorset', 'Contents.json'), {'colors': [{'color': {
         'color-space': 'srgb', 'components': {'alpha': '1.000', 'red': '0x9F', 'green': '0xC2', 'blue': '0xF2'}},
         'idiom': 'universal'}], 'info': INFO})
