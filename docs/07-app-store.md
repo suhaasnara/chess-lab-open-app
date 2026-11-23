@@ -1,6 +1,18 @@
 # Getting Think Ahead onto the App Store (Stage 1, steps 2–5)
 
-Prepared 22 Nov 2026. **Nothing has been sent to Apple.** Everything below is ready to paste or click. The steps marked
+Prepared 22 Nov 2026. **Nothing has been sent to Apple.**
+
+> **22 Nov 2026 (evening): the App Store Connect record exists** (Apple ID 6838133966), made with his yes. "Think
+> Ahead" was taken, so the store name is **Think Ahead: Chess Trainer** (his fallback); the home-screen name stays
+> "Think Ahead". Done: explicit App IDs `com.suhaasnarayanan.chessopen` ("Think Ahead") and `…chessopen.watchkitapp`
+> ("Think Ahead Watch") registered (device builds had used Xcode's wildcard ID); App Information (subtitle, Games ›
+> Board + Education, content rights, age rating **4+**); App Privacy published (**Data Not Collected**, policy URL);
+> Free, 174 regions (all but China mainland); EU DSA: non-trader (account-wide); the 1.0 page's promotional text,
+> description, keywords, support and marketing URLs, copyright; **screenshots** (iPhone ×4, iPad 13" ×4, Apple Watch ×4,
+> all accepted); review notes, "Sign-in required" off, and **Manually release this version**. Apple's iPhone slot is
+> now the 6.3" one (1206×2622), so the iPhone shots were retaken on the iPhone 17 simulator at Open `94194dc`.
+> **Still to do:** the App Review contact (his name, phone, email), a build (step F), TestFlight (G). Watch: Korea shows "Add RCN" (a Korean game
+> rating number may be needed for Games there; leave Korea out if review asks). Everything below is ready to paste or click. The steps marked
 **You** need your Apple account or a decision.
 
 ## What "the listing" is
@@ -28,7 +40,7 @@ publishes nothing. Only "Submit for Review" (and then releasing) makes it public
 | Offline from first launch (guideline 4.2) | Yes (the site is bundled); device test §4 checks it on your phone |
 | No downloaded code (2.5.2) | Yes once Open #29 is in: the site, Stockfish and all data ship inside the app, and in the app the site no longer falls back to a CDN copy of Stockfish (it could after a 12-second timeout) |
 | Release archive | **Remade 22 Nov with the real icon** (`build/app-store/ThinkAhead.xcarchive`, from main 32abf15, Release, 60 MB, iPhone + watch, dSYMs); leak scan on exactly that archive: clean (148 files). Not uploaded. |
-| Screenshots | **Taken 22 Nov** (`build/app-store/screenshots/`, gitignored): iPhone 6.9" 1320×2868 ×4, iPad 13" 2064×2752 ×4, Apple Watch Ultra 422×514 ×4 |
+| Screenshots | **Taken 22 Nov** (`build/app-store/screenshots/`, gitignored): iPhone 6.3" 1206×2622 ×4 (iPhone 17 simulator; Apple's slot is 6.1"/6.3" now), iPad 13" 2064×2752 ×4, Apple Watch Ultra 422×514 ×4 |
 | Icon | **His design, in since 22 Nov** (`docs/icon/`, `tools/install_icon.swift`): 1024 px, no alpha channel; iPhone has default, dark and tinted, the watch the default. In the archive above and on his iPhone and watch |
 | Privacy policy | Live: https://suhaasnarayanan.com/chess-lab-open/#about |
 | Device testing (#75) | §1 passed; §2–6 to do |
