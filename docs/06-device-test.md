@@ -3,8 +3,9 @@
 One sitting, about 30–40 minutes, on the iPhone 15 Pro and Apple Watch Ultra 2. Note anything that doesn't match
 **You should see** and keep going; the last section says what to report.
 
-Before you start: Xcode on `main` (`2735d98` or later), Open pinned at `8ab8ef6`. Run **App** on the iPhone, then
-**Watch** on the watch. Both on Wi-Fi, Bluetooth on, watch on your wrist and unlocked.
+Before you start: the Release build of `main` (`cba37d0`, Open pinned at `94194dc`) is already installed on the
+iPhone, the iPad and the watch (by Claude, 22 Nov evening); if you rebuild, use `main` at `cba37d0` or later. Both on
+Wi-Fi, Bluetooth on, watch on your wrist and unlocked.
 
 ## 1. The iPhone on its own (5 min)
 
@@ -14,6 +15,10 @@ Before you start: Xcode on `main` (`2735d98` or later), Open pinned at `8ab8ef6`
    buzz for the wrong one. Then set "Vibrate on right and wrong moves" to Off, play one more: no vibration. Set it
    back to On.
 4. Try the new pages from the pin: switch tabs (a short crossfade), then Analyze → Openings.
+4a. Openings (Open #30): **drag** a piece to a move that's off book (e.g. g2–g4 as White at move 1). While it's
+    checked, the piece stays on the square you dropped it on. When it's turned down ("… loses about … pawns"), it goes
+    back to its square in **full colour**: not greyed out, not selected, no dots left on the board. Then press Hint,
+    drag another wrong move: the hint's highlight stays. Then play the right move: it goes through as normal.
 
 ## 2. The watch on its own (10 min)
 
@@ -72,6 +77,7 @@ If step 12 doesn't change after 2–3 minutes: note it, leave both apps open for
 28. If you have a keyboard for it: the keys shown on the page's buttons (N for Next, F for Flip) work on a puzzle.
 29. Split View or Stage Manager (if your iPad has it): make the window narrow. The page should switch to the phone
     layout and stay usable.
+29a. Step 4a's drag check on the iPad, with a finger: a wrong move goes back in full colour, no dots left.
 
 ## What to report
 
