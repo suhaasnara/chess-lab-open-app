@@ -22,7 +22,7 @@ the app bundles, is MIT; the other parts and their licences are listed in
 | `ios/App/Watch/` | The Apple Watch app (SwiftUI): Home, Tactics, Calculation, Blind tactics, Settings, About, the sync |
 | `ios/App/Watch/Sets/` (generated) | The three puzzle sets the watch carries, built from the pinned Open |
 | `ios/ThinkAheadKit/` | The watch's logic as a Swift package (board, sets, progress, Open's rules), tested with `swift test` |
-| `tools/` | `fetch_open.py`, `make_watch_assets.py`, `make_icons.swift`, `check_network.py`, `import_private_swift.py`, and the leak guard (`guard/`) |
+| `tools/` | `fetch_open.py`, `make_watch_assets.py`, `install_icon.swift`, `make_splash.swift`, `check_network.py`, `import_private_swift.py`, and the leak guard (`guard/`) |
 | `.github/workflows/` | `guard.yml` and `kit.yml` (Linux, every push), `app-build.yml` (macOS, by hand) |
 
 ## Build and run it (on a Mac)
