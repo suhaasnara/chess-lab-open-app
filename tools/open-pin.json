@@ -1,6 +1,6 @@
 {
  "_about": "The Open build bundled in the app (www/), copied by tools/fetch_open.py. Change it only with that script's --pin, in its own commit.",
- "commit": "94d354cf9c689ace00621b9d5331af74b2c71669",
+ "commit": "173bf4c7525cc35c6f8805a587781e327df6a965",
  "files": {
   "assets/board/maple.jpg": "bb87290d35132f95df5554e8b02ecdac91805e8298be9e77024a11c3479df85b",
   "assets/fonts/OFL.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
@@ -69,7 +69,7 @@
   "js/drills.js": "5f248341aae4c121a49406b84806a695af45982000deaf12d506f8df6d966d86",
   "js/endgames.js": "c0bb1683ff978bd33d02324f142ebfbad5fab9b31a94d2b0193f6e77c2326304",
   "js/gameview.js": "36aec08accf0aabc1ca1ad9f54ea1e01dc6df8165109c19a7acadd06fb5466d2",
-  "js/gtm.js": "d2a61250ed4b2225e3cf96b05908fd910a12a55efb994e028074d97da5b74c62",
+  "js/gtm.js": "ad4da9010a583cdc44e14d098d8d5dca1b77744d9fb4b4248c45939ed71301a4",
   "js/native.js": "d6e4767c57af6b20fc09acb9c325ac91d12e8dfe1c71bfaef6b09511d3d0c944",
   "js/openings.js": "f0d030383ad1d95e9724f383d576d7234f4532fdd0f41d65e5e71abda9b8f152",
   "js/pgnfile.js": "e6e0a16b13e1f4cf2bc0061ce7b5d937ceaed5a69f3e1f453e468c926b23a16a",
@@ -110,7 +110,7 @@
   "shared/varline.js": "9c82c554e21828284a490f8eb6937ed902b01976e9cb4833b834e3e6d146b280",
   "shared/winpct.js": "e528a9fd91150b1d2cadcfebc591e7d57953bac9c58a298e3bcb8fac53253040",
   "shared/yearly.js": "3bf400c3804a1f4390da7c163b5939ccb4ae3278de89a27debe1a9f0222fa903",
-  "style.css": "d8887a675b6b9a9828bf36a0b327bea7e2177f95c9d8f2c24d060a1d1b54d7a3",
+  "style.css": "e3679234d21db72b223338984b47bc9515881d0e2ace57eb0ad812c150dfb37f",
   "vendor/LICENSE-chessjs.txt": "c09370a8369f5626b396dbb8f77306dd9bbcc48f973977f37067e06de29684ad",
   "vendor/chess.js": "1a6803b787dc4a6f71aabdd0b010cee7bf0fc70ce032f5ed8d7738684d431bfc"
  },
