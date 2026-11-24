@@ -81,7 +81,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   sets carry no legal-move lists.
 - The watch target was paired by hand in `project.pbxproj` (objectVersion 70); don't regenerate it.
 
-## Status (23 Nov 2026, night)
+## Status (24 Nov 2026)
 - **Stage 0 built and merged** in both repos (app PRs #1–#12, Open #10, #16, #20, #21). `docs/05-stage0-report.md` has
   what's checked and what isn't.
 - **Since then** (app #14–#17, Open #22–#24): phone polish from his first look in the app, then a finish pass on every
@@ -121,6 +121,11 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   on its pieces only while it takes a move (`makeBoard` keeps `.movable` only then; `board.lock()` on solve/finish).
   Open pinned at `f61e10c`, sets `open-f61e10c-7dba3697` (same puzzles); installed on his three devices. Next: TestFlight
   (with his yes).
+- **24 Nov, his iPad** ("a weird scroll/zoom issue at first, on Today"; Open #41, app #43): in the app,
+  `env(safe-area-inset-top)` is 0 for the first moments, so Open's scroll padding missed the status bar until something
+  recalculated it and Today's first scroll put the board's top row under the tab row (likely also his iPhone's one-off
+  "jump", roadmap). Open now watches its `#tv-safe` ruler; `phonefix.js` §4 tests it. No real zoom (scale stays 1).
+  Open pinned at `d3c3a22`, sets `open-d3c3a22-7dba3697` (same puzzles); installed on his iPad.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
