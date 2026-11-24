@@ -1,6 +1,6 @@
 {
  "_about": "The Open build bundled in the app (www/), copied by tools/fetch_open.py. Change it only with that script's --pin, in its own commit.",
- "commit": "173bf4c7525cc35c6f8805a587781e327df6a965",
+ "commit": "1cb2c0b498e2dd80ea9f4accaf3d092a49ce0c44",
  "files": {
   "assets/board/maple.jpg": "bb87290d35132f95df5554e8b02ecdac91805e8298be9e77024a11c3479df85b",
   "assets/fonts/OFL.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
@@ -66,7 +66,7 @@
   "js/book.js": "c6435eb7f17cac32c48287e096bc7ef6c294a1e8c5202b8f74fae1ee8498428d",
   "js/calc.js": "1de917435f0e93e872f463b27b90b53cac430016483949779b89120ce99d8d43",
   "js/config.js": "97ef6405060b87569a391714636678ca2626dc41f7711d78e7008c2f857f34a2",
-  "js/drills.js": "5f248341aae4c121a49406b84806a695af45982000deaf12d506f8df6d966d86",
+  "js/drills.js": "f8ff74cabe414b8c8a74cce7ceecd9568d6f9ab8455ed1bdc1311b36c4511399",
   "js/endgames.js": "c0bb1683ff978bd33d02324f142ebfbad5fab9b31a94d2b0193f6e77c2326304",
   "js/gameview.js": "36aec08accf0aabc1ca1ad9f54ea1e01dc6df8165109c19a7acadd06fb5466d2",
   "js/gtm.js": "ad4da9010a583cdc44e14d098d8d5dca1b77744d9fb4b4248c45939ed71301a4",
