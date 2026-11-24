@@ -135,6 +135,6 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 - The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
 - Open later: sending newer sets from the iPhone (design §2.4); the name;
   Open's welcome card shows again after a restore (harmless); a visual refresh, Back up to a chosen place, longer watch
-  lines (roadmap ideas from the device test). The private kit's shared copy (at Open `94194dc`) is being moved to
-  `7d4d742` for the board fixes (a separate session, its own PR).
+  lines (roadmap ideas from the device test). The private kit's shared copy is at Open `d3c3a22` (24 Nov), the same
+  Open as this app.
 - Stage 1 (each step asks first): the checklist at the end of `docs/05-stage0-report.md`.
