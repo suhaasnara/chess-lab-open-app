@@ -81,7 +81,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   sets carry no legal-move lists.
 - The watch target was paired by hand in `project.pbxproj` (objectVersion 70); don't regenerate it.
 
-## Status (23 Nov 2026, evening)
+## Status (23 Nov 2026, night)
 - **Stage 0 built and merged** in both repos (app PRs #1–#12, Open #10, #16, #20, #21). `docs/05-stage0-report.md` has
   what's checked and what isn't.
 - **Since then** (app #14–#17, Open #22–#24): phone polish from his first look in the app, then a finish pass on every
@@ -116,6 +116,11 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   moments** (★, a brass ring, `site/data/gtm/critical.json`, 12 of 17 games marked; 5 left for him) and a tries
   setting. Installed on his three devices (23 Nov). His verdict was "ready after fixes": a look at these, then
   TestFlight (with his yes). Not reproduced: a jump down on Today's first puzzle once (roadmap).
+- **23 Nov, after the recheck** (Open #37–#40, app #39–#41): review fixes; Drills record one result per attempt; and
+  (his iPhone, Chrome) a solved puzzle or drill and a finished or read game scroll the page again: a board blocks swipes
+  on its pieces only while it takes a move (`makeBoard` keeps `.movable` only then; `board.lock()` on solve/finish).
+  Open pinned at `f61e10c`, sets `open-f61e10c-7dba3697` (same puzzles); installed on his three devices. Next: TestFlight
+  (with his yes).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
