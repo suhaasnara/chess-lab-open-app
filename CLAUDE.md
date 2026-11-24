@@ -125,7 +125,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   `env(safe-area-inset-top)` is 0 for the first moments, so Open's scroll padding missed the status bar until something
   recalculated it and Today's first scroll put the board's top row under the tab row (likely also his iPhone's one-off
   "jump", roadmap). Open now watches its `#tv-safe` ruler; `phonefix.js` §4 tests it. No real zoom (scale stays 1).
-  Open pinned at `d3c3a22`, sets `open-d3c3a22-7dba3697` (same puzzles); installed on his iPad.
+  Open pinned at `d3c3a22`, sets `open-d3c3a22-7dba3697` (same puzzles); installed on his three devices.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
