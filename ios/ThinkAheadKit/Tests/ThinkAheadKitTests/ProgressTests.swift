@@ -74,3 +74,32 @@ final class ProgressTests: XCTestCase {
         XCTAssertEqual(WatchProgress.load(from: url.appendingPathExtension("missing"), sets: "new").sets, "new")
     }
 }
+
+/// Open's Tactics rule since 26 Nov 2026 (roadmap #260): only the first try at a puzzle is rated, and the record
+/// follows the newest try. The expected values were produced by Open's own saveResult (tests/appfixes.js t96, run in
+/// Node on its branch): puzzles 0jbFz (2397) and 10zNv (2175); a solved at 1000 and 2000, missed at 3000, solved at 2500
+/// (arriving late), then b missed: tac-rating {r: 1531, n: 2}, a's record {ok: false, t: 3000}.
+final class FirstTryTests: XCTestCase {
+    func testOnlyTheFirstTryIsRated() {
+        var p = WatchProgress(sets: "s")
+        for (id, ok, at) in [("0jbFz", true, 1000.0), ("0jbFz", true, 2000), ("0jbFz", false, 3000), ("0jbFz", true, 2500), ("10zNv", false, 4000)] {
+            p.record(.tactic(id: id, ok: ok, revealed: false, at: at, sets: "s"))
+        }
+        let s = p.shown(rating: { _, id in ["0jbFz": 2397, "10zNv": 2175][id] })
+        XCTAssertEqual(s.tac, Rating(r: 1531, n: 2))
+        XCTAssertEqual(s.recs.tactic["0jbFz"], [0, 3000])
+        XCTAssertEqual(s.recs.tactic["10zNv"]?[0], 0)
+    }
+
+    /// A puzzle the iPhone already recorded (in the base) isn't rated again by a try on the watch, and an older watch
+    /// result doesn't overwrite the iPhone's newer record.
+    func testThePhonesRecordCounts() {
+        var p = WatchProgress(sets: "s")
+        p.base.recs.tactic["a"] = [1, 5000]
+        p.base.tac = Rating(r: 1600, n: 10)
+        p.record(.tactic(id: "a", ok: false, revealed: false, at: 4000, sets: "s"))
+        let s = p.shown(rating: { _, _ in 1700 })
+        XCTAssertEqual(s.tac, Rating(r: 1600, n: 10))
+        XCTAssertEqual(s.recs.tactic["a"], [1, 5000])
+    }
+}

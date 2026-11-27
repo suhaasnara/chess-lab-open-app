@@ -53,6 +53,9 @@ publishes nothing. Only "Submit for Review" (and then releasing) makes it public
 2. ~~iPhone only, or iPad too?~~ **Decided 22 Nov: 1.0 ships for iPhone and iPad.** The iPad work, its checks and its
    screenshots are in `08-ipad.md` (Open #29 and the app's iPad PR). Apple may review it on an iPad, often in
    landscape.
+   **The iPhone is portrait only (26 Nov, roadmap #289):** on its side the board never fit (about 283 px of height
+   for it above the bottom bar), and a landscape layout is a larger change in Open. The iPad keeps all four
+   orientations.
 3. ~~**The real icon.**~~ **Done 22 Nov:** his design, a board-square shield (`docs/icon/`).
 4. **Make this repo public (#37)**, after a last history scan. GPL-3.0 (Stockfish) means the source must be available
    to everyone who gets the app. The app's About page already links to this repo, which is a dead link while it's

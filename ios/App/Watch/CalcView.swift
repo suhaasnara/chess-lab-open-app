@@ -20,7 +20,7 @@ struct CalcSession: View {
         Group {
             if let c = current {
                 Group {
-                    if mode == "reveal" { CalcRevealView(c: c, onNext: next) } else { CalcPlayView(c: c, onNext: next) }
+                    if mode == "reveal" { CalcRevealView(c: c) { next(from: c.id) } } else { CalcPlayView(c: c) { next(from: c.id) } }
                 }
                 .id(c.id + mode)
             } else {
@@ -30,7 +30,13 @@ struct CalcSession: View {
         .onAppear { if current == nil { current = store.nextCalc() } }
     }
 
-    private func next() { current = store.nextCalc(not: current?.id) }
+    /// Next, from the puzzle `id`: only while it is still the one on the board. Auto next waits on a timer that nothing
+    /// cancels, so a Next pressed before it fires left the old timer to swap out the puzzle you had moved on to
+    /// (26 Nov 2026, roadmap #261); a stale call now does nothing.
+    private func next(from id: String) {
+        guard current?.id == id else { return }
+        current = store.nextCalc(not: id)
+    }
 }
 
 /// The start: Lichess's position after the opponent's setup move (the first move of the line).

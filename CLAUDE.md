@@ -130,6 +130,14 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   board, "Solved, back in 3 days", Calculation's stale Stockfish check dropped, Today ticks an opening played as the
   other side, Save drills keeps its run, first-time wording, and in the app one welcome card then a board (#288, the
   optional hook in `shared/native.js`). Open pinned at `3450298`.
+- **26 Nov, seven roadmap rows** (Open #43, app #47): the watch records a wrong first move at once (#259); a stale
+  Auto next timer no longer swaps the puzzle (#261); an unreadable progress.json is kept aside, never replaced, and old
+  or newer formats read (#266, `WatchProgress.open`); Tactics rates only the first try at a puzzle, on the site and
+  the watch, and a watch result keeps its own time (#260); in the app Export goes to Files, Review on Lichess opens
+  Safari, Print uses `WatchBridge.print` (#267); Restore asks first and keeps a copy (#268); the iPhone is portrait
+  only for 1.0 (#289; iPad keeps all four). Open pinned at `f13e299`.
+- `app_guard.py all` inside a git worktree walks gitignored folders (its `.git` is a file) and fails on www/ binaries:
+  run it on a clean clone of the branch (roadmap row).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run

@@ -33,7 +33,11 @@ struct BlindSession: View {
     }
 
     /// Auto may have changed the setting: it applies from the next puzzle, never the one on the board (as on the site).
+    /// Next, from the puzzle `id`: only while it is still the one on the board. Auto next waits on a timer that nothing
+    /// cancels, so a Next pressed before it fires left the old timer to swap out the puzzle you had moved on to
+    /// (26 Nov 2026, roadmap #261); a stale call now does nothing.
     private func next(_ id: String) {
+        guard current?.id == id else { return }
         currentPlies = plies
         current = store.nextBlind(not: id)
     }

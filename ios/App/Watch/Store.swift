@@ -29,6 +29,9 @@ final class Store: ObservableObject {
 
     let sets: WatchSets?
     let loadError: String?
+    /// Set when progress.json couldn't be read, or not all of it (#266): what happened to it, for Home.
+    let progressNote: String?
+    private let writable: Bool                         // false: an unreadable file is still in place, never save over it
     @Published private(set) var progress: WatchProgress
     @Published private(set) var shown: Shown
 
@@ -48,13 +51,18 @@ final class Store: ObservableObject {
         ratings = r
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         file = docs.appendingPathComponent("progress.json")
-        let p = WatchProgress.load(from: file, sets: s?.version ?? "")
+        let loaded = WatchProgress.open(file, sets: s?.version ?? "")
+        let p = loaded.progress
+        progressNote = loaded.note
+        writable = loaded.writable
+        if let a = loaded.keptAside { print("[watch] progress file kept aside as \(a.lastPathComponent)") }
         progress = p
         shown = p.shown(rating: { t, id in r[t]?[id] })
         sync.start(self)
     }
 
     private func save() {
+        guard writable else { print("[watch] progress not saved: the unreadable file is still in place"); return }
         do { try progress.save(to: file) } catch { print("[watch] progress not saved: \(error)") }
     }
 
@@ -79,16 +87,17 @@ final class Store: ObservableObject {
     private func rating(_ t: String, _ id: String) -> Int? { ratings[t]?[id] }
 
     /// Records a finished puzzle; returns the rating change it made in its set (Tactics or Blind tactics; shown as
-    /// provisional until the iPhone confirms it).
+    /// provisional until the iPhone confirms it), or nil when it wasn't rated (not the first try at that puzzle).
     @discardableResult
-    func record(_ r: WatchResult) -> Int {
-        let before = r.type == "blind" ? shown.blind.r : shown.tac.r
+    func record(_ r: WatchResult) -> Int? {
+        let before = r.type == "blind" ? shown.blind : shown.tac
         progress.record(r)
         progress.compact(rating: rating)
         shown = progress.shown(rating: rating)
         save()
         sync.flush()
-        return (r.type == "blind" ? shown.blind.r : shown.tac.r) - before
+        let after = r.type == "blind" ? shown.blind : shown.tac
+        return after.n == before.n ? nil : after.r - before.r
     }
 
     static var now: Double { Date().timeIntervalSince1970 * 1000 }
