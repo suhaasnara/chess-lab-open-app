@@ -126,6 +126,10 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   recalculated it and Today's first scroll put the board's top row under the tab row (likely also his iPhone's one-off
   "jump", roadmap). Open now watches its `#tv-safe` ruler; `phonefix.js` §4 tests it. No real zoom (scale stays 1).
   Open pinned at `d3c3a22`, sets `open-d3c3a22-7dba3697` (same puzzles); installed on his three devices.
+- **26 Nov, Open's quick fixes** (Open #42; roadmap #257, #258, #263–#265, #287, #288): Next skips the item on the
+  board, "Solved, back in 3 days", Calculation's stale Stockfish check dropped, Today ticks an opening played as the
+  other side, Save drills keeps its run, first-time wording, and in the app one welcome card then a board (#288, the
+  optional hook in `shared/native.js`). Open pinned at `3450298`.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
