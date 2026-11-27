@@ -55,11 +55,12 @@
 	<array>
 		<string>arm64</string>
 	</array>
+	<!-- iPhone: portrait only for 1.0 (26 Nov 2026, roadmap #289). On its side an iPhone has about 283 px of height for
+	     the board, which never fits above the bottom bar; a landscape layout is an Open change for later. The iPad keeps
+	     all four (the key below): it has room for the three-column layout, and multitasking needs them. -->
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
