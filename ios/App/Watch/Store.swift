@@ -29,6 +29,9 @@ final class Store: ObservableObject {
 
     let sets: WatchSets?
     let loadError: String?
+    /// Set when progress.json couldn't be read, or not all of it (#266): what happened to it, for Home.
+    let progressNote: String?
+    private let writable: Bool                         // false: an unreadable file is still in place, never save over it
     @Published private(set) var progress: WatchProgress
     @Published private(set) var shown: Shown
 
@@ -48,13 +51,18 @@ final class Store: ObservableObject {
         ratings = r
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         file = docs.appendingPathComponent("progress.json")
-        let p = WatchProgress.load(from: file, sets: s?.version ?? "")
+        let loaded = WatchProgress.open(file, sets: s?.version ?? "")
+        let p = loaded.progress
+        progressNote = loaded.note
+        writable = loaded.writable
+        if let a = loaded.keptAside { print("[watch] progress file kept aside as \(a.lastPathComponent)") }
         progress = p
         shown = p.shown(rating: { t, id in r[t]?[id] })
         sync.start(self)
     }
 
     private func save() {
+        guard writable else { print("[watch] progress not saved: the unreadable file is still in place"); return }
         do { try progress.save(to: file) } catch { print("[watch] progress not saved: \(error)") }
     }
 

@@ -61,6 +61,9 @@ struct HomeView: View {
                 if let err = store.loadError {
                     Text("The puzzles didn't load (\(err)). Reinstall the app.").font(.footnote).foregroundStyle(Palette.error)
                 }
+                if let note = store.progressNote {
+                    Text(note).font(.footnote).foregroundStyle(Palette.warn)
+                }
                 NavigationLink { TacticSession() } label: {
                     row("Tactics", "Rating \(store.shown.tac.r)", "\(store.untriedTactics(range).count.formatted()) new")
                 }
