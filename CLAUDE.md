@@ -136,8 +136,8 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   the watch, and a watch result keeps its own time (#260); in the app Export goes to Files, Review on Lichess opens
   Safari, Print uses `WatchBridge.print` (#267); Restore asks first and keeps a copy (#268); the iPhone is portrait
   only for 1.0 (#289; iPad keeps all four). Open pinned at `f13e299`.
-- `app_guard.py all` inside a git worktree walks gitignored folders (its `.git` is a file) and fails on www/ binaries:
-  run it on a clean clone of the branch (roadmap row).
+- `app_guard.py all` scans what git would commit in a git worktree too (26 Nov 2026, roadmap #396: it used to walk the
+  gitignored www/, build/open and ios/App/App/public there, because a worktree's `.git` is a file). The canary checks it.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
