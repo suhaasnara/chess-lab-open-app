@@ -138,6 +138,10 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   only for 1.0 (#289; iPad keeps all four). Open pinned at `f13e299`.
 - `app_guard.py all` scans what git would commit in a git worktree too (26 Nov 2026, roadmap #396: it used to walk the
   gitignored www/, build/open and ios/App/App/public there, because a worktree's `.git` is a file). The canary checks it.
+- **27 Nov, Open's polish batch** (Open #44; roadmap #262, #290, #275, #291, #276, #269): Tactics Solution and Skip,
+  touch polish (44 px targets, no key hints on touch), due counts on each tab and Today, Help per page, Analyze's
+  offline and rate-limit messages, storage full never silent. Leak guard scans what git would commit inside a
+  worktree (app #48, #396). Open pinned at `9f5b602`; installed on his three devices.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
