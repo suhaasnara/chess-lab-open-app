@@ -394,7 +394,9 @@ def scan_tree(root, mode='repo'):
     if mode == 'repo' and os.path.isfile(lp):
         lock = json.load(open(lp))['files']
     hits, n = [], 0
-    files = committable(root) if mode == 'repo' and os.path.isdir(os.path.join(root, '.git')) else walk(root)
+    # a git checkout: what git would commit. In a git worktree (and a submodule) .git is a file naming the real one, so
+    # exists, not isdir (26 Nov 2026, roadmap #396: a worktree walked www/, build/open and ios/App/App/public, gitignored)
+    files = committable(root) if mode == 'repo' and os.path.exists(os.path.join(root, '.git')) else walk(root)
     for p, rel in files:
         if os.path.islink(p):
             hits.append((rel, 0, 'a symlink: not followed, so not allowed [type]')); continue
@@ -641,6 +643,19 @@ def canary():
         git(d, 'add', '-f', 'www/leak.md')
         hits, _ = scan_tree(d)
         check('an ignored file force-added to git is scanned → caught [dotted]', any('[dotted]' in w for _, _, w in hits))
+
+    print('== canary: repo scan in a git worktree (.git is a file there)')
+    with tempfile.TemporaryDirectory() as d:
+        main_ = os.path.join(d, 'main'); wt = os.path.join(d, 'wt'); os.makedirs(main_)
+        _scratch_repo(main_, [('1+x@users.noreply.github.com', {**clean, '.gitignore': 'www/\n'}, 'start')])
+        git(main_, 'worktree', 'add', '-q', '-b', 'canary-wt', wt)
+        check('the worktree’s .git is a file', os.path.isfile(os.path.join(wt, '.git')))
+        _plant({'www/leak.md': f'see https://{CAN["dotted_host"]}/'}, wt)
+        hits, n = scan_tree(wt)
+        check('a leak in a gitignored folder of a worktree is not scanned (git cannot commit it)', not hits and n == len(clean) + 1, '\n'.join(w for _, _, w in hits))
+        _plant({'new.md': f'see https://{CAN["dotted_host"]}/'}, wt)
+        hits, _ = scan_tree(wt)
+        check('an untracked file in a worktree that git would commit is scanned → caught [dotted]', any('[dotted]' in w for _, _, w in hits))
 
     print('== canary: history scan')
     with tempfile.TemporaryDirectory() as d:
