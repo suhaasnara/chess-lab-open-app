@@ -87,16 +87,17 @@ final class Store: ObservableObject {
     private func rating(_ t: String, _ id: String) -> Int? { ratings[t]?[id] }
 
     /// Records a finished puzzle; returns the rating change it made in its set (Tactics or Blind tactics; shown as
-    /// provisional until the iPhone confirms it).
+    /// provisional until the iPhone confirms it), or nil when it wasn't rated (not the first try at that puzzle).
     @discardableResult
-    func record(_ r: WatchResult) -> Int {
-        let before = r.type == "blind" ? shown.blind.r : shown.tac.r
+    func record(_ r: WatchResult) -> Int? {
+        let before = r.type == "blind" ? shown.blind : shown.tac
         progress.record(r)
         progress.compact(rating: rating)
         shown = progress.shown(rating: rating)
         save()
         sync.flush()
-        return (r.type == "blind" ? shown.blind.r : shown.tac.r) - before
+        let after = r.type == "blind" ? shown.blind : shown.tac
+        return after.n == before.n ? nil : after.r - before.r
     }
 
     static var now: Double { Date().timeIntervalSince1970 * 1000 }

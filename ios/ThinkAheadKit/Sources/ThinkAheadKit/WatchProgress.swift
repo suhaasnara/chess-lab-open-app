@@ -156,10 +156,13 @@ public struct WatchProgress: Codable, Equatable {
     static func replay(_ r: WatchResult, into s: inout Shown, rating: (String, String) -> Int?) {
         switch r.type {
         case "tactic":
-            // Open's TacticsTab.saveResult: the record, and the rating against the puzzle's rating
+            // Open's TacticsTab.saveResult (26 Nov 2026, roadmap #260): the record follows the newest try only, and the
+            // rating moves against the puzzle's rating on the first try ever (a puzzle the iPhone already has in the
+            // base is not rated again here)
             let ok = r.ok ?? false
-            s.recs.tactic[r.id] = [ok ? 1 : 0, r.at]
-            if let pr = rating("tactic", r.id), pr > 0 { s.tac.update(puzzle: pr, won: ok) }
+            let before = s.recs.tactic[r.id]
+            if before == nil || r.at >= (before?[1] ?? 0) { s.recs.tactic[r.id] = [ok ? 1 : 0, r.at] }
+            if before == nil, let pr = rating("tactic", r.id), pr > 0 { s.tac.update(puzzle: pr, won: ok) }
         case "calc":
             // Open's CalcTab.record: the best score is kept and the tries counted
             let prev = s.recs.calc[r.id]
