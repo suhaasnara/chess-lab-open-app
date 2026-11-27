@@ -19,6 +19,11 @@ import WatchConnectivity
 
  status() also says which device the app runs on (device: "phone" or "pad", 22 Nov 2026), so the site names the right
  device and hides the watch and vibration rows on an iPad. An older site ignores the field.
+
+ print() (26 Nov 2026, roadmap #267): window.print() does nothing in a WKWebView on iOS, so Players' Print had no
+ effect in the app. This shows iOS's print sheet (UIPrintInteractionController) for the web view as it prints (its
+ print style sheet applies), so the page can go to a printer or be saved as a PDF. Resolves {printed} when the sheet
+ closes. Not watch-related, but this is the app's one plugin of its own.
 */
 @objc(WatchBridgePlugin)
 public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
@@ -28,7 +33,8 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getPending", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ack", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "sendState", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "sendState", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise)
     ]
 
     private let queue = DispatchQueue(label: "thinkahead.watchbridge")
@@ -114,6 +120,31 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
             call.resolve(["sent": true, "bytes": json.utf8.count])
         } catch {
             call.reject("could not write the state: \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: printing the page
+
+    @objc(print:) func printPage(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let web = self?.bridge?.webView, let host = self?.bridge?.viewController?.view else {
+                call.reject("no web view"); return
+            }
+            let info = UIPrintInfo(dictionary: nil)
+            info.outputType = .general
+            info.jobName = "Think Ahead"
+            let pc = UIPrintInteractionController.shared
+            pc.printInfo = info
+            pc.printFormatter = web.viewPrintFormatter()
+            let done: UIPrintInteractionController.CompletionHandler = { _, completed, error in
+                call.resolve(["printed": completed && error == nil])
+            }
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                // an iPad shows it as a popover, from the middle of the page
+                pc.present(from: CGRect(x: host.bounds.midX, y: host.bounds.midY, width: 1, height: 1), in: host, animated: true, completionHandler: done)
+            } else {
+                pc.present(animated: true, completionHandler: done)
+            }
         }
     }
 
