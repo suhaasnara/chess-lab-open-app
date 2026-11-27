@@ -23,7 +23,7 @@ struct TacticSession: View {
     var body: some View {
         Group {
             if let t = current {
-                TacticView(t: t) { current = store.nextTactic(range, not: t.id) }
+                TacticView(t: t) { next(from: t.id) }
                     .id(t.id)
             } else {
                 VStack(spacing: 8) {
@@ -33,6 +33,14 @@ struct TacticSession: View {
             }
         }
         .onAppear { if current == nil { current = store.nextTactic(range) } }
+    }
+
+    /// Next, from the puzzle `id`: only while it is still the one on the board. Auto next waits on a timer that nothing
+    /// cancels, so a Next pressed before it fires left the old timer to swap out the puzzle you had moved on to
+    /// (26 Nov 2026, roadmap #261); a stale call now does nothing.
+    private func next(from id: String) {
+        guard current?.id == id else { return }
+        current = store.nextTactic(range, not: id)
     }
 }
 
