@@ -9,6 +9,9 @@ import ThinkAheadKit
    "Try again" (3 tries a move; after the third miss the rest of the solution plays out);
  - the puzzle counts as solved when your FIRST move was right first time and the solution wasn't shown; a slip later
    in the line just means "try again", as on the site;
+ - a wrong first move is recorded at once, as the site saves it (js/tactics.js userMove), so leaving the page after
+   it still counts the miss (26 Nov 2026, roadmap #259: it was recorded only at the end of the puzzle); one result per
+   puzzle, as the site's;
  - any checkmate counts, as on Lichess and the site; the line then ends with your mate.
  Once it's over, ‹ › or the Digital Crown (while the board is outlined) step through the line.
 */
@@ -52,6 +55,7 @@ struct TacticView: View {
     @State private var finished = false
     @State private var status = ""
     @State private var delta: Int? = nil        // the rating change this result made on the watch
+    @State private var scored = false           // this puzzle's one result is recorded (at a first-move miss, or at the end)
     @State private var ply = 0                  // once it's over: the position shown while stepping through the line
     @AppStorage(WatchSettings.autoNextTactics) private var autoNext = false
     private let me: Bool                        // true = you play White
@@ -136,7 +140,7 @@ struct TacticView: View {
         after.apply(uci: uci)
         if after.isCheckmate { mateInstead(from, sq, uci); return }
         Store.buzz(false)
-        if step == 1 { failedFirst = true } else { slipped = true }
+        if step == 1 { if !failedFirst { failedFirst = true; score(ok: false) } } else { slipped = true }
         tries += 1
         marks = [from: Palette.wrongSquare, sq: Palette.wrongSquare]; cross = sq
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { marks = [:]; cross = nil }
@@ -175,6 +179,7 @@ struct TacticView: View {
     /// After three misses: the rest of the solution, both sides, one move at a time. Counts as a miss (as Hint does).
     private func playOut() {
         revealed = true
+        score(ok: false)                       // recorded now, as the site's Hint is (a miss already recorded stays the one)
         selected = nil
         busy = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { playOutStep() }
@@ -191,12 +196,21 @@ struct TacticView: View {
         ply = line.count                       // the stepper starts at the end, where the board already is
         finished = true
         busy = false
-        delta = store.record(.tactic(id: t.id, ok: clean, revealed: revealed, at: Date().timeIntervalSince1970 * 1000,
-                                     sets: store.sets?.version ?? ""))
+        score(ok: clean)
         // Auto next (W5), as the site's: only after a clean solve, and not once you've started stepping the line
         if clean, !slipped, autoNext {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { if ply == line.count { onNext() } }
         }
+    }
+}
+
+extension TacticView {
+    /// The puzzle's one result, recorded the first time it is known: a wrong first move or the solution shown (a miss,
+    /// at once), or else a clean solve at the end. Later calls change nothing, as the site saves once per try.
+    fileprivate func score(ok: Bool) {
+        guard !scored else { return }
+        scored = true
+        delta = store.record(.tactic(id: t.id, ok: ok, revealed: revealed, at: Store.now, sets: store.sets?.version ?? ""))
     }
 }
 
