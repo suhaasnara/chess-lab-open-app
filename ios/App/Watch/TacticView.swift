@@ -86,13 +86,12 @@ struct TacticView: View {
     }
 
     var body: some View {
-        PuzzlePage(next: finished ? onNext : nil) {
+        PuzzlePage(status: headline, tone: tone, next: finished ? onNext : nil) {
             BoardView(board: finished ? line.boards[ply] : board, flipped: !me, selected: selected,
                       last: finished ? line.lasts[ply] : last, marks: marks, dots: finished ? [] : dots, cross: cross) { tap($0) }
                 .crownSteps($ply, count: line.count, active: finished)
         } below: {
             VStack(spacing: 8) {
-                Text(headline).font(.headline).foregroundStyle(tone)
                 if finished {
                     LineBar(line: line, ply: $ply)
                     Button("Next puzzle") { onNext() }.tint(Palette.accent)
@@ -136,9 +135,10 @@ struct TacticView: View {
         selected = nil
         let uci = board.uci(from: from, to: sq)
         if want.hasPrefix(Board.name(from) + Board.name(sq)) {
-            Store.buzz(true)
             play(want)
-            if board.isCheckmate || step >= moves.count { finish(); return }
+            let done = board.isCheckmate || step >= moves.count
+            Store.right(done)
+            if done { finish(); return }
             status = "Right. Keep going."
             reply()
             return

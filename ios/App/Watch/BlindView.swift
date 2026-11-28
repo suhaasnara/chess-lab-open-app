@@ -68,6 +68,7 @@ struct BlindView: View {
     @State private var gaveUp = false
     @State private var said: [String] = []
     @State private var status = "Picture the position after the hidden moves."
+    @State private var brief: String? = nil          // the status in a few words, under the board (roadmap #278)
     @State private var ply = 0
     @State private var run = 0
     @State private var scored = false
@@ -99,7 +100,9 @@ struct BlindView: View {
     private var me: Bool { real.whiteToMove }
 
     var body: some View {
-        PuzzlePage(stripHeight: hiddenText.count > 46 ? 38 : 26, next: finished ? onNext : nil) {
+        PuzzlePage(stripHeight: hiddenText.count > 46 ? 38 : 26, status: brief ?? "\(me ? "White" : "Black") to move",
+                   tone: finished ? (failed || assisted || gaveUp ? Palette.warn : Palette.success) : (brief?.contains("try again") == true ? Palette.error : .primary),
+                   next: finished ? onNext : nil) {
             if finished {
                 BoardView(board: line.boards[ply], flipped: !me, last: line.lasts[ply])
                     .crownSteps($ply, count: line.count, active: true)
@@ -168,13 +171,14 @@ struct BlindView: View {
         guard pos.dests(from, want: want).contains(sq) else {
             Store.nudge()
             status = "\(Board.name(from))–\(Board.name(sq)) isn't a legal move there. It doesn't count."
+            brief = "\(Board.name(from))–\(Board.name(sq)): not legal, doesn't count"
             return
         }
         var after = pos
         after.apply(uci: pos.uci(from: from, to: sq))
         let mate = after.isCheckmate
         if want.hasPrefix(Board.name(from) + Board.name(sq)) || mate {     // any mate counts, as on the site
-            Store.buzz(true)
+            Store.right(mate || step + 2 >= sol.count)       // the last move, or only the reply left
             said.append((mate && !want.hasPrefix(Board.name(from) + Board.name(sq)) ? pos.label(from: from, to: sq, mate: true) : solSan[step]) + " ✓")
             step += 1
             if mate || step >= sol.count { finish(); return }
@@ -182,12 +186,14 @@ struct BlindView: View {
             step += 1
             if step >= sol.count { finish(); return }
             status = "Your move. The board still shows the start."
+            brief = "Right. Your move"
         } else {
             Store.buzz(false)
             marks = [from: Palette.wrongSquare, sq: Palette.wrongSquare]; cross = sq
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { marks = [:]; cross = nil }
             if !failed { failed = true; score(false) }
             status = "\(Board.name(from))–\(Board.name(sq)) isn't it. Try again (only the first try counts)."
+            brief = "\(Board.name(from))–\(Board.name(sq)) isn't it: try again"
         }
     }
 
@@ -203,12 +209,14 @@ struct BlindView: View {
         if !failed { failed = true; score(false) }
         said = solSan
         status = "The solution"
+        brief = status
         end()
     }
 
     private func finish() {
         let clean = !failed && !assisted
         status = clean ? "Solved first try ✓" : "Solved, not first try"
+        brief = status
         if !failed { score(true) }
         // Auto next: only after a puzzle solved first try, and only once the board has played the whole line out, so
         // you see it before the next puzzle comes

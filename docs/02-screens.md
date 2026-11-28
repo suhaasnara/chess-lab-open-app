@@ -5,7 +5,8 @@ private app's watch screens (his notes from 15 Nov) are the starting point; the 
 
 Sizes: Apple Watch Ultra 2 (49 mm) is 205 × 251 points; the smallest current watch (41 mm) is 176 × 215. Every screen
 must work on both. On the watch, the board is in full view on every puzzle screen, the rest is below it on scroll, and
-the Digital Crown scrolls. Back is the system's ‹ at the top left.
+the Digital Crown scrolls. Back is a ‹ chip at the top left (27 Nov 2026, roadmap #278; the system's bar is hidden on a
+puzzle page), and a swipe in from the left edge.
 
 ---
 
@@ -32,7 +33,10 @@ the Digital Crown scrolls. Back is the system's ‹ at the top left.
 │  └────────────────────┘  │
 └──────────────────────────┘
 ```
-Shown once. No sign-in, nothing to set up. Start leads to W1.
+Shown once. No sign-in, nothing to set up. Start leads to W1. Since 27 Nov 2026 (roadmap #278) it also says how a
+puzzle page works, in five lines under "How it works" (tap a piece, then its square · the line under the board says
+how it went · scroll down for the moves and the facts · Next is at the top, or pinch twice · ‹ at the top left goes
+back); Settings → How it works shows them again.
 
 ### W1. Home
 
@@ -78,13 +82,17 @@ private watch. The footer says where progress stands, in plain words:
 └──────────────────────────┘        └──────────────────────────┘    marked provisional until
                                                                     the iPhone confirms it
 ```
-Tap a piece, then its square. Right: a tap on the wrist, the opponent replies. Wrong: a buzz, red flash, "Try again:
+The status line ("White to move", "Try again: 2 left", "Solved ✓") sits right under the board on the first screen, in
+the verdict's colour (27 Nov 2026, roadmap #278; it used to start one screen down); Calculation and Blind tactics have
+it too (Blind's in a few words: "e2–e4: not legal, doesn't count", the full sentence below). Tap a piece, then its
+square. Right: a rising tap on the wrist while the line goes on, the success buzz when it ends the puzzle (#278), and
+the opponent replies. Wrong: a buzz, red flash, "Try again:
 2 left". Third miss: the solution plays out. The first try counts. Any mate on the last move counts. A tap that isn't
 a legal move is ignored (a light tick, never a miss), and the picked piece's moves show as dots. Pieces: **cburnett**
 (the private watch has alpha).
 
 Carried over from the private watch as they are, on every puzzle screen: once the puzzle is over, a small **Next ›**
-above the board's top-left corner, pressed also by **Double Tap** (watchOS 11+); the **Digital Crown** steps through the
+beside the ‹ chip above the board's top-left corner, pressed also by **Double Tap** (watchOS 11+); the **Digital Crown** steps through the
 finished line while the board has focus (green outline; a tap on the board switches the Crown back to scrolling);
 **Auto next** after a clean solve (1.2 s, as Open's `autoNext`), a setting in W5; in Blind tactics it waits until the
 board has played the whole line out (his ask, 20 Nov 2026).
