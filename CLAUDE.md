@@ -146,7 +146,10 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   Play keeps a game in progress, Analyze remembers you and keeps the screen awake, a home-screen icon for the website,
   the reminder also covers the first due day after the coming week (`shared/native.js`); the watch has a how-to on
   first launch (and Settings → How it works), the status under the board on the first screen, a ‹ Back chip beside
-  Next, and a lighter tap for a right move mid-line. Pinned to Open's PR head `a5f6f2f`: re-pin to the merge commit.
+  Next, and a lighter tap for a right move mid-line. Re-pinned to the merge, `3a6f551` (app #51).
+- **28 Nov, Navy & Maple** (Open #48, roadmap #198): the visual refresh: warm paper and navy grounds, brass accent,
+  rounder cards (12 px, 16 px), new `--primary` / `--on-primary` roles; the maple board and cburnett pieces unchanged,
+  ids and keys unchanged. Open pinned at `7d6432b`; installed on his three devices (iPhone, iPad, watch).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
@@ -155,7 +158,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   (CI uses Node 22).
 - The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
 - Open later: sending newer sets from the iPhone (design §2.4); the name;
-  Open's welcome card shows again after a restore (harmless); a visual refresh, Back up to a chosen place, longer watch
-  lines (roadmap ideas from the device test). The private kit's shared copy is at Open `d3c3a22` (24 Nov), the same
+  Open's welcome card shows again after a restore (harmless); Back up to a chosen place, longer watch
+  lines (roadmap ideas from the device test). The private kit's shared copy is at Open `7d6432b` (28 Nov), the same
   Open as this app.
 - Stage 1 (each step asks first): the checklist at the end of `docs/05-stage0-report.md`.
