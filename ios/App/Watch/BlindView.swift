@@ -23,10 +23,14 @@ struct BlindSession: View {
     var body: some View {
         Group {
             if let z = current {
-                BlindView(z: z, plies: currentPlies) { next(z.id) }
+                // 40 and 41 mm watches show at most 8 hidden plies: 16 shrank the moves to 6.6 pt (roadmap #284). The
+                // puzzle records the plies it really hid.
+                BlindView(z: z, plies: min(currentPlies, watchScreen.width < 180 ? 8 : 16)) { next(z.id) }
                     .id(z.id)
             } else {
-                Text("You've tried every Blind tactic.").font(.headline).multilineTextAlignment(.center)
+                // all tried and none due yet is not "every one tried" (roadmap #282)
+                Text(store.sets == nil ? "The puzzles didn't load." : "Nothing due now. Your reviews come back 3, 7 and 21 days after a solve.")
+                    .font(.headline).multilineTextAlignment(.center)
             }
         }
         .onAppear { if current == nil { currentPlies = plies; current = store.nextBlind() } }
@@ -113,9 +117,15 @@ struct BlindView: View {
                     LineBar(line: line, ply: $ply)
                     Button("Next puzzle") { onNext() }.tint(Palette.accent)
                 } else {
-                    HStack {
-                        Button("Peek") { peek() }
-                        Button("Give up") { giveUp() }
+                    ViewThatFits {                       // side by side where they fit, stacked on a small watch (roadmap #284)
+                        HStack {
+                            Button("Peek") { peek() }
+                            Button("Give up") { giveUp() }
+                        }
+                        VStack {
+                            Button("Peek") { peek() }
+                            Button("Give up") { giveUp() }
+                        }
                     }
                 }
             }
@@ -125,7 +135,7 @@ struct BlindView: View {
 
     private var info: [(String, String)] {
         [("Puzzle", "\(z.r)"), ("Hidden", "\(plies) \(plies == 1 ? "ply" : "plies")"), ("You play", me ? "White" : "Black"),
-         ("Blind rating", "\(store.shown.blind.r)" + (delta.map { " (\($0 >= 0 ? "+" : "−")\(abs($0)))" } ?? ""))]
+         ("Blind rating", "\(store.shown.blind.r)" + (delta.flatMap { $0 == 0 ? nil : " (\($0 > 0 ? "+" : "−")\(abs($0)))" } ?? ""))]
     }
 
     /// The hidden moves, then your moves and the replies in the accent colour, small enough to fit under the board.

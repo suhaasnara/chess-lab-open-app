@@ -61,6 +61,44 @@ final class SyncTests: XCTestCase {
                        "after 10 minutes, again, unless watchOS still has it queued")
     }
 
+    /// Roadmap #272: each further send of an unconfirmed result waits twice as long, up to a day.
+    func testResendsBackOff() {
+        var p = WatchProgress(sets: "s")
+        p.record(results()[0])
+        let m = WatchProgress.resendAfter
+        p.markSent(["r-tac"], at: 0)
+        XCTAssertEqual(p.toSend(now: m, outstanding: []).count, 1, "first resend after 10 minutes")
+        p.markSent(["r-tac"], at: m)
+        XCTAssertTrue(p.toSend(now: m + m, outstanding: []).isEmpty, "the next waits 20 minutes")
+        XCTAssertEqual(p.toSend(now: m + 2 * m, outstanding: []).count, 1)
+        for i in 0..<30 { p.markSent(["r-tac"], at: Double(i)) }
+        XCTAssertEqual(p.resendWait("r-tac"), WatchProgress.resendMax, "never more than a day apart")
+        p.apply(try! XCTUnwrap(PhoneState.decode(Data(openState.utf8))))
+        XCTAssertEqual(p.sends ?? [:], [:], "a confirmed result leaves the count too")
+    }
+
+    /// Roadmap #282: a state with short record arrays (older or damaged) is padded, not trapped on.
+    func testShortRecordsFromAStateArePadded() throws {
+        let short = #"{"kind":"state","v":2,"made":5,"applied":[],"recs":{"tactic":{"a":[1]},"calc":{"c":[0.5]},"blind":{"b":[2,1]}}}"#
+        var p = WatchProgress(sets: "s")
+        p.apply(try XCTUnwrap(PhoneState.decode(Data(short.utf8))))
+        XCTAssertEqual(p.base.recs.tactic["a"], [1, 0]); XCTAssertEqual(p.base.recs.calc["c"], [0.5, 0, 0]); XCTAssertEqual(p.base.recs.blind["b"], [2, 1, 0, 0])
+        p.record(.blind(id: "b", ok: true, plies: 4, peek: false, gaveUp: false, at: 10, sets: "s", rid: "x"))
+        p.record(.calc(id: "c", score: 1, secs: 9, mode: "play", at: 10, sets: "s", rid: "y"))
+        let shown = p.shown(rating: { _, _ in 1500 })
+        XCTAssertEqual(shown.recs.blind["b"]?[0], 3); XCTAssertEqual(shown.recs.calc["c"]?[2], 1)
+    }
+
+    /// Roadmap #282: results folded in by compaction (never seen by an iPhone) keep their records when a first state comes.
+    func testFoldedHistorySurvivesAState() throws {
+        var p = WatchProgress(sets: "s")
+        p.base.recs.tactic["old"] = [1, 3]; p.base.folded = 2600
+        p.apply(try XCTUnwrap(PhoneState.decode(Data(openState.utf8))))
+        XCTAssertEqual(p.base.recs.tactic["old"], [1, 3], "the watch's own history stays")
+        XCTAssertEqual(p.base.recs.tactic["00FF5"], [0, 1763281260000], "what the iPhone has wins where both have it")
+        XCTAssertEqual(p.base.folded, 2600)
+    }
+
     func testUserInfoCarriesOpensFields() {
         let u = results()[2].userInfo()
         XCTAssertEqual(u["kind"] as? String, "result"); XCTAssertEqual(u["rid"] as? String, "r-blind")

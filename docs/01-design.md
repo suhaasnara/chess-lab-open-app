@@ -98,7 +98,7 @@ App Review 2.5.2). The plan and what was checked: `08-ipad.md`.
 | --- | --- | --- |
 | Capacitor | 8.6.2, exact versions in `package.json` (`core`, `ios`, `cli`; `haptics` 8.0.2, `local-notifications` 8.3.1, plus `filesystem`), `package-lock.json` committed, `npm ci` | The private app's working set; exact pins so CI and the Mac build the same thing |
 | Packages | Swift Package Manager only (`CapApp-SPM`), no CocoaPods; `Package.resolved` and the shared schemes committed | A fresh clone builds the same |
-| Minimums | iOS 15 (Capacitor 8), watchOS 10 | As the private app |
+| Minimums | iOS 16, watchOS 10 | iOS 16 since 27 Nov 2026 (roadmap #283): the site's layout uses `:has()`, `dvh` (15.4) and container queries (16.0); Capacitor 8 itself needs 15 |
 | Swift | Swift 5 language mode, no default MainActor isolation | The private watch code is written for it |
 | The watch target | Paired **by hand** in `project.pbxproj`: an "Embed Watch Content" phase on `App`, `INFOPLIST_KEY_WKCompanionAppBundleIdentifier`, `WKRunsIndependentlyOfCompanionApp = YES`; watch sources in a synced folder of that target only | In Xcode 27.2 the new-target wizard's "existing iOS app" picker is greyed out (found on the private app) |
 | Compile checks | `xcodebuild … -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build`, and the same for the `Watch` scheme with `generic/platform=watchOS Simulator`; always `set -o pipefail`; **never `-sdk`** | `-sdk` forces every target onto one platform and the embedded watch target then fails; without `pipefail` a failed build piped into `tail` passes |
