@@ -20,7 +20,8 @@ struct ThinkAheadApp: App {
     }
 }
 
-/// W0: shown once. No sign-in, nothing to set up.
+/// W0: shown once. No sign-in, nothing to set up; how a puzzle page works (27 Nov 2026, roadmap #278: nothing said
+/// that the page scrolls or where Back is). Settings → How it works shows the same.
 struct FirstLaunch: View {
     let start: () -> Void
     var body: some View {
@@ -28,12 +29,52 @@ struct FirstLaunch: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Think Ahead").font(.title3.bold())
                 Text("Tactics, calculation and blind tactics on your wrist.")
+                HowTo()
                 Text("Works on its own: your progress stays on this watch. With the iPhone app, it also goes to your iPhone.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Button("Start", action: start).buttonStyle(.borderedProminent).tint(Palette.accentSolid)
             }
             .scenePadding(.horizontal)
         }
+    }
+}
+
+/// How a puzzle page works, in five lines (W0 and Settings → How it works).
+struct HowTo: View {
+    private let rows: [(String, String)] = [
+        ("hand.tap", "Tap a piece, then its square."),
+        ("text.alignleft", "The line under the board says how it went."),
+        ("arrow.down", "Scroll down for the moves and the facts."),
+        ("chevron.forward", "Next is at the top, or pinch twice (Double Tap)."),
+        ("chevron.backward", "‹ at the top left goes back."),
+    ]
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("How it works").font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
+            ForEach(rows.indices, id: \.self) { i in
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: rows[i].0).font(.caption2).foregroundStyle(Palette.accent).frame(width: 16)
+                        .accessibilityHidden(true)
+                    Text(rows[i].1).font(.footnote)
+                }
+            }
+        }
+    }
+}
+
+/// Settings → How it works.
+struct HowToView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                HowTo()
+                Text("Turn the Crown to step through a finished puzzle's moves. Swiping in from the left edge goes back too.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .scenePadding(.horizontal)
+        }
+        .navigationTitle("How it works")
     }
 }
 
@@ -82,7 +123,7 @@ struct HomeView: View {
             }
             .navigationTitle("Think Ahead")
             .navigationDestination(for: String.self) { s in
-                switch s { case "calc": CalcSession(); case "blind": BlindSession(); case "settings": SettingsView(); case "about": AboutView(); default: TacticSession() }
+                switch s { case "calc": CalcSession(); case "blind": BlindSession(); case "settings": SettingsView(); case "about": AboutView(); case "howto": HowToView(); default: TacticSession() }
             }
         }
     }
@@ -163,6 +204,7 @@ struct SettingsView: View {
             } footer: {
                 Text("Auto next: after a puzzle solved first try (Calculation: the whole line), the next one comes up by itself; in Blind tactics once the board has played the line out. Hidden moves, Auto: one more after 3 clean solves in a row, one fewer after 2 misses.")
             }
+            NavigationLink { HowToView() } label: { Text("How it works") }
             NavigationLink { AboutView() } label: { Text("About") }
         }
         .navigationTitle("Settings")

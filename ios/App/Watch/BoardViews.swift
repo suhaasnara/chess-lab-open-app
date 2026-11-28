@@ -141,13 +141,17 @@ struct LineBar: View {
 let watchScreen = WKInterfaceDevice.current().screenBounds.size
 
 /// Every puzzle screen: the board on its own just under the clock, and the rest below it on scroll, as wide as the
-/// board. The bar with the back button is hidden (the clock stays); Back is at the bottom of the page, or swipe in from
-/// the left edge. The board starts 18.5% of the height down (clear of the clock) and is 86% of the width, less if
-/// needed so its bottom corners clear the rounded screen. A strip (stripHeight > 0) can sit right under the board on
-/// the first screenful. Once a puzzle is over (next != nil), a small Next button sits above the board's top-left
-/// corner, beside the clock; Double Tap (pinch twice, watchOS 11+) presses it.
+/// board. The bar with the back button is hidden (the clock stays); a ‹ chip at the top left goes back (27 Nov 2026,
+/// roadmap #278), as do Back at the bottom of the page and a swipe in from the left edge. The board starts 18.5% of the
+/// height down (clear of the clock) and is 86% of the width, less if needed so its bottom corners clear the rounded
+/// screen. A strip (stripHeight > 0) can sit right under the board, then the status line (what just happened: "Try
+/// again: 2 left", "Solved ✓"; it used to start one screen down), both on the first screenful. Once a puzzle is over
+/// (next != nil), a small Next button sits beside the ‹ chip, left of the clock; Double Tap (pinch twice, watchOS 11+)
+/// presses it.
 struct PuzzlePage<Top: View, Strip: View, Below: View>: View {
     var stripHeight: CGFloat = 0
+    var status: String? = nil
+    var tone: Color = .primary
     var next: (() -> Void)? = nil
     @ViewBuilder var top: () -> Top
     @ViewBuilder var strip: () -> Strip
@@ -157,8 +161,8 @@ struct PuzzlePage<Top: View, Strip: View, Below: View>: View {
     var body: some View {
         let w = watchScreen.width, h = watchScreen.height
         let gap = (h * 0.185).rounded()
-        let room: CGFloat = stripHeight > 0 ? stripHeight + 4 : 0
-        let bottom: CGFloat = stripHeight > 0 ? 12 : 28
+        let room: CGFloat = (stripHeight > 0 ? stripHeight + 4 : 0) + (status != nil ? StatusLine.height + 4 : 0)
+        let bottom: CGFloat = room > 0 ? 12 : 28     // a line under the board keeps its corners clear of the rounded screen
         let side = max(100, min(w * 0.86, h - gap - bottom - room)).rounded()
         ScrollViewReader { proxy in
         ScrollView {
@@ -169,6 +173,10 @@ struct PuzzlePage<Top: View, Strip: View, Below: View>: View {
                     if stripHeight > 0 {
                         strip()
                             .frame(width: side, height: stripHeight)
+                    }
+                    if let status {
+                        StatusLine(text: status, tone: tone)
+                            .frame(width: side, height: StatusLine.height)
                     }
                 }
                 .padding(.top, gap)
@@ -196,11 +204,12 @@ struct PuzzlePage<Top: View, Strip: View, Below: View>: View {
                 LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.7),
                                        .init(color: .black.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
                     .allowsHitTesting(false)
-                if let next {
-                    NextChip(action: next)
-                        .padding(.leading, (w - side) / 2 + 12)     // over the board's left edge, clear of the rounded corner
-                        .padding(.bottom, 4)
+                HStack(spacing: 6) {
+                    BackChip { dismiss() }
+                    if let next { NextChip(action: next) }
                 }
+                .padding(.leading, max(8, (w - side) / 2 - 4))       // at the board's left edge, clear of the rounded corner
+                .padding(.bottom, 4)
             }
             .frame(width: w, height: gap - 2)
             .ignoresSafeArea()
@@ -228,8 +237,41 @@ struct Facts: View {
 }
 
 extension PuzzlePage where Strip == EmptyView {
-    init(next: (() -> Void)? = nil, @ViewBuilder top: @escaping () -> Top, @ViewBuilder below: @escaping () -> Below) {
-        self.init(stripHeight: 0, next: next, top: top, strip: { EmptyView() }, below: below)
+    init(status: String? = nil, tone: Color = .primary, next: (() -> Void)? = nil,
+         @ViewBuilder top: @escaping () -> Top, @ViewBuilder below: @escaping () -> Below) {
+        self.init(stripHeight: 0, status: status, tone: tone, next: next, top: top, strip: { EmptyView() }, below: below)
+    }
+}
+
+/// The one line under the board on the first screenful: what just happened, in the verdict's colour.
+struct StatusLine: View {
+    static let height: CGFloat = 16
+    let text: String
+    let tone: Color
+    var body: some View {
+        Text(text)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(tone)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity)
+            .accessibilityAddTraits(.updatesFrequently)
+    }
+}
+
+/// The ‹ chip at the top left of a puzzle page: back to Home (the bar with the system's back button is hidden).
+struct BackChip: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.backward")
+                .font(.system(size: 13, weight: .semibold))
+                .frame(width: NextChip.height, height: NextChip.height)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .background(Circle().fill(Color.white.opacity(0.18)))
+        .accessibilityLabel("Back")
     }
 }
 

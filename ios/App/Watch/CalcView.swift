@@ -83,14 +83,13 @@ struct CalcPlayView: View {
     private var yourMove: Int { step / 2 + 1 }
 
     var body: some View {
-        PuzzlePage(next: finished ? onNext : nil) {
+        PuzzlePage(status: headline, tone: tone, next: finished ? onNext : nil) {
             BoardView(board: finished ? line.boards[ply] : board, flipped: !me, selected: selected,
                       last: finished ? line.lasts[ply] : last, marks: marks,
                       dots: finished ? [] : selected.map { board.dests($0, want: expected) } ?? [], cross: cross) { tap($0) }
                 .crownSteps($ply, count: line.count, active: finished)
         } below: {
             VStack(spacing: 8) {
-                Text(headline).font(.headline).foregroundStyle(tone)
                 if !finished { Text("Move \(yourMove) of \(c.uci.count / 2)").font(.footnote).foregroundStyle(.secondary) }
                 if finished {
                     LineBar(line: line, ply: $ply)
@@ -122,8 +121,8 @@ struct CalcPlayView: View {
         guard board.dests(from, want: want).contains(sq) else { Store.nudge(); return }
         selected = nil
         if want.hasPrefix(Board.name(from) + Board.name(sq)) {
-            Store.buzz(true)
             play(want); matched += 1
+            Store.right(step + 1 >= c.uci.count)     // the last move of the line, or only the reply left
             if step >= c.uci.count { finish(); return }
             busy = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
@@ -179,7 +178,7 @@ struct CalcRevealView: View {
     }
 
     var body: some View {
-        PuzzlePage(next: graded != nil ? onNext : nil) {
+        PuzzlePage(status: revealStatus.0, tone: revealStatus.1, next: graded != nil ? onNext : nil) {
             BoardView(board: line.boards[ply], flipped: !me, last: line.lasts[ply])
                 .crownSteps($ply, count: line.count, active: revealed)
         } below: {
@@ -208,6 +207,13 @@ struct CalcRevealView: View {
             }
             .multilineTextAlignment(.center)
         }
+    }
+
+    /// The line under the board: whose move until it is revealed, then the grade asked for or given.
+    private var revealStatus: (String, Color) {
+        guard revealed else { return ("\(me ? "White" : "Black") to move", .primary) }
+        guard let g = graded else { return ("How did you do?", .primary) }
+        return g >= 1 ? ("Solved ✓", Palette.success) : g > 0 ? ("Partly", Palette.warn) : ("Missed", Palette.error)
     }
 
     /// Reveal plays the line through, one move a second, from the start; stepping yourself stops it.

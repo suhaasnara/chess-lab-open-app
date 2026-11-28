@@ -163,6 +163,9 @@ final class Store: ObservableObject {
 
     static var vibrate: Bool { UserDefaults.standard.object(forKey: WatchSettings.vibration) as? Bool ?? true }
     static func buzz(_ ok: Bool) { if vibrate { WKInterfaceDevice.current().play(ok ? .success : .failure) } }
+    /// A right move: a lighter rising tap while the line goes on, the success buzz when it finishes the puzzle
+    /// (27 Nov 2026, roadmap #278: every right move felt like the end).
+    static func right(_ done: Bool) { if vibrate { WKInterfaceDevice.current().play(done ? .success : .directionUp) } }
     /// A light tick for a tap that isn't a legal move: ignored, not counted.
     static func nudge() { if vibrate { WKInterfaceDevice.current().play(.click) } }
 }
