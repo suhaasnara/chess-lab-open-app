@@ -142,6 +142,11 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   touch polish (44 px targets, no key hints on touch), due counts on each tab and Today, Help per page, Analyze's
   offline and rate-limit messages, storage full never silent. Leak guard scans what git would commit inside a
   worktree (app #48, #396). Open pinned at `9f5b602`; installed on his three devices.
+- **27 Nov, the launch wants** (Open #47, this app's `claude/watch-howto-278`; roadmap #277, #279, #399, #280, #278):
+  Play keeps a game in progress, Analyze remembers you and keeps the screen awake, a home-screen icon for the website,
+  the reminder also covers the first due day after the coming week (`shared/native.js`); the watch has a how-to on
+  first launch (and Settings → How it works), the status under the board on the first screen, a ‹ Back chip beside
+  Next, and a lighter tap for a right move mid-line. Pinned to Open's PR head `a5f6f2f`: re-pin to the merge commit.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
