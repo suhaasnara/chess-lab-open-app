@@ -1,6 +1,6 @@
 {
  "_about": "The Open build bundled in the app (www/), copied by tools/fetch_open.py. Change it only with that script's --pin, in its own commit.",
- "commit": "a5f6f2f201e7d127ac1ba2e22e41cc900314939c",
+ "commit": "3a6f551d135d780297854ba695e81732d7181f61",
  "files": {
   "404.html": "1d1ae35d2ead2a9e899ce35a5cb5279d2a371843574c9e0b4ae2a92b391440fb",
   "apple-touch-icon.png": "3f475cc10d9b60a13a4a7424053f43399e2ada4dd40a6b192052ada35b59244c",
