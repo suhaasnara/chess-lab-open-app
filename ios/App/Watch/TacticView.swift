@@ -28,7 +28,7 @@ struct TacticSession: View {
             } else {
                 VStack(spacing: 8) {
                     Image(systemName: "checkmark.circle").font(.largeTitle).foregroundStyle(Palette.success)
-                    Text("You've tried every puzzle.").font(.headline).multilineTextAlignment(.center)
+                    Text(store.sets == nil ? "The puzzles didn't load." : "You've tried every puzzle.").font(.headline).multilineTextAlignment(.center)
                 }
             }
         }
@@ -112,7 +112,7 @@ struct TacticView: View {
     }
     private var tone: Color { finished ? (clean ? Palette.success : Palette.warn) : (status.hasPrefix("Try") ? Palette.error : .primary) }
     private var info: [(String, String)] {
-        var rows = [("Puzzle", "\(t.r)"), ("Your rating", "\(store.shown.tac.r)" + (delta.map { " (\($0 >= 0 ? "+" : "−")\(abs($0)))" } ?? ""))]
+        var rows = [("Puzzle", "\(t.r)"), ("Your rating", "\(store.shown.tac.r)" + (delta.flatMap { $0 == 0 ? nil : " (\($0 > 0 ? "+" : "−")\(abs($0)))" } ?? ""))]
         if finished, !t.m.isEmpty { rows.append(("Theme", theme(t.m))) }
         rows.append(("From", "Lichess"))
         return rows

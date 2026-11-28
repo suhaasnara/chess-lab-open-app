@@ -75,6 +75,12 @@ public struct Records: Codable, Equatable {
     public var calc: [String: [Double]] = [:]     // [score, t, tries]
     public var blind: [String: [Double]] = [:]    // [n, ok, okN, t]
     public init() {}
+
+    /// Every record at its full length (Rules, Home and the lists index them; a short one from a state would trap).
+    public func padded() -> Records {
+        func pad(_ d: [String: [Double]], _ n: Int) -> [String: [Double]] { d.mapValues { $0.count >= n ? $0 : $0 + Array(repeating: 0, count: n - $0.count) } }
+        var r = self; r.tactic = pad(tactic, 2); r.calc = pad(calc, 3); r.blind = pad(blind, 4); return r
+    }
 }
 
 /// The state the iPhone last confirmed (empty on a watch-only install).
@@ -136,9 +142,17 @@ public struct WatchProgress: Codable, Equatable {
     public var base = Base()
     public var log: [WatchResult] = []
     public var sent: [String: Double]? = nil     // rid -> when it was last handed to WatchConnectivity (ms)
+    public var sends: [String: Int]? = nil       // rid -> how many times it was handed over (the back-off below)
 
     /// A result not confirmed this long after it was sent, and no longer in WatchConnectivity's queue, is sent again.
+    /// Each further send waits twice as long, up to a day (27 Nov 2026, roadmap #272: with the iPhone app not opened for
+    /// weeks, every new puzzle re-sent the whole unconfirmed log every 10 minutes).
     public static let resendAfter = 10 * 60 * 1000.0
+    public static let resendMax = 24 * 60 * 60 * 1000.0
+    public func resendWait(_ rid: String) -> Double {
+        let n = max(1, sends?[rid] ?? 1)
+        return min(WatchProgress.resendMax, WatchProgress.resendAfter * pow(2, Double(min(n - 1, 20))))
+    }
 
     /// The log may grow to this many results before the oldest are folded into the base.
     public static let compactAbove = 5000
@@ -153,6 +167,13 @@ public struct WatchProgress: Codable, Equatable {
         return s
     }
 
+    /// A record padded to its length: a short array from a state (an older or damaged one) would trap on an index
+    /// (27 Nov 2026, roadmap #282).
+    static func padded(_ a: [Double]?, _ n: Int) -> [Double]? {
+        guard let a else { return nil }
+        return a.count >= n ? a : a + Array(repeating: 0, count: n - a.count)
+    }
+
     static func replay(_ r: WatchResult, into s: inout Shown, rating: (String, String) -> Int?) {
         switch r.type {
         case "tactic":
@@ -160,12 +181,12 @@ public struct WatchProgress: Codable, Equatable {
             // rating moves against the puzzle's rating on the first try ever (a puzzle the iPhone already has in the
             // base is not rated again here)
             let ok = r.ok ?? false
-            let before = s.recs.tactic[r.id]
+            let before = padded(s.recs.tactic[r.id], 2)
             if before == nil || r.at >= (before?[1] ?? 0) { s.recs.tactic[r.id] = [ok ? 1 : 0, r.at] }
             if before == nil, let pr = rating("tactic", r.id), pr > 0 { s.tac.update(puzzle: pr, won: ok) }
         case "calc":
             // Open's CalcTab.record: the best score is kept and the tries counted
-            let prev = s.recs.calc[r.id]
+            let prev = padded(s.recs.calc[r.id], 3)
             let score = max(min(1, max(0, r.score ?? 0)), prev?[0] ?? 0)
             s.recs.calc[r.id] = [score, r.at, (prev?[2] ?? 0) + 1]
         case "blind":
@@ -173,7 +194,7 @@ public struct WatchProgress: Codable, Equatable {
             // follows only a result at least as new as the last one; the rating moves on the first try ever only.
             // Peek or Give up count as a miss, as js/native.js applies a watch result.
             let ok = (r.ok ?? false) && !(r.peek ?? false) && !(r.gaveUp ?? false)
-            let before = s.recs.blind[r.id]
+            let before = padded(s.recs.blind[r.id], 4)
             var rec = before ?? [0, 0, 0, 0]                    // [n, ok, okN, t]
             rec[0] += 1
             if before == nil || r.at >= rec[3] { rec[1] = ok ? 1 : 0; rec[2] = ok ? rec[2] + 1 : 0; rec[3] = r.at }
@@ -192,14 +213,14 @@ public struct WatchProgress: Codable, Equatable {
         log.filter { r in
             guard !outstanding.contains(r.rid) else { return false }
             guard let at = sent?[r.rid] else { return true }
-            return now - at >= WatchProgress.resendAfter
+            return now - at >= resendWait(r.rid)
         }.sorted { $0.at < $1.at }
     }
 
     public mutating func markSent(_ rids: [String], at: Double) {
-        var s = sent ?? [:]
-        for r in rids { s[r] = at }
-        sent = s
+        var s = sent ?? [:], n = sends ?? [:]
+        for r in rids { s[r] = at; n[r] = (n[r] ?? 0) + 1 }
+        sent = s; sends = n
     }
 
     /// A state from the iPhone arrives: it becomes the base, and every result it has recorded leaves the log. What is
@@ -211,12 +232,21 @@ public struct WatchProgress: Codable, Equatable {
         b.made = st.made
         b.tac = st.tac ?? Rating()
         b.blind = st.blind ?? Rating()
-        b.recs = st.recs ?? Records()
+        b.recs = (st.recs ?? Records()).padded()
+        // results folded in by compaction never reached an iPhone: their records stay where the state has none
+        // (27 Nov 2026, roadmap #282: a first state after compaction dropped 2,500+ results of a watch used alone)
+        if base.folded > 0 {
+            for (k, v) in base.recs.tactic where b.recs.tactic[k] == nil { b.recs.tactic[k] = v }
+            for (k, v) in base.recs.calc where b.recs.calc[k] == nil { b.recs.calc[k] = v }
+            for (k, v) in base.recs.blind where b.recs.blind[k] == nil { b.recs.blind[k] = v }
+            b.folded = base.folded
+        }
         base = b
         let done = Set(st.applied)
         log.removeAll { done.contains($0.rid) }
         let left = Set(log.map(\.rid))
         sent = sent?.filter { left.contains($0.key) }
+        sends = sends?.filter { left.contains($0.key) }
     }
 
     /// Keeps the file small on a watch used for a long time without the iPhone app: past `compactAbove` results, the
@@ -350,7 +380,7 @@ extension WatchResult {
 }
 
 extension WatchProgress {
-    enum CodingKeys: String, CodingKey { case v, sets, base, log, sent }
+    enum CodingKeys: String, CodingKey { case v, sets, base, log, sent, sends }
     public init(from d: Decoder) throws { self = try Lenient(from: d).progress }
 }
 
@@ -375,5 +405,6 @@ private struct Lenient: Decodable {
         progress.log = entries.compactMap(\.result)
         dropped = entries.count - progress.log.count
         progress.sent = try? c.decodeIfPresent([String: Double].self, forKey: .sent)
+        progress.sends = try? c.decodeIfPresent([String: Int].self, forKey: .sends)
     }
 }

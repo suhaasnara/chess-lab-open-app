@@ -78,7 +78,8 @@ final class Store: ObservableObject {
         shown = progress.shown(rating: rating)
         save()
         let d = UserDefaults.standard
-        if d.object(forKey: WatchSettings.blindPlies) == nil, let s = st.settings {
+        // never set on the watch: neither the number nor Auto (choosing Auto here used to be replaced once: roadmap #282)
+        if d.object(forKey: WatchSettings.blindPlies) == nil, d.object(forKey: WatchSettings.blindAuto) == nil, let s = st.settings {
             if let n = s.plies { d.set(max(2, min(16, n)), forKey: WatchSettings.blindPlies) }
             if let a = s.auto { d.set(a, forKey: WatchSettings.blindAuto) }
         }

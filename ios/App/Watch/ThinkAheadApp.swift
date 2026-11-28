@@ -65,14 +65,14 @@ struct HomeView: View {
                     Text(note).font(.footnote).foregroundStyle(Palette.warn)
                 }
                 NavigationLink { TacticSession() } label: {
-                    row("Tactics", "Rating \(store.shown.tac.r)", "\(store.untriedTactics(range).count.formatted()) new")
+                    row("Tactics", store.shown.tac.n == 0 ? "Not rated yet" : "Rating \(store.shown.tac.r)", "\(store.untriedTactics(range).count.formatted()) new")
                 }
                 NavigationLink { CalcSession() } label: {
                     row("Calculation", (calcMode == "reveal" ? "Think, then reveal" : "Play it") + " · 2200+", "\(store.untriedCalc.count.formatted()) new")
                 }
                 NavigationLink { BlindSession() } label: {
                     let due = store.dueBlind().count
-                    row("Blind tactics", "Rating \(store.shown.blind.r) · \(auto ? "Auto, " : "")\(plies) hidden",
+                    row("Blind tactics", (store.shown.blind.n == 0 ? "Not rated yet" : "Rating \(store.shown.blind.r)") + " · \(auto ? "Auto, " : "")\(plies) hidden",
                         due > 0 ? "\(due.formatted()) due for review" : "\(store.newBlind().count.formatted()) new")
                 }
                 NavigationLink { SettingsView() } label: { Text("Settings") }
@@ -119,6 +119,10 @@ struct SettingsView: View {
     @AppStorage(WatchSettings.blindRun) private var run = 0
     @AppStorage(WatchSettings.coords) private var coords = true
 
+    /// 2, 4, 6, 8, plus the number in use when it is another one (from the iPhone, or where Auto left it): the picker
+    /// showed nothing for it (roadmap #282).
+    private var choices: [Int] { Set([2, 4, 6, 8] + (auto ? [] : [plies])).sorted() }
+
     /// Auto, 2, 4, 6, 8 hidden plies (Auto starts from the current number and moves with your streak).
     private var hidden: Binding<Int> {
         Binding(get: { auto ? 0 : plies }, set: { v in
@@ -147,7 +151,7 @@ struct SettingsView: View {
             Section("Blind tactics") {
                 Picker("Hidden moves", selection: hidden) {
                     Text("Auto").tag(0)
-                    ForEach([2, 4, 6, 8], id: \.self) { Text("\($0)").tag($0) }
+                    ForEach(choices, id: \.self) { Text("\($0)").tag($0) }
                 }
                 Toggle("Auto next", isOn: $autoNextBlind)
             }

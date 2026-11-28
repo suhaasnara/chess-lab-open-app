@@ -65,7 +65,7 @@ struct CalcPlayView: View {
     @State private var status: String
     private let me: Bool
     private let line: Line
-    private let started = Date()
+    @State private var started = Date()    // @State: a rebuilt view (the watch redraws it) keeps its clock (roadmap #282)
     @AppStorage(WatchSettings.autoNextCalc) private var autoNext = false
 
     init(c: Puzzle, onNext: @escaping () -> Void) {
@@ -169,7 +169,7 @@ struct CalcRevealView: View {
     @State private var ply = 1
     private let me: Bool
     private let line: Line
-    private let started = Date()
+    @State private var started = Date()    // @State: a rebuilt view (the watch redraws it) keeps its clock (roadmap #282)
 
     init(c: Puzzle, onNext: @escaping () -> Void) {
         self.c = c
@@ -226,6 +226,7 @@ struct CalcRevealView: View {
     }
 
     private func grade(_ s: Double) {
+        guard graded == nil else { return }    // a second tap on a grade button recorded the puzzle twice (roadmap #282)
         graded = s
         store.record(.calc(id: c.id, score: s, secs: Int(Date().timeIntervalSince(started).rounded()), mode: "reveal",
                            at: Store.now, sets: store.sets?.version ?? ""))
