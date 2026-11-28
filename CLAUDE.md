@@ -150,6 +150,9 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 - **28 Nov, Navy & Maple** (Open #48, roadmap #198): the visual refresh: warm paper and navy grounds, brass accent,
   rounder cards (12 px, 16 px), new `--primary` / `--on-primary` roles; the maple board and cburnett pieces unchanged,
   ids and keys unchanged. Open pinned at `7d6432b`; installed on his three devices (iPhone, iPad, watch).
+- **28 Nov, missed tactics come back on the watch** (roadmap #285): a puzzle whose last try was a miss is due from the
+  next day (`Rules.missDue`, Blind's rule for a miss), oldest first, before new ones; a solve clears it; the retry isn't
+  rated. Home: "N to try again · M new". Misses synced from the site come back too.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
