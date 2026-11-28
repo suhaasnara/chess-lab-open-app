@@ -13,6 +13,8 @@ import ThinkAheadKit
    it still counts the miss (26 Nov 2026, roadmap #259: it was recorded only at the end of the puzzle); one result per
    puzzle, as the site's;
  - any checkmate counts, as on Lichess and the site; the line then ends with your mate.
+ - a miss comes back from the next day, before new puzzles (28 Nov 2026, roadmap #285); "try again" in its status, and
+   its result isn't rated, as on the site (only a first try is).
  Once it's over, ‹ › or the Digital Crown (while the board is outlined) step through the line.
 */
 struct TacticSession: View {
@@ -23,7 +25,7 @@ struct TacticSession: View {
     var body: some View {
         Group {
             if let t = current {
-                TacticView(t: t) { next(from: t.id) }
+                TacticView(t: t, retry: store.shown.recs.tactic[t.id] != nil) { next(from: t.id) }
                     .id(t.id)
             } else {
                 VStack(spacing: 8) {
@@ -71,7 +73,8 @@ struct TacticView: View {
     @State private var otherMate = false
     @State private var line: Line               // the puzzle's line; ends with your own mate if you found another one
 
-    init(t: Puzzle, onNext: @escaping () -> Void) {
+    /// retry: tried before (a miss come back, #285); its status says so, and its result isn't rated.
+    init(t: Puzzle, retry: Bool = false, onNext: @escaping () -> Void) {
         self.t = t
         self.onNext = onNext
         moves = t.uci
@@ -82,7 +85,7 @@ struct TacticView: View {
         _step = State(initialValue: 1)
         me = b.whiteToMove
         _line = State(initialValue: Line(fen: t.fen, uci: t.uci, san: t.san))
-        _status = State(initialValue: (b.whiteToMove ? "White" : "Black") + " to move")
+        _status = State(initialValue: (b.whiteToMove ? "White" : "Black") + " to move" + (retry ? " · try again" : ""))
     }
 
     var body: some View {

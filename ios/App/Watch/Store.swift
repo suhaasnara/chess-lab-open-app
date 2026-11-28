@@ -150,8 +150,18 @@ final class Store: ObservableObject {
         return (sets?[.tactic] ?? []).filter { shown.recs.tactic[$0.id] == nil && w.contains($0.r) }
     }
 
-    /// The next puzzle: an untried one in the window; if none is left there, any untried one closest to the window.
+    /// Misses to try again (roadmap #285): puzzles whose last try was a miss, from the next day on, oldest first, at any
+    /// rating. Solving one clears it; missing it again brings it back the day after.
+    func missedTactics() -> [Puzzle] {
+        let at = Store.now
+        return (sets?[.tactic] ?? []).filter { Rules.missDue(shown.recs.tactic[$0.id], at: at) }
+            .sorted { (shown.recs.tactic[$0.id]?[1] ?? 0) < (shown.recs.tactic[$1.id]?[1] ?? 0) }
+    }
+
+    /// The next puzzle: a miss to try again first (#285); then an untried one in the window; if none is left there, any
+    /// untried one closest to the window.
     func nextTactic(_ range: String, not current: String? = nil) -> Puzzle? {
+        if let p = missedTactics().first(where: { $0.id != current }) { return p }
         let pool = untriedTactics(range).filter { $0.id != current }
         if let p = pool.randomElement() { return p }
         let w = tacticWindow(range), mid = (w.lowerBound + w.upperBound) / 2

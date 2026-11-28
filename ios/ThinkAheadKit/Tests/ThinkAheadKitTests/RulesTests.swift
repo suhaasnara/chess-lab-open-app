@@ -45,6 +45,24 @@ final class RulesTests: XCTestCase {
         XCTAssertFalse(Rules.due(nil, at: 0))
     }
 
+    /// #285: a missed tactic is due from the next day (Blind's rule for a miss); a solved one never; a retry isn't rated
+    /// and a solve clears the miss.
+    func testMissedTacticComesBack() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "America/Denver")!
+        let t = 1795028400000.0
+        XCTAssertFalse(Rules.missDue([0, t], at: 1795068000000, calendar: cal))   // later the same day
+        XCTAssertTrue(Rules.missDue([0, t], at: 1795075200000, calendar: cal))    // the next day
+        XCTAssertFalse(Rules.missDue([1, t], at: 1796842800000, calendar: cal))   // solved: never
+        XCTAssertFalse(Rules.missDue(nil, at: 1796842800000, calendar: cal))
+        var s = Shown(tac: Rating(), blind: Rating(), recs: Records())
+        WatchProgress.replay(.tactic(id: "a", ok: false, revealed: false, at: t, sets: "s"), into: &s, rating: { _, _ in 1500 })
+        let after = s.tac
+        WatchProgress.replay(.tactic(id: "a", ok: true, revealed: false, at: t + 864e5, sets: "s"), into: &s, rating: { _, _ in 1500 })
+        XCTAssertEqual(s.tac, after)                                                // the retry isn't rated
+        XCTAssertFalse(Rules.missDue(s.recs.tactic["a"], at: t + 3 * 864e5, calendar: cal))
+    }
+
     func testCalcScore() {
         // js/calc.js: k === 0 -> 0 (no engine on the watch); k >= sol.length -> 1; else max(0.5, k / sol.length)
         XCTAssertEqual(Rules.calcScore(matched: 0, total: 9), 0)

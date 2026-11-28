@@ -27,6 +27,13 @@ public enum Rules {
         return t < startOfDay
     }
 
+    /// Tactics' second chance (roadmap #285): a puzzle whose last try was a miss comes back from the next day, as a missed
+    /// Blind tactic does. rec = [ok, t] (Records.tactic). The retry isn't rated: only a first try is (WatchProgress).
+    public static func missDue(_ rec: [Double]?, at: Double, calendar: Calendar = .current) -> Bool {
+        guard let rec, rec.count >= 2, rec[0] == 0 else { return false }
+        return due([1, 0, 0, rec[1]], at: at, calendar: calendar)
+    }
+
     /// Blind tactics' Auto (shared/blind.js autoStep): one more hidden ply after 3 clean solves in a row, one fewer after
     /// 2 misses in a row, between 2 and 16. run counts the streak (+ clean, - not). Returns the new (plies, run).
     public static func autoStep(plies: Int, run: Int, clean: Bool) -> (plies: Int, run: Int) {

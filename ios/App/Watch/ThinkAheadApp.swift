@@ -107,7 +107,9 @@ struct HomeView: View {
                     Text(note).font(.footnote).foregroundStyle(Palette.warn)
                 }
                 NavigationLink { TacticSession() } label: {
-                    row("Tactics", store.shown.tac.n == 0 ? "Not rated yet" : "Rating \(store.shown.tac.r)", "\(store.untriedTactics(range).count.formatted()) new")
+                    let missed = store.missedTactics().count, fresh = "\(store.untriedTactics(range).count.formatted()) new"
+                    row("Tactics", store.shown.tac.n == 0 ? "Not rated yet" : "Rating \(store.shown.tac.r)",
+                        missed > 0 ? "\(missed.formatted()) to try again · " + fresh : fresh)
                 }
                 NavigationLink { CalcSession() } label: {
                     row("Calculation", (calcMode == "reveal" ? "Think, then reveal" : "Play it") + " · 2200+", "\(store.untriedCalc.count.formatted()) new")
