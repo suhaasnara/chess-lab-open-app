@@ -41,6 +41,7 @@ struct FirstLaunch: View {
 
 /// How a puzzle page works, in five lines (W0 and Settings → How it works).
 struct HowTo: View {
+    var heading = true                       // off under Settings → How it works, whose title says it already
     private let rows: [(String, String)] = [
         ("hand.tap", "Tap a piece, then its square."),
         ("text.alignleft", "The line under the board says how it went."),
@@ -50,7 +51,7 @@ struct HowTo: View {
     ]
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("How it works").font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
+            if heading { Text("How it works").font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent) }
             ForEach(rows.indices, id: \.self) { i in
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Image(systemName: rows[i].0).font(.caption2).foregroundStyle(Palette.accent).frame(width: 16)
@@ -67,7 +68,7 @@ struct HowToView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                HowTo()
+                HowTo(heading: false)
                 Text("Turn the Crown to step through a finished puzzle's moves. Swiping in from the left edge goes back too.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
