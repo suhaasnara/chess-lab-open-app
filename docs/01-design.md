@@ -306,7 +306,14 @@ Two differences from the private app, on purpose:
 - **The Settings card says "Apple Watch"**, since Open already has a "Watch" tab (videos).
 
 Later native features (not Stage 0, in the order decided): watch complication, open a .pgn from Files / the share
-sheet, home-screen widget, Siri / Shortcuts.
+sheet, home-screen widget, Siri / Shortcuts. The first three were built on 28 Nov 2026 (roadmap #34; CLAUDE.md's status):
+
+| Feature | Native | Site side (Open) |
+| --- | --- | --- |
+| Home-screen widget (iPhone, iPad; Lock Screen too) | `Widgets` extension; reads `glance.json` in the App Group; `WatchBridge.setGlance` writes it | `Native.glance()`: the reminder's counts now and at each moment one comes due (`Due.add`'s optional `from`, `Due.from`), sent with each reminder plan |
+| Watch complication | `Complication` extension in the watch app; `Store.updateGlance` (ThinkAheadKit `Glance.watch`) | none: the watch's own progress |
+| Open a .pgn (Files, Mail, AirDrop, share sheets) | `CFBundleDocumentTypes` (imported `org.chess.pgn`, Alternate); `Incoming.swift`; `WatchBridge.incoming()` | a sheet: Analyze my games, Import as a repertoire, Add to Guess the move (`site.pgn`) |
+| Share a PGN | `WatchBridge.share({name, text})` (iOS share sheet); on the watch `ShareLink` under a finished puzzle | Play's Share PGN beside Review on Lichess, in the app only |
 
 ---
 
