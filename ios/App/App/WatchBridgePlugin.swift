@@ -2,6 +2,8 @@ import Foundation
 import UIKit
 import Capacitor
 import WatchConnectivity
+import WidgetKit
+import ThinkAheadKit
 
 /*
  WatchBridge v2 (docs/01-design.md §2.3): the bridge between the site running in this app (Open's
@@ -24,6 +26,14 @@ import WatchConnectivity
  effect in the app. This shows iOS's print sheet (UIPrintInteractionController) for the web view as it prints (its
  print style sheet applies), so the page can go to a printer or be saved as a PDF. Resolves {printed} when the sheet
  closes. Not watch-related, but this is the app's one plugin of its own.
+
+ Roadmap #34 (28 Nov 2026), also not watch-related:
+ - setGlance({json}): the page's forecast of what is due (ThinkAheadKit's Glance, from the review counters) goes to the
+   App Group folder the home-screen widget reads, and the widget is asked to redraw when what it shows changed.
+ - incoming(): what iOS handed the app while the page wasn't listening (a .pgn file, a widget's link; Incoming.swift),
+   taken once. An "incoming" event says more arrived.
+ - share({name, text}): iOS's share sheet for a file the page made (a game's PGN): AirDrop, Messages, Mail, Save to
+   Files, another chess app. Resolves {shared} when the sheet closes.
 */
 @objc(WatchBridgePlugin)
 public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
@@ -34,7 +44,10 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "getPending", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ack", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sendState", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setGlance", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "incoming", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise)
     ]
 
     private let queue = DispatchQueue(label: "thinkahead.watchbridge")
@@ -51,6 +64,51 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         if WCSession.isSupported() {
             WCSession.default.delegate = self
             WCSession.default.activate()
+        }
+        NotificationCenter.default.addObserver(forName: Incoming.arrived, object: nil, queue: .main) { [weak self] _ in
+            self?.notifyListeners("incoming", data: [:], retainUntilConsumed: true)
+        }
+    }
+
+    // MARK: the widget, files from other apps, the share sheet (roadmap #34)
+
+    @objc func setGlance(_ call: CAPPluginCall) {
+        guard let json = call.getString("json"), let g = Glance.decode(Data(json.utf8)) else { call.reject("not a glance"); return }
+        let changed = g.write(now: Date().timeIntervalSince1970 * 1000)
+        if changed { WidgetCenter.shared.reloadAllTimelines() }
+        call.resolve(["written": Glance.url != nil, "changed": changed])
+    }
+
+    @objc func incoming(_ call: CAPPluginCall) {
+        call.resolve(["items": Incoming.shared.take()])
+    }
+
+    @objc func share(_ call: CAPPluginCall) {
+        guard let text = call.getString("text") else { call.reject("text missing"); return }
+        // a plain file name: no folders, no hidden file, a .pgn ending
+        var name = (call.getString("name") ?? "game.pgn").components(separatedBy: CharacterSet(charactersIn: "/\\:")).joined(separator: "-")
+        name = String(name.drop { $0 == "." }.prefix(100))
+        if name.isEmpty { name = "game.pgn" }
+        if !name.lowercased().hasSuffix(".pgn") { name += ".pgn" }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("share-\(UUID().uuidString)")
+        let url = dir.appendingPathComponent(name)
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try Data(text.utf8).write(to: url, options: .atomic)
+        } catch { call.reject("could not write the file: \(error.localizedDescription)"); return }
+        DispatchQueue.main.async { [weak self] in
+            guard let host = self?.bridge?.viewController else { call.reject("no view"); return }
+            let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            sheet.completionWithItemsHandler = { _, completed, _, _ in
+                try? FileManager.default.removeItem(at: dir)
+                call.resolve(["shared": completed])
+            }
+            if let pop = sheet.popoverPresentationController {           // an iPad shows it as a popover
+                pop.sourceView = host.view
+                pop.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
+                pop.permittedArrowDirections = []
+            }
+            host.present(sheet, animated: true)
         }
     }
 

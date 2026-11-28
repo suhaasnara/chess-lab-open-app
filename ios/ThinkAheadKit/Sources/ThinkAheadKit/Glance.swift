@@ -59,6 +59,33 @@ public struct Glance: Codable, Equatable {
         return (try? e.encode(self)) ?? Data()
     }
 
+    /// The shared file, or nil where the App Group isn't there (an unsigned build, `swift test`).
+    public static var url: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent(file)
+    }
+
+    public static func read() -> Glance? {
+        guard let url, let data = try? Data(contentsOf: url) else { return nil }
+        return decode(data)
+    }
+
+    /// Writes the glance for the widget; returns true when what it shows from `now` on changed (then the widget is
+    /// asked to redraw: iOS and watchOS allow a widget only so many redraws a day, so not for every result).
+    @discardableResult
+    public func write(now: Double) -> Bool {
+        guard let url = Glance.url else { return false }
+        let old = Glance.read()
+        try? encoded().write(to: url, options: .atomic)
+        return old.map { !sameForecast($0, from: now) } ?? true
+    }
+
+    /// The two say the same from `now` on (the point showing now, and every later one).
+    public func sameForecast(_ other: Glance, from now: Double) -> Bool {
+        func strip(_ p: Point?) -> Point? { p.map { Point(at: 0, n: $0.n, lines: $0.lines, hash: $0.hash) } }
+        return title == other.title && strip(point(at: now)) == strip(other.point(at: now))
+            && points.filter { $0.at > now } == other.points.filter { $0.at > now }
+    }
+
     /// What shows at `at`: the last point that has started. Before the first point (a clock set back), the first one.
     public func point(at: Double) -> Point? {
         points.last { $0.at <= at } ?? points.first

@@ -69,6 +69,63 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- PGN files (roadmap #34, 28 Nov 2026): iOS offers this app for a .pgn in Files, Mail, Safari's downloads, AirDrop and
+	     other apps' share sheets ("Open in Think Ahead"); the page then asks where it goes (Incoming.swift). The type is
+	     imported, not owned: iOS matches it by the .pgn ending and the MIME type, whatever id another chess app uses. Alternate:
+	     the app never makes itself the default for PGN files. -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>PGN chess game</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>org.chess.pgn</string>
+			</array>
+		</dict>
+	</array>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>org.chess.pgn</string>
+			<key>UTTypeDescription</key>
+			<string>PGN chess game</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>pgn</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/x-chess-pgn</string>
+					<string>application/vnd.chess-pgn</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<!-- the widget's links (thinkahead://open#drills): a tap on it opens the page it names. Only "#" and a page's name is
+	     acted on (Incoming.swift). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.suhaasnarayanan.chessopen</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>thinkahead</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>

@@ -119,6 +119,7 @@ struct BlindView: View {
                 if finished {
                     LineBar(line: line, ply: $ply)
                     Button("Next puzzle") { onNext() }.tint(Palette.accent)
+                    SharePuzzle(puzzle: z, type: .blind)
                 } else {
                     ViewThatFits {                       // side by side where they fit, stacked on a small watch (roadmap #284)
                         HStack {

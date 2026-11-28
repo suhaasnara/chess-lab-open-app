@@ -11,10 +11,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.rootViewController = ThinkAheadViewController()   // registers WatchBridge (WatchBridgePlugin.swift)
         window?.makeKeyAndVisible()
 
+        Incoming.shared.handle(connectionOptions.urlContexts)   // a .pgn or a widget's link that started the app (roadmap #34)
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        Incoming.shared.handle(URLContexts)                     // the same while the app runs
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
 

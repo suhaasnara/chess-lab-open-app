@@ -71,6 +71,18 @@ final class GlanceTests: XCTestCase {
         XCTAssertEqual(Glance.compact([same, Glance.Point(at: 2, n: 1, lines: ["1 drill"], hash: "#drills")]), [same])
     }
 
+    /// A glance made later says the same when nothing changed (no redraw asked for), not when a count did.
+    func testSameForecast() {
+        let now = 1795028400000.0
+        let tactic: [[Double]] = [[0, now - 3600e3]], blind: [[Double]] = [[1, 1, 1, now - 2 * day]]
+        let a = Glance.watch(tactic: tactic, blind: blind, rating: 1850, now: now, calendar: cal)
+        let b = Glance.watch(tactic: tactic, blind: blind, rating: 1850, now: now + 600e3, calendar: cal)
+        XCTAssertTrue(b.sameForecast(a, from: now + 600e3))
+        XCTAssertFalse(Glance.watch(tactic: tactic, blind: blind, rating: 1858, now: now + 600e3, calendar: cal).sameForecast(a, from: now + 600e3))
+        XCTAssertFalse(Glance.watch(tactic: tactic + [[0, now - 3 * day]], blind: blind, rating: 1850, now: now + 600e3, calendar: cal)
+            .sameForecast(a, from: now + 600e3))
+    }
+
     /// The iPhone's glance, as Open's page writes it (shared/native.js glance(), checked there by tests/glance.js):
     /// read, put in order, cleaned.
     func testDecodesThePagesGlance() throws {

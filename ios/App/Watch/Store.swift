@@ -1,5 +1,6 @@
 import SwiftUI
 import WatchKit
+import WidgetKit
 import ThinkAheadKit
 
 /// The watch's own settings (kept on the watch; docs/02-screens.md W5).
@@ -59,6 +60,17 @@ final class Store: ObservableObject {
         progress = p
         shown = p.shown(rating: { t, id in r[t]?[id] })
         sync.start(self)
+        updateGlance()
+    }
+
+    /// The complication's forecast (roadmap #34): tactics to try again and Blind tactics due, now and at each moment one
+    /// comes due, written to the App Group folder the complication reads; the complication redraws only when what it
+    /// shows changed (watchOS allows a complication only so many redraws a day).
+    func updateGlance() {
+        let tac = (sets?[.tactic] ?? []).compactMap { shown.recs.tactic[$0.id] }
+        let blind = (sets?[.blind] ?? []).compactMap { shown.recs.blind[$0.id] }
+        let g = Glance.watch(tactic: tac, blind: blind, rating: shown.tac.n == 0 ? nil : shown.tac.r, now: Store.now)
+        if g.write(now: Store.now) { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     private func save() {
@@ -77,6 +89,7 @@ final class Store: ObservableObject {
         progress.apply(st)
         shown = progress.shown(rating: rating)
         save()
+        updateGlance()
         let d = UserDefaults.standard
         // never set on the watch: neither the number nor Auto (choosing Auto here used to be replaced once: roadmap #282)
         if d.object(forKey: WatchSettings.blindPlies) == nil, d.object(forKey: WatchSettings.blindAuto) == nil, let s = st.settings {
@@ -96,6 +109,7 @@ final class Store: ObservableObject {
         progress.compact(rating: rating)
         shown = progress.shown(rating: rating)
         save()
+        updateGlance()
         sync.flush()
         let after = r.type == "blind" ? shown.blind : shown.tac
         return after.n == before.n ? nil : after.r - before.r

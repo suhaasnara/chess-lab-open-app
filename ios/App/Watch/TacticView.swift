@@ -98,6 +98,7 @@ struct TacticView: View {
                 if finished {
                     LineBar(line: line, ply: $ply)
                     Button("Next puzzle") { onNext() }.tint(Palette.accent)
+                    SharePuzzle(puzzle: t, type: .tactic)
                 }
                 Facts(rows: info)
             }

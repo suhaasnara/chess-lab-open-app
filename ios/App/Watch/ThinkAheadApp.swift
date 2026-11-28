@@ -125,6 +125,11 @@ struct HomeView: View {
                 }
             }
             .navigationTitle("Think Ahead")
+            // a tap on the complication (roadmap #34): thinkahead://blind or thinkahead://tactics opens that set
+            .onOpenURL { url in
+                guard url.scheme == "thinkahead", let set = url.host, ["tactics", "calc", "blind"].contains(set) else { return }
+                path = [set]
+            }
             .navigationDestination(for: String.self) { s in
                 switch s { case "calc": CalcSession(); case "blind": BlindSession(); case "settings": SettingsView(); case "about": AboutView(); case "howto": HowToView(); default: TacticSession() }
             }
