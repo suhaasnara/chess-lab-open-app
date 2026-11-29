@@ -159,7 +159,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 - **28 Nov, the widget, the complication and PGN sharing** (roadmap #34; branch `claude/widget-complication-pgn-34`, Open
   `claude/app-widget-pgn-34`; app #55, Open #51): two new targets, paired by hand in `project.pbxproj`: `Widgets`
   (`…chessopen.widgets`: reviews due or when the next comes, home screen and Lock Screen) and `Complication`
-  (`…watchkitapp.complication`: tactics to try again, Blind due, the rating), each reading a forecast (ThinkAheadKit
+  (`…watchkitapp.widget`, renamed from `…complication`, an id Apple refused: tactics to try again, Blind due, the rating), each reading a forecast (ThinkAheadKit
   `Glance`: a point at each moment a count changes) from the App Group `group.com.suhaasnarayanan.chessopen`
   (entitlements in `ios/App/Extensions/`). The page writes the iPhone's (`Native.glance`, `WatchBridge.setGlance`); the
   watch app its own (`Store.updateGlance`). PGN: a .pgn opens in the app from Files, Mail, AirDrop, share sheets
