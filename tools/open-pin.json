@@ -1,6 +1,6 @@
 {
  "_about": "The Open build bundled in the app (www/), copied by tools/fetch_open.py. Change it only with that script's --pin, in its own commit.",
- "commit": "ff5e322f8896b0453e16cb2508a11e8088aba873",
+ "commit": "78f3f6323b673d8739056c983a9708d7762e618e",
  "files": {
   "404.html": "1d1ae35d2ead2a9e899ce35a5cb5279d2a371843574c9e0b4ae2a92b391440fb",
   "apple-touch-icon.png": "3f475cc10d9b60a13a4a7424053f43399e2ada4dd40a6b192052ada35b59244c",
@@ -59,7 +59,7 @@
   "data/openings.json": "662006dd4d8f8eed86eb41295a7410a6ccf3acfec5cc864eefce8cd15ba0ef5b",
   "data/tactics.json": "a7d9bd1bec23cdfff13a86a54f5aa4a59ffa6b80ba8eb1738e601844843edd78",
   "fonts.css": "2b8667fa2716ead586d9a9229783116b218e0e01e8d532b42015cfed6d86f2d1",
-  "index.html": "4789e7c378b928e5be034bad7b323a3c85a18d54f1b91e59a7de056a8d0f15fb",
+  "index.html": "5e6f128bfe8c97fb2eb9d65b944aab9084f5b114722e3c72da0e1b1f8a5406c5",
   "js/agames.js": "c2c0f234a61c265038b715e9b3e8f3efb64bee8b0b039358d15239244919e9d3",
   "js/analyze.js": "6b8b81cc343146b8251e51977d6b38d5ab2af0990d9cafb0d9f38d85607f4ad0",
   "js/astats.js": "3753f5ace4297d2ecaec8c9beee8bb618ad8b71165c58b9cb0417292e77cbf7b",
@@ -112,7 +112,7 @@
   "shared/varline.js": "9c82c554e21828284a490f8eb6937ed902b01976e9cb4833b834e3e6d146b280",
   "shared/winpct.js": "e528a9fd91150b1d2cadcfebc591e7d57953bac9c58a298e3bcb8fac53253040",
   "shared/yearly.js": "3bf400c3804a1f4390da7c163b5939ccb4ae3278de89a27debe1a9f0222fa903",
-  "style.css": "dac67d8f0845f8b0d72e2cad164e56851ef0afbca28ba112086fed10ae981b87",
+  "style.css": "2cb83b069debc39a03b45887646fa3fb9dbe4fe93d9384e98e31c1d0e059f311",
   "vendor/LICENSE-chessjs.txt": "c09370a8369f5626b396dbb8f77306dd9bbcc48f973977f37067e06de29684ad",
   "vendor/chess.js": "1a6803b787dc4a6f71aabdd0b010cee7bf0fc70ce032f5ed8d7738684d431bfc"
  },
