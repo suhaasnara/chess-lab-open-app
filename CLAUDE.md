@@ -153,6 +153,9 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 - **28 Nov, missed tactics come back on the watch** (roadmap #285): a puzzle whose last try was a miss is due from the
   next day (`Rules.missDue`, Blind's rule for a miss), oldest first, before new ones; a solve clears it; the retry isn't
   rated. Home: "N to try again · M new". Misses synced from the site come back too.
+- **28 Nov, iPhone SE** (Open #46, #49; app #50 and this pin; roadmap #292): Guess the move's bar shows "Read" / "Next"
+  on phones (`data-short`); the ↑ / ↓ Board pill never covers a control (`nav.js` `mvPlace`: right, left, arrow only,
+  or hidden). Open pinned at `ff5e322`, sets `open-ff5e322-7dba3697` (same puzzles); installed on his three devices.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
