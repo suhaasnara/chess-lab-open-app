@@ -59,9 +59,14 @@ public struct Glance: Codable, Equatable {
         return (try? e.encode(self)) ?? Data()
     }
 
-    /// The shared file, or nil where the App Group isn't there (an unsigned build, `swift test`).
+    /// The shared file, or nil where the App Group isn't there (an unsigned build, `swift test`, Linux: App Groups are
+    /// Apple's, and kit.yml builds this package on Linux, where FileManager has no containerURL).
     public static var url: URL? {
+        #if canImport(Darwin)
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent(file)
+        #else
+        nil
+        #endif
     }
 
     public static func read() -> Glance? {
