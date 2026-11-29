@@ -218,6 +218,20 @@ struct PuzzlePage<Top: View, Strip: View, Below: View>: View {
     }
 }
 
+/// Share a finished puzzle (roadmap #34): its PGN (the start position and every move, Blind tactics' hidden moves
+/// too) and the Lichess link, by Messages or Mail, to open in any chess program. Shown only once the puzzle is over,
+/// so it never gives the solution away.
+struct SharePuzzle: View {
+    let puzzle: Puzzle
+    let type: SetType
+    var body: some View {
+        ShareLink(item: PGN.puzzle(puzzle, type: type), subject: Text("A puzzle from Think Ahead"),
+                  preview: SharePreview("Puzzle \(puzzle.r) (PGN)")) {
+            Label("Share PGN", systemImage: "square.and.arrow.up")
+        }
+    }
+}
+
 /// The facts under a puzzle, as label and value rows (Puzzle 1678, You 1500, Theme Fork …), instead of a run-on line.
 struct Facts: View {
     let rows: [(String, String)]

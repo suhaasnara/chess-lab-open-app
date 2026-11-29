@@ -94,6 +94,7 @@ struct CalcPlayView: View {
                 if finished {
                     LineBar(line: line, ply: $ply)
                     Button("Next") { onNext() }.tint(Palette.accent)
+                    SharePuzzle(puzzle: c, type: .calc)
                 }
                 Facts(rows: [("Puzzle", "\(c.r)"), ("From", "Lichess")])
             }
@@ -193,6 +194,7 @@ struct CalcRevealView: View {
                         Text(g >= 1 ? "Solved ✓" : g > 0 ? "Partly" : "Missed").font(.headline)
                             .foregroundStyle(g >= 1 ? Palette.success : g > 0 ? Palette.warn : Palette.error)
                         Button("Next") { onNext() }.tint(Palette.accent)
+                        SharePuzzle(puzzle: c, type: .calc)
                     } else {
                         Text("How did you do?").font(.headline)
                         // One full-width button per row (23 Nov 2026, his device test: three side by side were cut off).

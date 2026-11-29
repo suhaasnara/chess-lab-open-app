@@ -412,13 +412,14 @@ def scan_tree(root, mode='repo'):
 
 
 def check_bundles(root):
-    """the built app's identity: every app bundle (the iPhone app, the watch app inside it) has this app's id or one under
-    it, declares no non-exempt encryption, and carries a privacy manifest with no tracking, no tracking domains and no
-    collected data; exactly one of them is the iPhone app"""
+    """the built app's identity: every app bundle (the iPhone app, the watch app inside it) and every app extension (the
+    widget, the complication: .appex, 28 Nov 2026) has this app's id or one under it, declares no non-exempt encryption,
+    and carries a privacy manifest with no tracking, no tracking domains and no collected data; exactly one of them is
+    the iPhone app"""
     hits, phones = [], 0
     for dp, dn, fn in os.walk(root):
         dn.sort()
-        if not dp.endswith('.app'):
+        if not dp.endswith(('.app', '.appex')):
             continue
         rel = os.path.relpath(dp, root).replace(os.sep, '/')
         try:
@@ -702,6 +703,9 @@ def canary():
         'App.app/public/index.html': '<!doctype html><title>Open</title>',
         'App.app/Assets.car': b'BOMStore\x00 piece-wK \x00',
         'App.app/Watch/Watch.app/Watch': b'\xcf\xfa\xed\xfe\x00 ' + (PUBLIC_ID + '.watchkitapp').encode(),
+        'App.app/PlugIns/Widgets.appex/Info.plist': plistlib.dumps({**INFO_OK, 'CFBundleIdentifier': PUBLIC_ID + '.widgets'}, fmt=plistlib.FMT_BINARY),
+        'App.app/PlugIns/Widgets.appex/PrivacyInfo.xcprivacy': plistlib.dumps(PRIVACY_OK).decode(),
+        'App.app/PlugIns/Widgets.appex/Widgets': b'\xcf\xfa\xed\xfe\x00 ' + (PUBLIC_ID + '.widgets').encode(),
     }
     with tempfile.TemporaryDirectory() as d:
         _plant(app_clean, d)
@@ -732,6 +736,8 @@ def canary():
         ('a privacy manifest that declares tracking', {'App.app/PrivacyInfo.xcprivacy': plistlib.dumps({**PRIVACY_OK, 'NSPrivacyTracking': True}).decode()}, 'bundle'),
         ('a watch app with another bundle id', {'App.app/Watch/Watch.app/Info.plist': plistlib.dumps({**INFO_OK, 'CFBundleIdentifier': 'com.example.zqother.watchkitapp'}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
         ('a watch app without its privacy manifest', {'App.app/Watch/Watch.app/PrivacyInfo.xcprivacy': None}, 'bundle'),
+        ('a widget extension with another bundle id', {'App.app/PlugIns/Widgets.appex/Info.plist': plistlib.dumps({**INFO_OK, 'CFBundleIdentifier': 'com.example.zqother.widgets'}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
+        ('a widget extension without its privacy manifest', {'App.app/PlugIns/Widgets.appex/PrivacyInfo.xcprivacy': None}, 'bundle'),
         ("another of the owner's ids in a signed binary's entitlements", {'App.app/App': signed(PUBLIC_ID.rsplit('.', 1)[0] + '.zqother')}, 'id'),
         ('… in entitlements whose length does not add up (read as plain runs)', {'App.app/App': signed(PUBLIC_ID.rsplit('.', 1)[0] + '.zqother', length=9999)}, 'id'),
         ('… in an entitlements value that is not text', {'App.app/App': signed(PUBLIC_ID.rsplit('.', 1)[0] + '.zqother', value_tag=0x04)}, 'id'),

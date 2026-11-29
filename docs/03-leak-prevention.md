@@ -111,7 +111,7 @@ ids). What comes over, and how much of it (checked against the private app on 18
 | `CalcView.swift` | **Not imported.** W3a / W3b are written new, following its "played like a tactic" view | It is built around the private books (their notes, End line, the book's reply) |
 | `WatchStore.swift`, the watch's app/home file | **Not imported**, written new | The pack model and the private sets' names; this app keeps its own base-plus-log progress (`01-design.md` §2.2) |
 | `WatchBridgePlugin.swift` (and its view controller, which registers the local plugins) | **Imported** as the starting point for WatchBridge v2 | The WatchConnectivity plumbing and the plugin registration are generic; the messages change to v2 |
-| The widget, the complication, the Share extension, the PGN inbox | **Not in Stage 0** | Later features (`01-design.md` §3); they will need this app's own App Group |
+| The widget, the complication, the Share extension, the PGN inbox | **Not imported.** Written new for roadmap #34 (28 Nov 2026): `ios/App/Widgets`, `ios/App/Complication`, `Incoming.swift`, ThinkAheadKit's `Glance` and `PGN` | This app's own App Group (`group.com.suhaasnarayanan.chessopen`) and ids under `com.suhaasnarayanan.chessopen`; the build scan checks every `.appex` as it checks the apps (id, encryption key, privacy manifest) |
 
 They are brought over **once**, by `tools/import_private_swift.py`, which:
 - copies only the files on its allowlist (by path), never `.git`, the review screenshots, asset catalogs, entitlements

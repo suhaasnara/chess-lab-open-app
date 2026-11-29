@@ -156,6 +156,18 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 - **28 Nov, iPhone SE** (Open #46, #49; app #50 and this pin; roadmap #292): Guess the move's bar shows "Read" / "Next"
   on phones (`data-short`); the ↑ / ↓ Board pill never covers a control (`nav.js` `mvPlace`: right, left, arrow only,
   or hidden). Open pinned at `ff5e322`, sets `open-ff5e322-7dba3697` (same puzzles); installed on his three devices.
+- **28 Nov, the widget, the complication and PGN sharing** (roadmap #34; branch `claude/widget-complication-pgn-34`, Open
+  `claude/app-widget-pgn-34`; app #55, Open #51): two new targets, paired by hand in `project.pbxproj`: `Widgets`
+  (`…chessopen.widgets`: reviews due or when the next comes, home screen and Lock Screen) and `Complication`
+  (`…watchkitapp.widget`, renamed from `…complication`, an id Apple refused: tactics to try again, Blind due, the rating), each reading a forecast (ThinkAheadKit
+  `Glance`: a point at each moment a count changes) from the App Group `group.com.suhaasnarayanan.chessopen`
+  (entitlements in `ios/App/Extensions/`). The page writes the iPhone's (`Native.glance`, `WatchBridge.setGlance`); the
+  watch app its own (`Store.updateGlance`). PGN: a .pgn opens in the app from Files, Mail, AirDrop, share sheets
+  (`Incoming.swift`, `WatchBridge.incoming`; the page asks: Analyze, a repertoire, Guess the move); Play's Share PGN
+  (`WatchBridge.share`); Share PGN under a finished watch puzzle. The build scan checks `.appex` bundles too. Open
+  pinned at `18bc463` (Open #51, #52), sets `open-18bc463-7dba3697` (same puzzles). The App Group and the two new App IDs
+  get registered by Xcode's automatic signing at the first device build, which needs his Apple account signed in to
+  Xcode (Settings → Accounts; "No Accounts" otherwise).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
