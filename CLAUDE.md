@@ -164,9 +164,10 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   (entitlements in `ios/App/Extensions/`). The page writes the iPhone's (`Native.glance`, `WatchBridge.setGlance`); the
   watch app its own (`Store.updateGlance`). PGN: a .pgn opens in the app from Files, Mail, AirDrop, share sheets
   (`Incoming.swift`, `WatchBridge.incoming`; the page asks: Analyze, a repertoire, Guess the move); Play's Share PGN
-  (`WatchBridge.share`); Share PGN under a finished watch puzzle. The build scan checks `.appex` bundles too. Needs a
-  re-pin to Open's branch once merged; the App Group gets registered by Xcode's automatic signing at the first device
-  build.
+  (`WatchBridge.share`); Share PGN under a finished watch puzzle. The build scan checks `.appex` bundles too. Open
+  pinned at `18bc463` (Open #51, #52), sets `open-18bc463-7dba3697` (same puzzles). The App Group and the two new App IDs
+  get registered by Xcode's automatic signing at the first device build, which needs his Apple account signed in to
+  Xcode (Settings → Accounts; "No Accounts" otherwise).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
