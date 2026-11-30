@@ -49,7 +49,7 @@ struct BoardView: View {
 
     /*
      Coordinates inside the edge squares, as on Lichess and Open (style.css .coord, 19 Nov 2026): the file
-     letter at the bottom left of each square on the bottom row, the rank number at the top right of each square in the
+     letter at the bottom right of each square on the bottom row, the rank number at the top right of each square in the
      right-hand column, from whichever side you play. Each takes the other square colour (Open's #a66f3c on a light
      square, #f3e2c4 on a dark one), so it reads on the wood without covering the piece. Settings → Board coordinates.
     */
@@ -73,7 +73,7 @@ struct BoardView: View {
         let light = (sq / 8 + sq % 8) % 2 == 1        // a1 (0) is dark
         ZStack {
             Color.clear
-            if file { coord(String(Board.name(sq).prefix(1)), light: light, size: s, at: .bottomLeading) }
+            if file { coord(String(Board.name(sq).prefix(1)), light: light, size: s, at: .bottomTrailing) }
             if rank { coord(String(sq / 8 + 1), light: light, size: s, at: .topTrailing) }
             if let l = last, l.0 == sq || l.1 == sq { Palette.lastMove }
             if selected == sq { Palette.picked }
