@@ -1,6 +1,6 @@
 {
  "_about": "The Open build bundled in the app (www/), copied by tools/fetch_open.py. Change it only with that script's --pin, in its own commit.",
- "commit": "18bc463088d2745449cd100dfb39774bb4fb772b",
+ "commit": "74f2e57cf525a184845346af63878292c23430a2",
  "files": {
   "404.html": "1d1ae35d2ead2a9e899ce35a5cb5279d2a371843574c9e0b4ae2a92b391440fb",
   "apple-touch-icon.png": "3f475cc10d9b60a13a4a7424053f43399e2ada4dd40a6b192052ada35b59244c",
@@ -103,7 +103,7 @@
   "shared/reader.js": "ad593ceb5bada71d1648ec80f3bfb7ab840b83d593264aebaa4d4c0862f4998a",
   "shared/router.js": "7a13b2768a4ddfbcf6947f08c53191fe7dca13c7e78f8f84c584955019a6e03a",
   "shared/shapes.js": "6399bc75de9c74607785fdddfcc21c103bd3e46445b823da74acac52d5dcc96a",
-  "shared/shared.css": "88bec8de38ec059ce2df5c55e5a957ff5f0d06fd616de65b427a0f0a200ac386",
+  "shared/shared.css": "2d458e062c317cf8a4c03314d0fd0b4d76ba880e4d6d175e7c99d4baa67c0d8c",
   "shared/site.js": "50018d50cad4e3a229748681895225b30a29920ccdc4c07db271ae3c725fc7eb",
   "shared/theme.css": "c90faeca3ace7d7fe35c52e55446034a6e11a99fb6d96f68d354ddb34dc2e782",
   "shared/trainer-core.js": "51dc4686126cbb9245c95bb89206067ec57a18261f620823c6ac10c018ffee13",
@@ -112,7 +112,7 @@
   "shared/varline.js": "9c82c554e21828284a490f8eb6937ed902b01976e9cb4833b834e3e6d146b280",
   "shared/winpct.js": "e528a9fd91150b1d2cadcfebc591e7d57953bac9c58a298e3bcb8fac53253040",
   "shared/yearly.js": "3bf400c3804a1f4390da7c163b5939ccb4ae3278de89a27debe1a9f0222fa903",
-  "style.css": "2cb83b069debc39a03b45887646fa3fb9dbe4fe93d9384e98e31c1d0e059f311",
+  "style.css": "4b97fdc11d2de6c6f047d5976597895626b20bc1ba5ea7f4ca1414fd4b6ab9dd",
   "vendor/LICENSE-chessjs.txt": "c09370a8369f5626b396dbb8f77306dd9bbcc48f973977f37067e06de29684ad",
   "vendor/chess.js": "1a6803b787dc4a6f71aabdd0b010cee7bf0fc70ce032f5ed8d7738684d431bfc"
  },
