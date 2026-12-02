@@ -51,6 +51,8 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   installing or uploading; it must pass clean.
 
 ## Rules
+- **His notes and edit requests** (TestFlight, device tests, anything he saw): follow `docs/09-feedback.md` from the
+  first message, one session per round of notes.
 - **Spending:** the repo is private, so macOS Actions minutes cost 10× (shared USD 5/month budget). `app-build.yml` runs
   only by hand, with his OK. Run every check locally first; push only when CI should pass.
 - Work on a branch, open a PR, merge only with his yes. Commits use his GitHub noreply address (the history scan fails
