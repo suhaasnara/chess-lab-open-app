@@ -1,7 +1,8 @@
 # Getting Think Ahead onto the App Store (Stage 1, steps 2–5)
 
-Prepared 22 Nov 2026. **1 Dec 2026: build 1.0 (1) is uploaded to App Store Connect** (step F done, by him from
-Xcode's Organizer). Nothing is public: no review submitted, nothing released.
+Prepared 22 Nov 2026. **Uploaded to App Store Connect (step F done):** 1.0 (1) on 28 Nov (by
+`xcodebuild -exportArchive`, Open `78f3f63`) and **1.0 (2) on 1 Dec** (by him from Xcode's Organizer, Open `74f2e57`;
+the one to test). Nothing is public: no review submitted, nothing released.
 
 > **22 Nov 2026 (evening): the App Store Connect record exists** (Apple ID 6838133966), made with his yes. "Think
 > Ahead" was taken, so the store name is **Think Ahead: Chess Trainer** (his fallback); the home-screen name stays
@@ -12,7 +13,7 @@ Xcode's Organizer). Nothing is public: no review submitted, nothing released.
 > description, keywords, support and marketing URLs, copyright; **screenshots** (iPhone ×4, iPad 13" ×4, Apple Watch ×4,
 > all accepted); review notes, "Sign-in required" off, and **Manually release this version**. Apple's iPhone slot is
 > now the 6.3" one (1206×2622), so the iPhone shots were retaken on the iPhone 17 simulator at Open `94194dc`.
-> The App Review contact is saved (by him, 22 Nov). **Still to do:** TestFlight internal testing (G), once Apple finishes processing 1.0 (1). Watch: Korea shows "Add RCN" (a Korean game
+> The App Review contact is saved (by him, 22 Nov). **Still to do:** TestFlight internal testing (G), with 1.0 (2). Watch: Korea shows "Add RCN" (a Korean game
 > rating number may be needed for Games there; leave Korea out if review asks). Everything below is ready to paste or click. The steps marked
 **You** need your Apple account or a decision.
 
@@ -35,12 +36,12 @@ publishes nothing. Only "Submit for Review" (and then releasing) makes it public
 | | State |
 | --- | --- |
 | Bundle ids `com.suhaasnarayanan.chessopen` (+ `.watchkitapp`) | Registered (automatic signing, used for your device installs) |
-| Version / build | 1.0 (1), **uploaded 1 Dec 2026**. The next upload must be 1.0 (2): `CURRENT_PROJECT_VERSION` in all eight configurations (App, Watch, Widgets, Complication × Debug, Release) |
+| Version / build | 1.0 (1) uploaded 28 Nov, **1.0 (2) uploaded 1 Dec**. The project still says 1: Organizer's **Manage version and build number** (on by default) raised it to 2 in the uploaded copy only. The next upload is **1.0 (3)**: set `CURRENT_PROJECT_VERSION` in all eight configurations (App, Watch, Widgets, Complication × Debug, Release), or leave it to that option |
 | Privacy manifests | Complete: no tracking, no data collected; reasons given for file timestamps (iPhone) and UserDefaults (watch). The three Capacitor plugins add no other declared APIs. |
 | Encryption answer | `ITSAppUsesNonExemptEncryption = NO` in both apps, so App Store Connect asks no export questions |
 | Offline from first launch (guideline 4.2) | Yes (the site is bundled); device test §4 checks it on your phone |
 | No downloaded code (2.5.2) | Yes once Open #29 is in: the site, Stockfish and all data ship inside the app, and in the app the site no longer falls back to a CDN copy of Stockfish (it could after a 12-second timeout) |
-| Release archive | **The uploaded one:** `build/archives/ThinkAhead-1.0-1.xcarchive` (1 Dec, from main 90743d2, Open `74f2e57`, Release, 70 MB: iPhone app, Widgets, watch app, Complication). Leak scan on exactly that archive: clean (161 files; output in `ThinkAhead-1.0-1.scan.txt` beside it). Distributed with Organizer → Distribute App → **App Store Connect** (not "TestFlight Internal Only", whose builds can't go to review); Xcode made the Apple Distribution certificate. The 22 Nov trial archive is kept as `trial-22nov-…`, never uploaded. |
+| Release archive | **Uploaded as 1.0 (2):** `build/archives/ThinkAhead-1.0-1.xcarchive` (named for the project's build 1; 1 Dec, from main 90743d2, Open `74f2e57`, Release, 70 MB: iPhone app, Widgets, watch app, Complication). Leak scan on exactly that archive: clean (161 files; output in `ThinkAhead-1.0-1.scan.txt` beside it). Distributed with Organizer → Distribute App → **App Store Connect** (not "TestFlight Internal Only", whose builds can't go to review); Xcode made the Apple Distribution certificate. The 22 Nov trial archive is kept as `trial-22nov-…`, never uploaded. |
 | Screenshots | **Taken 22 Nov** (`build/app-store/screenshots/`, gitignored): iPhone 6.3" 1206×2622 ×4 (iPhone 17 simulator; Apple's slot is 6.1"/6.3" now), iPad 13" 2064×2752 ×4, Apple Watch Ultra 422×514 ×4 |
 | Icon | **His design, in since 22 Nov** (`docs/icon/`, `tools/install_icon.swift`): 1024 px, no alpha channel; iPhone has default, dark and tinted, the watch the default. In the archive above and on his iPhone and watch |
 | Privacy policy | Live: https://suhaasnarayanan.com/chess-lab-open/#about |
@@ -198,6 +199,6 @@ usually takes a day or two. "Manually release this version" keeps it unpublished
 
 ## What I can do next, each with your yes
 
-- ~~Step F, the upload~~: done 1 Dec 2026 (1.0 (1)). Next, step G (you): Internal Testing, then install from TestFlight
+- ~~Step F, the upload~~: done (1.0 (1) 28 Nov, 1.0 (2) 1 Dec 2026). Next, step G (you): Internal Testing, then install from TestFlight
   on the iPhone (the watch app comes with it) and the iPad.
 - Before anyone else gets a build: make the app repo public (roadmap #37), since the licence (GPL) promises the source.
