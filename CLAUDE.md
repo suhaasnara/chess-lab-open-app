@@ -174,6 +174,12 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   **1.0 (2) on 1 Dec** (main `90743d2`, Open `74f2e57`, by him from Organizer, whose "Manage version and build
   number" raised the build to 2 in the upload; the project still says 1). Both scanned clean. Next: TestFlight internal
   testing on his devices (step G of `docs/07-app-store.md`). **The next upload is 1.0 (3).**
+- **1 Dec, TestFlight notes round 1** (his iPhone; Open #58, #57; roadmap rows "Openings: the result shown twice", "Extra
+  shows a due badge", "Analyze my games sat alone", "Today: make Analyze my games clear", "Redo line gets the usual redo
+  arrow"): Openings drops the strip under the board (the card says the result once); Extra's "N due" badges show on phones
+  (`.xmenu.grouped a > span` only); on phones Analyze my games heads a **Games** group (with Blunder check, Players); Today
+  leads with a Your games card until you have drills; Redo line has a ↺ icon. Watch has 40 starter videos by series (Open
+  #57). Open pinned at `b103e1e`, sets `open-b103e1e-7dba3697` (same puzzles); installed on his iPhone and iPad.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
