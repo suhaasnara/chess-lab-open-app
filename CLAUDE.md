@@ -168,6 +168,10 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   pinned at `18bc463` (Open #51, #52), sets `open-18bc463-7dba3697` (same puzzles). The App Group and the two new App IDs
   get registered by Xcode's automatic signing at the first device build, which needs his Apple account signed in to
   Xcode (Settings → Accounts; "No Accounts" otherwise).
+- **1 Dec, the first upload** (app #59): Think Ahead 1.0 (1) archived from main `90743d2` (Open `74f2e57`), scanned
+  clean, and uploaded by him to App Store Connect (Organizer → Distribute App → App Store Connect). Next: TestFlight
+  internal testing (step G of `docs/07-app-store.md`). **Every later upload needs a higher build number** (1.0 (2) next,
+  all eight `CURRENT_PROJECT_VERSION`s).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
