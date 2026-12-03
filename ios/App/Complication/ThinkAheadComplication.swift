@@ -68,7 +68,9 @@ struct WaitingView: View {
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
-                if n > 0 {
+                if entry.point == nil {
+                    Text("–").font(.title3.weight(.semibold))   // the app has not run yet: not "done" (as the iPhone widget)
+                } else if n > 0 {
                     VStack(spacing: -2) {
                         Text("\(n)").font(.title3.weight(.semibold)).minimumScaleFactor(0.6)
                         Text("to do").font(.system(size: 10))
@@ -78,9 +80,9 @@ struct WaitingView: View {
                 }
             }
             .widgetAccentable()
-            .accessibilityLabel(n > 0 ? "\(n) waiting in Think Ahead" : "Nothing waiting in Think Ahead")
+            .accessibilityLabel(entry.point == nil ? "Think Ahead" : n > 0 ? "\(n) waiting in Think Ahead" : "Nothing waiting in Think Ahead")
         case .accessoryCorner:
-            Text(n > 0 ? "\(n)" : "✓").font(.title3.weight(.semibold))
+            Text(entry.point == nil ? "–" : n > 0 ? "\(n)" : "✓").font(.title3.weight(.semibold))
                 .widgetLabel(n > 0 ? "to do" : (entry.title ?? "Think Ahead"))
         case .accessoryInline:
             Text(n > 0 ? "\(n) to do · Think Ahead" : entry.title ?? "Think Ahead")
