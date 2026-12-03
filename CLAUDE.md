@@ -175,7 +175,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   number" raised the build to 2 in the upload; the project still says 1). Both scanned clean. Next: TestFlight internal
   testing on his devices (step G of `docs/07-app-store.md`). **1.0 (3) on 1 Dec** (TestFlight notes round 1: main
   `360f41d` + the build number, Open `b103e1e`, by `xcodebuild -exportArchive`; the project now says 3; scan clean, 163
-  files). **The next upload is 1.0 (4).**
+  files). **1.0 (4) on 3 Dec** (the deep review fixes, app #63/#64: main `84af178`, Open `b103e1e`, by `xcodebuild -exportArchive`; scan clean, 163 files; `check_bundle.py` passed). **The next upload is 1.0 (5).**
 - **1 Dec, TestFlight notes round 1** (his iPhone; Open #58, #57; roadmap rows "Openings: the result shown twice", "Extra
   shows a due badge", "Analyze my games sat alone", "Today: make Analyze my games clear", "Redo line gets the usual redo
   arrow"): Openings drops the strip under the board (the card says the result once); Extra's "N due" badges show on phones
