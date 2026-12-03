@@ -25,7 +25,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 | `ios/ThinkAheadKit/` | The watch's logic as a Swift package (Board, the sets, `WatchProgress`, `Rules`), tested with `swift test` |
 | `tools/guard/` | The leak guard (`app_guard.py`; `privacy_guard.py` is a pinned copy of Open's, never edited here; `assets.lock`) |
 | `tools/` | `fetch_open.py`, `check_bundle.py`, `make_watch_assets.py`, `install_icon.swift` (his icon), `make_splash.swift` (the launch image), `check_network.py`, `import_private_swift.py` |
-| `.github/workflows/` | `guard.yml` and `kit.yml` (Linux, every push), `app-build.yml` (macOS, by hand only) |
+| `.github/workflows/` | `guard.yml` (Linux, every push) and `kit.yml` (Linux, PRs and main, when the Kit, the pin or `fetch_open.py` change), `app-build.yml` (macOS, by hand only) |
 | `.claude/agents/xcode-check.md` | Runs the two compile checks and the build scan, reports only the result |
 
 ## Run / test
