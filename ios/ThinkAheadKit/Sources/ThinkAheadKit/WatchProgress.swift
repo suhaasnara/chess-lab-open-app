@@ -109,7 +109,9 @@ public struct PhoneState: Codable {
     /// A state file from the iPhone; nil if it isn't one (another kind, or not readable).
     public static func decode(_ data: Data) -> PhoneState? {
         guard let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], o["kind"] as? String == "state" else { return nil }
-        return try? JSONDecoder().decode(PhoneState.self, from: data)
+        let d = JSONDecoder()
+        d.userInfo[Loose.key] = true          // one odd value from the site never loses the whole state (Loose)
+        return try? d.decode(PhoneState.self, from: data)
     }
 }
 
@@ -330,7 +332,47 @@ extension Rating {
     enum CodingKeys: String, CodingKey { case r, n }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
-        self.init(r: try c.decodeIfPresent(Int.self, forKey: .r) ?? 1500, n: try c.decodeIfPresent(Int.self, forKey: .n) ?? 0)
+        // a number Open wrote as 1500.6 (or "1500") is still a rating: rounded, never a failed state (3 Dec 2026 review)
+        if d.userInfo[Loose.key] as? Bool == true {
+            self.init(r: Loose.int(c, .r) ?? 1500, n: Loose.int(c, .n) ?? 0)
+        } else {
+            self.init(r: try c.decodeIfPresent(Int.self, forKey: .r) ?? 1500, n: try c.decodeIfPresent(Int.self, forKey: .n) ?? 0)
+        }
+    }
+}
+
+/// Reading a state from the iPhone's site as JavaScript would (3 Dec 2026 review): one odd value (a null, or a number in a
+/// string, from an older export) used to fail the whole state, and the watch then ignored every state silently.
+enum Loose {
+    /// Set on the decoder of a state from the iPhone (PhoneState.decode) only.
+    static let key = CodingUserInfoKey(rawValue: "thinkahead.loose")!
+
+    /// One value of a record: a number; a number in a string; anything else 0 (Open reads such values as `x||0`).
+    struct Number: Decodable {
+        let value: Double
+        init(from d: Decoder) throws {
+            let c = try d.singleValueContainer()
+            if let x = try? c.decode(Double.self), x.isFinite { value = x }
+            else if let b = try? c.decode(Bool.self) { value = b ? 1 : 0 }
+            else if let s = try? c.decode(String.self), let x = Double(s), x.isFinite { value = x }
+            else { value = 0 }
+        }
+    }
+
+    /// A record that is a list survives an odd value; one that isn't a list is dropped on its own.
+    struct Record: Decodable {
+        let values: [Double]?
+        init(from d: Decoder) throws { values = (try? d.singleValueContainer().decode([Number].self))?.map(\.value) }
+    }
+
+    static func records<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ k: K) -> [String: [Double]] {
+        guard let d = try? c.decodeIfPresent([String: Record].self, forKey: k) else { return [:] }
+        return d.compactMapValues(\.values)
+    }
+
+    static func int<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ k: K) -> Int? {
+        guard let x = (try? c.decodeIfPresent(Number.self, forKey: k)).flatMap({ $0 })?.value else { return nil }
+        return Rules.whole(x)
     }
 }
 
@@ -339,6 +381,12 @@ extension Records {
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         self.init()
+        if d.userInfo[Loose.key] as? Bool == true {
+            tactic = Loose.records(c, .tactic); calc = Loose.records(c, .calc); blind = Loose.records(c, .blind)
+            return
+        }
+        // the watch's own progress.json stays strict: a part that can't be read keeps the file aside (#266), it is never
+        // trimmed and then saved over
         tactic = try c.decodeIfPresent([String: [Double]].self, forKey: .tactic) ?? [:]
         calc = try c.decodeIfPresent([String: [Double]].self, forKey: .calc) ?? [:]
         blind = try c.decodeIfPresent([String: [Double]].self, forKey: .blind) ?? [:]

@@ -14,11 +14,18 @@ public enum Rules {
         return max(0.5, Double(matched) / Double(total))
     }
 
+    /// A count or rating from a record as an Int, never a trap: rounded, and held within ±1e9 (a corrupt 1e30 or NaN in a
+    /// state used to crash the watch at every launch, since the state is saved; 3 Dec 2026 review).
+    public static func whole(_ x: Double) -> Int {
+        guard x.isFinite else { return 0 }
+        return Int(max(-1e9, min(1e9, x.rounded())))
+    }
+
     /// The review rule of Blind tactics (and Drills, Endgames; shared/native.js Due.spaced): a miss is due from the
     /// next day; a solve comes back 3, 7, then 21 days after the last try. rec = [n, ok, okN, t]; at in ms.
     public static func due(_ rec: [Double]?, at: Double, calendar: Calendar = .current) -> Bool {
         guard let rec, rec.count >= 4 else { return false }
-        let ok = rec[1] > 0, okN = Int(rec[2]), t = rec[3]
+        let ok = rec[1] > 0, okN = whole(rec[2]), t = rec[3]
         if ok {
             let days = [3.0, 7, 21][min(2, max(1, okN) - 1)]
             return at - t >= days * 864e5

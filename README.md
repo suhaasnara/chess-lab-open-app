@@ -59,6 +59,7 @@ the build scan on what they built:
     xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
     xcodebuild -project ios/App/App.xcodeproj -scheme Watch -configuration Debug -destination 'generic/platform=watchOS Simulator' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
     python3 -I tools/guard/app_guard.py build build/DerivedData/Build/Products/Debug-iphonesimulator/App.app
+    python3 -I tools/check_bundle.py build/DerivedData/Build/Products/Debug-iphonesimulator/App.app   # the pinned Open, as built
 
 Never pass `-sdk`: it forces every target onto one platform and the embedded watch target fails. The macOS workflow
 (`App build`) runs only by hand while the repo is private (macOS minutes cost 10× Linux).

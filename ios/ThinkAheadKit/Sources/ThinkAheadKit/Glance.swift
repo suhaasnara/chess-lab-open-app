@@ -124,7 +124,7 @@ extension Rules {
     /// 21 days after it. From then on it stays due until it is tried again. rec = [n, ok, okN, t]; ms.
     public static func dueFrom(_ rec: [Double], calendar: Calendar = .current) -> Double? {
         guard rec.count >= 4 else { return nil }
-        let ok = rec[1] > 0, okN = Int(rec[2]), t = rec[3]
+        let ok = rec[1] > 0, okN = Rules.whole(rec[2]), t = rec[3]
         if ok { return t + [3.0, 7, 21][min(2, max(1, okN) - 1)] * 864e5 }
         let day = calendar.startOfDay(for: Date(timeIntervalSince1970: t / 1000))
         guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { return nil }
