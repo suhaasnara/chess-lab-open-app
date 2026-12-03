@@ -8,17 +8,34 @@ import ThinkAheadKit
 */
 @main
 struct ThinkAheadApp: App {
-    @StateObject private var store = Store.shared
+    @StateObject private var boot = Boot.shared
     @AppStorage(WatchSettings.welcomed) private var welcomed = false
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
-            if welcomed { HomeView().environmentObject(store).environmentObject(store.sync) } else { FirstLaunch { welcomed = true } }
+            if !welcomed { FirstLaunch { welcomed = true } }
+            else if let store = boot.store { HomeView().environmentObject(store).environmentObject(store.sync) }
+            else { ProgressView().accessibilityLabel("Loading puzzles") }
         }
         // each time it opens: send what waits, and redraw the counts (a day may have passed since: reviews and misses come
         // due at midnight, and Home would show yesterday's numbers until something else changed; 3 Dec 2026 review)
-        .onChange(of: phase) { _, p in if p == .active { store.refresh(); store.sync.flush() } }
+        .onChange(of: phase) { _, p in if p == .active, let store = boot.store { store.refresh(); store.sync.flush() } }
+    }
+}
+
+/// Makes the Store once the bundled sets are read, off the main thread, so the first frame (and the spinner) shows at
+/// once (3 Dec 2026 review). Started when the app starts, also when watchOS launches it in the background for a sync.
+@MainActor
+final class Boot: ObservableObject {
+    static let shared = Boot()
+    @Published private(set) var store: Store?
+
+    private init() {
+        Task {
+            let b = await Task.detached(priority: .userInitiated) { Store.Bundled.read() }.value
+            store = Store(b)
+        }
     }
 }
 

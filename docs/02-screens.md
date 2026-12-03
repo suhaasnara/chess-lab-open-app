@@ -87,7 +87,7 @@ the verdict's colour (27 Nov 2026, roadmap #278; it used to start one screen dow
 it too (Blind's in a few words: "e2–e4: not legal, doesn't count", the full sentence below). Tap a piece, then its
 square. Right: a rising tap on the wrist while the line goes on, the success buzz when it ends the puzzle (#278), and
 the opponent replies. Wrong: a buzz, red flash, "Try again:
-2 left". Third miss: the solution plays out. The first try counts. Any mate on the last move counts. A tap that isn't
+2 left". Third miss: the solution plays out. Every move must be right first time: a wrong move anywhere in the line is the miss (Open #60, 3 Dec 2026). Any mate on the last move counts. A tap that isn't
 a legal move is ignored (a light tick, never a miss), and the picked piece's moves show as dots. Pieces: **cburnett**
 (the private watch has alpha).
 

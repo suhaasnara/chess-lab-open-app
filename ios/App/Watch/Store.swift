@@ -26,12 +26,12 @@ enum WatchSettings {
 */
 @MainActor
 final class Store: ObservableObject {
-    static let shared = Store()
 
     let sets: WatchSets?
     let loadError: String?
-    /// Set when progress.json couldn't be read, or not all of it (#266): what happened to it, for Home.
-    let progressNote: String?
+    /// Set when progress.json couldn't be read, or not all of it (#266), or when the iPhone sent less progress than the
+    /// watch had: what happened to it, for Home.
+    @Published private(set) var progressNote: String?
     private let writable: Bool                         // false: an unreadable file is still in place, never save over it
     @Published private(set) var progress: WatchProgress
     @Published private(set) var shown: Shown { didSet { recount() } }
@@ -43,15 +43,28 @@ final class Store: ObservableObject {
     private let ratings: [String: [String: Int]]      // type -> id -> Lichess rating, for the Elo update
     private let file: URL
 
-    init() {
-        var s: WatchSets? = nil, err: String? = nil
-        if let folder = Bundle.main.resourceURL {
-            do { s = try WatchSets.load(from: folder) } catch { err = "\(error)" }
+    /// What is read from the app bundle before the Store can exist: the sets (about 3.4 MB of JSON) and the rating maps.
+    /// Read on a background thread at launch (3 Dec 2026 review: decoding them on the main thread held the first frame).
+    struct Bundled: Sendable {
+        let sets: WatchSets?
+        let error: String?
+        let ratings: [String: [String: Int]]
+
+        nonisolated static func read() -> Bundled {
+            var s: WatchSets? = nil, err: String? = nil
+            if let folder = Bundle.main.resourceURL {
+                do { s = try WatchSets.load(from: folder) } catch { err = "\(error)" }
+            }
+            var r: [String: [String: Int]] = [:]
+            for t in SetType.allCases { r[t.rawValue] = Dictionary((s?[t] ?? []).map { ($0.id, $0.r) }, uniquingKeysWith: { a, _ in a }) }
+            return Bundled(sets: s, error: err, ratings: r)
         }
+    }
+
+    init(_ b: Bundled) {
+        let s = b.sets, r = b.ratings
         sets = s
-        loadError = err
-        var r: [String: [String: Int]] = [:]
-        for t in SetType.allCases { r[t.rawValue] = Dictionary((s?[t] ?? []).map { ($0.id, $0.r) }, uniquingKeysWith: { a, _ in a }) }
+        loadError = b.error
         ratings = r
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         file = docs.appendingPathComponent("progress.json")
@@ -115,6 +128,14 @@ final class Store: ObservableObject {
     /// A state from the iPhone: it becomes the base (the phone's numbers win), confirmed results leave the log, and
     /// Open's Blind tactics setting becomes the watch's default if the watch's own was never changed.
     func apply(_ st: PhoneState) {
+        // the iPhone lost history (reinstalled, reset, an older backup): keep this watch's progress first (3 Dec 2026)
+        if progress.losesHistory(st) {
+            let copy = file.deletingLastPathComponent().appendingPathComponent("progress-before-iphone-\(Int(Store.now)).json")
+            do {
+                try progress.save(to: copy)
+                progressNote = "Your iPhone sent less progress than this watch had (reinstalled or reset?). The watch's copy is kept."
+            } catch { print("[watch] state not applied: no copy of this watch's progress could be saved: \(error)"); return }
+        }
         progress.apply(st)
         shown = progress.shown(rating: rating)
         save()

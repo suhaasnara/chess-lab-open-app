@@ -49,4 +49,16 @@ final class SyncEdgeTests: XCTestCase {
         XCTAssertEqual(p.log.count, WatchProgress.compactAbove + 10)
         XCTAssertEqual(p.base.folded, 0)
     }
+
+    func testAStateWithFewerGamesThanTheWatchIsFlagged() {
+        let now = 1_800_000_000_000.0
+        var p = WatchProgress(sets: "s")
+        p.apply(PhoneState(made: now, applied: [], tac: Rating(r: 1500, n: 300), blind: Rating(r: 1400, n: 50), recs: nil), now: now)
+        let fresh = PhoneState(made: now + 1000, applied: [], tac: nil, blind: nil, recs: nil)      // a reinstalled iPhone
+        XCTAssertTrue(p.losesHistory(fresh, now: now + 1000))
+        XCTAssertTrue(p.losesHistory(PhoneState(made: now + 1000, applied: [], tac: Rating(r: 1500, n: 300), blind: Rating(r: 1, n: 3), recs: nil), now: now + 1000))
+        XCTAssertFalse(p.losesHistory(PhoneState(made: now + 1000, applied: [], tac: Rating(r: 1510, n: 301), blind: Rating(r: 1400, n: 50), recs: nil), now: now + 1000), "more games: the usual case")
+        XCTAssertFalse(p.losesHistory(PhoneState(made: now - 1000, applied: [], tac: nil, blind: nil, recs: nil), now: now), "an older state is ignored anyway")
+        XCTAssertFalse(WatchProgress(sets: "s").losesHistory(fresh, now: now), "a new watch has nothing to lose")
+    }
 }

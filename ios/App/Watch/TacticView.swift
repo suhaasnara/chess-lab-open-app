@@ -7,11 +7,12 @@ import ThinkAheadKit
  - tap a piece, then its square; a tap that isn't a legal move is ignored (a light tick, never a miss);
  - a right move: a tap on the wrist, and the opponent answers; a wrong one: a buzz, an orange flash with a ✗,
    "Try again" (3 tries a move; after the third miss the rest of the solution plays out);
- - the puzzle counts as solved when your FIRST move was right first time and the solution wasn't shown; a slip later
-   in the line just means "try again", as on the site;
- - a wrong first move is recorded at once, as the site saves it (js/tactics.js userMove), so leaving the page after
-   it still counts the miss (26 Nov 2026, roadmap #259: it was recorded only at the end of the puzzle); one result per
-   puzzle, as the site's;
+ - the puzzle counts as solved when every move was right first time and the solution wasn't shown: a wrong move
+   anywhere in the line is the miss, as on Lichess and the site (3 Dec 2026, his call: Open #60; before, only the
+   first move counted);
+ - a miss is recorded at once, as the site saves it (js/tactics.js userMove), so leaving the page after it still
+   counts (26 Nov 2026, roadmap #259: it was recorded only at the end of the puzzle); one result per puzzle, as the
+   site's;
  - any checkmate counts, as on Lichess and the site; the line then ends with your mate.
  - a miss comes back from the next day, before new puzzles (28 Nov 2026, roadmap #285); "try again" in its status, and
    its result isn't rated, as on the site (only a first try is).
@@ -58,8 +59,7 @@ struct TacticView: View {
     @State private var marks: [Int: Color] = [:]
     @State private var cross: Int? = nil
     @State private var tries = 0
-    @State private var failedFirst = false      // your first move was wrong: the puzzle counts as missed (Open's rule)
-    @State private var slipped = false          // a wrong move later in the line: no penalty, but not "clean" either
+    @State private var failedFirst = false      // a wrong move somewhere in the line: the puzzle counts as missed (Open's rule)
     @State private var revealed = false
     @State private var busy = false
     @State private var finished = false
@@ -152,7 +152,7 @@ struct TacticView: View {
         after.apply(uci: uci)
         if after.isCheckmate { mateInstead(from, sq, uci); return }
         Store.buzz(false)
-        if step == 1 { if !failedFirst { failedFirst = true; score(ok: false) } } else { slipped = true }
+        if !failedFirst { failedFirst = true; score(ok: false) }     // any wrong move is the miss (Open #60)
         tries += 1
         marks = [from: Palette.wrongSquare, sq: Palette.wrongSquare]; cross = sq
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { marks = [:]; cross = nil }
@@ -210,14 +210,14 @@ struct TacticView: View {
         busy = false
         score(ok: clean)
         // Auto next (W5), as the site's: only after a clean solve, and not once you've started stepping the line
-        if clean, !slipped, autoNext {
+        if clean, autoNext {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { if ply == line.count { onNext() } }
         }
     }
 }
 
 extension TacticView {
-    /// The puzzle's one result, recorded the first time it is known: a wrong first move or the solution shown (a miss,
+    /// The puzzle's one result, recorded the first time it is known: a wrong move or the solution shown (a miss,
     /// at once), or else a clean solve at the end. Later calls change nothing, as the site saves once per try.
     fileprivate func score(ok: Bool) {
         guard !scored else { return }

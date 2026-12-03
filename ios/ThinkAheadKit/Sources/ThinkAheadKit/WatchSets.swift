@@ -9,7 +9,7 @@ import Foundation
 /// One puzzle of any set. Tactics and Calculation: `fen` is Lichess's (before the opponent's setup move) and `u[0]`
 /// is that setup move. Blind tactics: `fen` is 16 plies before the puzzle, `hu`/`hs` are the 16 hidden moves (the last
 /// one sets the puzzle), and `u`/`s` the solution from the real position, your move first.
-public struct Puzzle: Codable, Equatable, Identifiable {
+public struct Puzzle: Codable, Equatable, Identifiable, Sendable {
     public let id: String
     public let fen: String
     public let r: Int            // the Lichess rating
@@ -29,7 +29,7 @@ public struct Puzzle: Codable, Equatable, Identifiable {
     }
 }
 
-public struct PuzzleSet: Codable {
+public struct PuzzleSet: Codable, Sendable {
     public let v: Int
     public let type: String      // "tactic" | "calc" | "blind"
     public let sets: String      // the sets version
@@ -38,7 +38,7 @@ public struct PuzzleSet: Codable {
     public let items: [Puzzle]
 }
 
-public enum SetType: String, Codable, CaseIterable {
+public enum SetType: String, Codable, CaseIterable, Sendable {
     case tactic, calc, blind
     public var file: String { ["tactic": "tactics.json", "calc": "calc.json", "blind": "blind.json"][rawValue]! }
 }
@@ -48,7 +48,8 @@ public enum WatchSetsError: Error, Equatable {
     case mismatched(String)
 }
 
-public struct WatchSets {
+/// Sendable: the watch app reads the sets on a background thread and hands them to the main one (3 Dec 2026).
+public struct WatchSets: Sendable {
     public let version: String
     public let made: Double
     public let sets: [SetType: PuzzleSet]

@@ -64,8 +64,8 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   they need his yes), then `fetch_open.py --pin <full SHA>`; commit `tools/open-pin.json` on its own.
 - **Reusing the private watch code** goes through `tools/import_private_swift.py` (staging outside this repo; the guard
   must fail on the private folder as a whole and pass the allowlisted files), then hand-written files here.
-- **Parity with Open:** the watch records results by Open's rules (Elo K 32 then 16; only the first move's first try
-  counts in Tactics; Calculation's share-of-line score; Blind's record, 3/7/21-day reviews and Auto). Every such rule
+- **Parity with Open:** the watch records results by Open's rules (Elo K 32 then 16; in Tactics a wrong move anywhere
+  in the line is the miss, since Open #60; Calculation's share-of-line score; Blind's record, 3/7/21-day reviews and Auto). Every such rule
   has a test with values produced by Open's own JavaScript, not by this code.
 - Signing: his paid team (`DEVELOPMENT_TEAM` in the project), automatic. Don't change the team, bundle ids or signing
   unless he asks. Nothing goes to App Store Connect or TestFlight without his yes.
@@ -182,6 +182,12 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   (`.xmenu.grouped a > span` only); on phones Analyze my games heads a **Games** group (with Blunder check, Players); Today
   leads with a Your games card until you have drills; Redo line has a ↺ icon. Watch has 40 starter videos by series (Open
   #57). Open pinned at `b103e1e`, sets `open-b103e1e-7dba3697` (same puzzles); installed on his three devices.
+- **3 Dec, the deep review** (app #63, #64 and this round; Open #60): VoiceOver on the watch board, Larger Text on the
+  puzzle page, Home's counts once per change, the sets read off the main thread, lenient iPhone states, two sync edge
+  cases (clock ahead, compaction with the iPhone app), a copy of the watch's progress before an iPhone state with fewer
+  games (`WatchProgress.losesHistory`), `tools/check_bundle.py`, Kit CI on PRs and main only. Watch Tactics: a wrong move
+  anywhere in the line is the miss (Open #60, his call). Open pinned at `384459e` (its CSP, licences, structured data;
+  the guard allows `schema.org` and `www.adobe.com`), sets `open-384459e-7dba3697` (same puzzles).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run

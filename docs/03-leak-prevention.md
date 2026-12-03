@@ -107,7 +107,7 @@ ids). What comes over, and how much of it (checked against the private app on 18
 | Private file | Here | Why |
 | --- | --- | --- |
 | `Board.swift` | **Imported nearly whole**: the chess logic into the `ThinkAheadKit` package (tested with `swift test`), the views into the watch app; the piece assets switch from alpha to cburnett | The legal-move generator (perft-checked), `inCheck` / `isCheckmate`, move labels, `CrownSteps`, `NextChip`, Double Tap: the most valuable code, nothing set-specific in it |
-| `TacticView.swift`, `BlindView.swift`, `Palette.swift` | **Imported**, then adapted to the watch's own progress and W2 / W4 (and scored by Open's rule: only the first move's first try counts) | The puzzle flow is the same; the results go to the watch's log instead of straight to the iPhone |
+| `TacticView.swift`, `BlindView.swift`, `Palette.swift` | **Imported**, then adapted to the watch's own progress and W2 / W4 (and scored by Open's rule: in Tactics, since Open #60, a wrong move anywhere in the line is the miss) | The puzzle flow is the same; the results go to the watch's log instead of straight to the iPhone |
 | `CalcView.swift` | **Not imported.** W3a / W3b are written new, following its "played like a tactic" view | It is built around the private books (their notes, End line, the book's reply) |
 | `WatchStore.swift`, the watch's app/home file | **Not imported**, written new | The pack model and the private sets' names; this app keeps its own base-plus-log progress (`01-design.md` §2.2) |
 | `WatchBridgePlugin.swift` (and its view controller, which registers the local plugins) | **Imported** as the starting point for WatchBridge v2 | The WatchConnectivity plumbing and the plugin registration are generic; the messages change to v2 |
