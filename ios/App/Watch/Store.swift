@@ -34,7 +34,10 @@ final class Store: ObservableObject {
     let progressNote: String?
     private let writable: Bool                         // false: an unreadable file is still in place, never save over it
     @Published private(set) var progress: WatchProgress
-    @Published private(set) var shown: Shown
+    @Published private(set) var shown: Shown { didSet { recount() } }
+    /// What Home shows beside each set, counted once each time what's shown changes (3 Dec 2026 review: Home filtered
+    /// every set, about 30,000 puzzles, on each redraw).
+    @Published private(set) var counts = HomeCounts()
 
     let sync = Sync()
     private let ratings: [String: [String: Int]]      // type -> id -> Lichess rating, for the Elo update
@@ -59,8 +62,27 @@ final class Store: ObservableObject {
         if let a = loaded.keptAside { print("[watch] progress file kept aside as \(a.lastPathComponent)") }
         progress = p
         shown = p.shown(rating: { t, id in r[t]?[id] })
+        recount()
         sync.start(self)
         updateGlance()
+    }
+
+    struct HomeCounts {
+        var missed = 0, calc = 0, due = 0, newBlind = 0
+        var untried: [String: Int] = [:]                 // Tactics range ("easier" | "near" | "harder") -> untried in it
+    }
+
+    private func recount() {
+        var c = HomeCounts()
+        c.missed = missedTactics().count
+        let ranges = ["easier", "near", "harder"].map { ($0, tacticWindow($0)) }
+        for p in sets?[.tactic] ?? [] where shown.recs.tactic[p.id] == nil {
+            for (k, w) in ranges where w.contains(p.r) { c.untried[k, default: 0] += 1 }
+        }
+        c.calc = untriedCalc.count
+        c.due = dueBlind().count
+        c.newBlind = newBlind().count
+        counts = c
     }
 
     /// The complication's forecast (roadmap #34): tactics to try again and Blind tactics due, now and at each moment one
@@ -113,7 +135,7 @@ final class Store: ObservableObject {
     func record(_ r: WatchResult) -> Int? {
         let before = r.type == "blind" ? shown.blind : shown.tac
         progress.record(r)
-        progress.compact(rating: rating)
+        progress.compact(rating: rating, onlySent: sync.companion)        // with the iPhone app, never fold what it hasn't been sent
         shown = progress.shown(rating: rating)
         save()
         updateGlance()

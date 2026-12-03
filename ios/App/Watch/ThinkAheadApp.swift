@@ -109,17 +109,17 @@ struct HomeView: View {
                     Text(note).font(.footnote).foregroundStyle(Palette.warn)
                 }
                 NavigationLink { TacticSession() } label: {
-                    let missed = store.missedTactics().count, fresh = "\(store.untriedTactics(range).count.formatted()) new"
+                    let missed = store.counts.missed, fresh = "\((store.counts.untried[range] ?? 0).formatted()) new"
                     row("Tactics", store.shown.tac.n == 0 ? "Not rated yet" : "Rating \(store.shown.tac.r)",
                         missed > 0 ? "\(missed.formatted()) to try again · " + fresh : fresh)
                 }
                 NavigationLink { CalcSession() } label: {
-                    row("Calculation", (calcMode == "reveal" ? "Think, then reveal" : "Play it") + " · 2200+", "\(store.untriedCalc.count.formatted()) new")
+                    row("Calculation", (calcMode == "reveal" ? "Think, then reveal" : "Play it") + " · 2200+", "\(store.counts.calc.formatted()) new")
                 }
                 NavigationLink { BlindSession() } label: {
-                    let due = store.dueBlind().count
+                    let due = store.counts.due
                     row("Blind tactics", (store.shown.blind.n == 0 ? "Not rated yet" : "Rating \(store.shown.blind.r)") + " · \(auto ? "Auto, " : "")\(plies) hidden",
-                        due > 0 ? "\(due.formatted()) due for review" : "\(store.newBlind().count.formatted()) new")
+                        due > 0 ? "\(due.formatted()) due for review" : "\(store.counts.newBlind.formatted()) new")
                 }
                 NavigationLink { SettingsView() } label: { Text("Settings") }
                 Section {
