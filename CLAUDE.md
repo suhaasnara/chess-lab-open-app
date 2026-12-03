@@ -64,8 +64,8 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   they need his yes), then `fetch_open.py --pin <full SHA>`; commit `tools/open-pin.json` on its own.
 - **Reusing the private watch code** goes through `tools/import_private_swift.py` (staging outside this repo; the guard
   must fail on the private folder as a whole and pass the allowlisted files), then hand-written files here.
-- **Parity with Open:** the watch records results by Open's rules (Elo K 32 then 16; only the first move's first try
-  counts in Tactics; Calculation's share-of-line score; Blind's record, 3/7/21-day reviews and Auto). Every such rule
+- **Parity with Open:** the watch records results by Open's rules (Elo K 32 then 16; in Tactics a wrong move anywhere
+  in the line is the miss, since Open #60; Calculation's share-of-line score; Blind's record, 3/7/21-day reviews and Auto). Every such rule
   has a test with values produced by Open's own JavaScript, not by this code.
 - Signing: his paid team (`DEVELOPMENT_TEAM` in the project), automatic. Don't change the team, bundle ids or signing
   unless he asks. Nothing goes to App Store Connect or TestFlight without his yes.
