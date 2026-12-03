@@ -73,6 +73,13 @@ final class Store: ObservableObject {
         if g.write(now: Store.now) { WidgetCenter.shared.reloadAllTimelines() }
     }
 
+    /// Recomputes what the screens show as of now, and the complication's forecast: on opening the app, when the
+    /// clock may have moved past a review's due time though nothing in the progress changed.
+    func refresh() {
+        shown = progress.shown(rating: rating)
+        updateGlance()
+    }
+
     private func save() {
         guard writable else { print("[watch] progress not saved: the unreadable file is still in place"); return }
         do { try progress.save(to: file) } catch { print("[watch] progress not saved: \(error)") }

@@ -16,7 +16,9 @@ struct ThinkAheadApp: App {
         WindowGroup {
             if welcomed { HomeView().environmentObject(store).environmentObject(store.sync) } else { FirstLaunch { welcomed = true } }
         }
-        .onChange(of: phase) { _, p in if p == .active { store.sync.flush() } }   // send what waits each time it opens
+        // each time it opens: send what waits, and redraw the counts (a day may have passed since: reviews and misses come
+        // due at midnight, and Home would show yesterday's numbers until something else changed; 3 Dec 2026 review)
+        .onChange(of: phase) { _, p in if p == .active { store.refresh(); store.sync.flush() } }
     }
 }
 
