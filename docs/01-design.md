@@ -180,7 +180,7 @@ One file in the watch app's Documents folder, `progress.json`:
 what is due) is always `base` with `log` replayed on top, using the same rules as Open (the Elo update, the 3/7/21-day
 reviews). When the iPhone confirms some results, they move out of the log because the next `base` already includes
 them. On a watch with no iPhone app, `base` stays empty (rating 1500, as for a new Open visitor) and `log` is the whole
-history; the watch compacts it (folds the oldest entries into `base` once the log passes 2,000 entries) so the file stays
+history; the watch compacts it (folds the oldest entries into `base` once the log passes 5,000 entries, `WatchProgress.compactAbove`) so the file stays
 small.
 
 This is the same idea as "optimistic updates" in web apps: show the user the result at once, and reconcile when the
