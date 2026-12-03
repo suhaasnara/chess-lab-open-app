@@ -49,6 +49,7 @@ struct BlindSession: View {
 
 struct BlindView: View {
     @EnvironmentObject var store: Store
+    @Environment(\.textScale) private var textScale
     @AppStorage(WatchSettings.autoNextBlind) private var autoNext = false
     @AppStorage(WatchSettings.blindAuto) private var auto = false
     @AppStorage(WatchSettings.blindPlies) private var settingPlies = 4
@@ -145,7 +146,7 @@ struct BlindView: View {
     /// The hidden moves, then your moves and the replies in the accent colour, small enough to fit under the board.
     private var strip: some View {
         (Text(hiddenText) + Text(said.isEmpty ? "" : "  " + said.joined(separator: " ")).foregroundColor(Palette.accent))
-            .font(.system(size: 11, weight: .medium))
+            .font(.system(size: 11 * textScale, weight: .medium))
             .lineLimit(hiddenText.count > 46 ? 3 : 2)
             .minimumScaleFactor(0.6)
             .multilineTextAlignment(.center)
