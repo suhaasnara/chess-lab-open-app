@@ -61,4 +61,17 @@ final class SyncEdgeTests: XCTestCase {
         XCTAssertFalse(p.losesHistory(PhoneState(made: now - 1000, applied: [], tac: nil, blind: nil, recs: nil), now: now), "an older state is ignored anyway")
         XCTAssertFalse(WatchProgress(sets: "s").losesHistory(fresh, now: now), "a new watch has nothing to lose")
     }
+
+    func testTheHistoryHandedBackHoldsEverythingTheWatchShows() throws {
+        var p = WatchProgress(sets: "open-x")
+        p.apply(PhoneState(made: 1, applied: [], tac: Rating(r: 1500, n: 40), blind: nil, recs: { var r = Records(); r.tactic["a"] = [1, 1]; return r }()), now: 2)
+        p.record(.tactic(id: "b", ok: false, revealed: false, at: 5, sets: "open-x", rid: "r1"))      // not confirmed yet
+        let h = p.history(rating: rating, now: 9)
+        XCTAssertEqual(h.recs.tactic["a"], [1, 1]); XCTAssertEqual(h.recs.tactic["b"], [0, 5])
+        XCTAssertEqual(h.tac, p.shown(rating: rating).tac); XCTAssertEqual(h.tac.n, 41)
+        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(h.json())) as? [String: Any])
+        XCTAssertEqual(o["kind"] as? String, "history"); XCTAssertEqual(o["v"] as? Int, 1); XCTAssertEqual(o["sets"] as? String, "open-x")
+        let recs = try XCTUnwrap(o["recs"] as? [String: Any]); XCTAssertNotNil(recs["tactic"]); XCTAssertNotNil(recs["calc"]); XCTAssertNotNil(recs["blind"])
+        XCTAssertEqual((o["tac"] as? [String: Any])?["n"] as? Int, 41)
+    }
 }

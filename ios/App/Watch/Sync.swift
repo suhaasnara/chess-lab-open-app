@@ -36,6 +36,18 @@ final class Sync: NSObject, ObservableObject {
         store.markSent(due.map(\.rid))
     }
 
+    /// The watch's whole progress, for an iPhone that lost it (`WatchHistory`; Store.apply). A file, as large as it needs
+    /// to be; one at a time (an older one still waiting is replaced).
+    func sendHistory(_ data: Data) {
+        guard let s = session, s.activationState == .activated, s.isCompanionAppInstalled else { return }
+        for t in s.outstandingFileTransfers where (t.file.metadata?["kind"] as? String) == "history" { t.cancel() }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("history-\(UUID().uuidString).json")
+        do {
+            try data.write(to: url, options: .atomic)
+            s.transferFile(url, metadata: ["kind": "history"])
+        } catch { print("[watch] history not sent: \(error)") }
+    }
+
     private func refresh() {
         companion = session?.isCompanionAppInstalled ?? false
         flush()
@@ -57,6 +69,11 @@ extension Sync: WCSessionDelegate {
 
     nonisolated func sessionCompanionAppInstalledDidChange(_ session: WCSession) {
         Task { @MainActor in self.refresh() }
+    }
+
+    /// A history file reached the iPhone (or failed for good): the copy here is no longer needed.
+    nonisolated func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+        try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
     }
 
     nonisolated func session(_ session: WCSession, didReceive file: WCSessionFile) {

@@ -115,6 +115,21 @@ public struct PhoneState: Codable {
     }
 }
 
+/// The watch's whole progress, handed back to the iPhone when a state shows the iPhone lost history (reinstalled, reset,
+/// an older backup: `WatchProgress.losesHistory`). The site asks before it brings any of it in (option B, his call,
+/// 3 Dec 2026). The same shapes as a state: records by set, the two ratings.
+public struct WatchHistory: Codable, Equatable {
+    public var kind = "history"
+    public var v = 1
+    public let made: Double
+    public let sets: String
+    public let tac: Rating
+    public let blind: Rating
+    public let recs: Records
+
+    public func json() -> Data? { try? JSONEncoder().encode(self) }
+}
+
 /// Open's Blind tactics setting, a default for the watch's own.
 public struct PhoneSettings: Codable, Equatable {
     public let plies: Int?
@@ -263,6 +278,12 @@ public struct WatchProgress: Codable, Equatable {
     public func losesHistory(_ st: PhoneState, now: Double = Date().timeIntervalSince1970 * 1000) -> Bool {
         guard st.made >= base.made || base.made > now + WatchProgress.clockSlack else { return false }
         return (st.tac?.n ?? 0) < base.tac.n || (st.blind?.n ?? 0) < base.blind.n
+    }
+
+    /// What the watch has (the base with the log replayed), to hand back to an iPhone that lost it.
+    public func history(rating: (String, String) -> Int?, now: Double = Date().timeIntervalSince1970 * 1000) -> WatchHistory {
+        let s = shown(rating: rating)
+        return WatchHistory(made: now, sets: sets, tac: s.tac, blind: s.blind, recs: s.recs)
     }
 
     /// Keeps the file small on a watch used for a long time without the iPhone app: past `compactAbove` results, the
