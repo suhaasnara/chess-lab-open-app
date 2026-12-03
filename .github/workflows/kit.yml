@@ -1,9 +1,22 @@
-# The watch app's logic (ios/ThinkAheadKit) on every push, on Linux (cheap): perft totals, Open's Elo, the progress
+# The watch app's logic (ios/ThinkAheadKit), on Linux (cheap): perft totals, Open's Elo, the progress
 # model, and the move generator against chess.js on every position of the watch sets built from the pinned Open.
 name: Watch logic
+# Only when something it tests can change (3 Dec 2026 review): the Kit, the pin and the script that builds the sets.
+# Pushes run it on main; branches run it once, in their pull request (not twice, for the push and the PR).
 on:
   push:
+    branches: [main]
+    paths:
+      - ios/ThinkAheadKit/**
+      - tools/open-pin.json
+      - tools/fetch_open.py
+      - .github/workflows/kit.yml
   pull_request:
+    paths:
+      - ios/ThinkAheadKit/**
+      - tools/open-pin.json
+      - tools/fetch_open.py
+      - .github/workflows/kit.yml
   workflow_dispatch:
 permissions:
   contents: read

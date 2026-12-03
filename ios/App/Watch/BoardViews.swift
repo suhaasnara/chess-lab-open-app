@@ -172,11 +172,17 @@ struct PuzzlePage<Top: View, Strip: View, Below: View>: View {
     @ViewBuilder var strip: () -> Strip
     @ViewBuilder var below: () -> Below
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.textScale) private var textScale
+
+    /* Larger Text (3 Dec 2026 review): the status line and the strip grow with the watch's text size, up to a third
+       larger, and the board gives up that much room; past that the text shrinks to fit, so the board stays playable. */
+    private var statusHeight: CGFloat { (StatusLine.height * textScale).rounded() }
+    private var stripRoom: CGFloat { (stripHeight * textScale).rounded() }
 
     var body: some View {
         let w = watchScreen.width, h = watchScreen.height
         let gap = (h * 0.185).rounded()
-        let room: CGFloat = (stripHeight > 0 ? stripHeight + 4 : 0) + (status != nil ? StatusLine.height + 4 : 0)
+        let room: CGFloat = (stripHeight > 0 ? stripRoom + 4 : 0) + (status != nil ? statusHeight + 4 : 0)
         let bottom: CGFloat = room > 0 ? 12 : 28     // a line under the board keeps its corners clear of the rounded screen
         let side = max(100, min(w * 0.86, h - gap - bottom - room)).rounded()
         ScrollViewReader { proxy in
@@ -187,11 +193,11 @@ struct PuzzlePage<Top: View, Strip: View, Below: View>: View {
                         .frame(width: side, height: side)
                     if stripHeight > 0 {
                         strip()
-                            .frame(width: side, height: stripHeight)
+                            .frame(width: side, height: stripRoom)
                     }
                     if let status {
                         StatusLine(text: status, tone: tone)
-                            .frame(width: side, height: StatusLine.height)
+                            .frame(width: side, height: statusHeight)
                     }
                 }
                 .padding(.top, gap)
@@ -277,9 +283,10 @@ struct StatusLine: View {
     static let height: CGFloat = 16
     let text: String
     let tone: Color
+    @Environment(\.textScale) private var textScale
     var body: some View {
         Text(text)
-            .font(.system(size: 13, weight: .semibold))
+            .font(.system(size: 13 * textScale, weight: .semibold))
             .foregroundStyle(tone)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -295,10 +302,11 @@ struct StatusLine: View {
 /// The ‹ chip at the top left of a puzzle page: back to Home (the bar with the system's back button is hidden).
 struct BackChip: View {
     let action: () -> Void
+    @Environment(\.textScale) private var textScale
     var body: some View {
         Button(action: action) {
             Image(systemName: "chevron.backward")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 13 * textScale, weight: .semibold))
                 .frame(width: NextChip.height, height: NextChip.height)
         }
         .buttonStyle(.plain)
@@ -313,6 +321,7 @@ struct BackChip: View {
 struct NextChip: View {
     static let height: CGFloat = 28
     let action: () -> Void
+    @Environment(\.textScale) private var textScale
 
     var body: some View {
         Button(action: action) {
@@ -320,7 +329,8 @@ struct NextChip: View {
                 Text("Next")
                 Image(systemName: "chevron.forward")
             }
-            .font(.system(size: 13, weight: .semibold))
+            .font(.system(size: 13 * textScale, weight: .semibold))
+            .minimumScaleFactor(0.8)
             .padding(.horizontal, 10)
             .frame(height: Self.height)
         }
@@ -382,5 +392,19 @@ extension View {
     /// Once a puzzle is over (active), the Digital Crown steps through its line (see CrownSteps).
     func crownSteps(_ ply: Binding<Int>, count: Int, active: Bool) -> some View {
         modifier(CrownSteps(ply: ply, count: count, active: active))
+    }
+}
+
+/// How much larger than the default the watch's text size is, for the few fixed sizes on the puzzle page (status
+/// line, chips, Blind's strip): 1 at the default size and smaller, up to 4/3 at the larger ones (3 Dec 2026 review).
+/// The rest of the app uses text styles (.footnote, .headline), which follow Larger Text on their own.
+extension EnvironmentValues {
+    var textScale: CGFloat {
+        switch dynamicTypeSize {
+        case ...DynamicTypeSize.large: return 1
+        case .xLarge: return 1.1
+        case .xxLarge: return 1.2
+        default: return 4.0 / 3
+        }
     }
 }

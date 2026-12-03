@@ -1,0 +1,52 @@
+import XCTest
+@testable import ThinkAheadKit
+
+/// Two sync edge cases from the 3 Dec 2026 review.
+final class SyncEdgeTests: XCTestCase {
+    private let rating: (String, String) -> Int? = { _, _ in 1200 }
+    private let day = 24 * 60 * 60 * 1000.0
+
+    func testAStateFromAPhoneWhoseClockRanAheadDoesNotLockOutLaterOnes() {
+        let now = 1_800_000_000_000.0
+        var p = WatchProgress(sets: "s")
+        p.apply(PhoneState(made: now + 30 * day, applied: [], tac: Rating(r: 1500, n: 10), blind: nil, recs: nil), now: now)
+        XCTAssertEqual(p.base.tac.r, 1500)
+        // the iPhone's clock is right again: its next state is "older", but the base's time is a month in the future
+        p.apply(PhoneState(made: now + 60_000, applied: [], tac: Rating(r: 1520, n: 11), blind: nil, recs: nil), now: now + 60_000)
+        XCTAssertEqual(p.base.tac.r, 1520, "the later state is taken")
+        // an ordinary older state (no clock trouble) is still ignored
+        p.apply(PhoneState(made: now, applied: [], tac: Rating(r: 1, n: 1), blind: nil, recs: nil), now: now + 120_000)
+        XCTAssertEqual(p.base.tac.r, 1520)
+        // and a base only a little ahead (under a day) is trusted
+        var q = WatchProgress(sets: "s")
+        q.apply(PhoneState(made: now + 60_000, applied: [], tac: Rating(r: 1600, n: 5), blind: nil, recs: nil), now: now)
+        q.apply(PhoneState(made: now, applied: [], tac: Rating(r: 1, n: 1), blind: nil, recs: nil), now: now)
+        XCTAssertEqual(q.base.tac.r, 1600)
+    }
+
+    func testWithTheIPhoneAppCompactionFoldsOnlySentResults() {
+        var p = WatchProgress(sets: "s")
+        let n = WatchProgress.compactAbove + 10
+        for i in 0..<n {
+            p.record(.tactic(id: ["a", "b", "c"][i % 3], ok: i % 2 == 0, revealed: false, at: Double(i), sets: "s", rid: "r\(i)"))
+        }
+        // only the newer half was handed to the system; the oldest 1,000 never left the watch
+        p.markSent((1000..<n).map { "r\($0)" }, at: Double(n))
+        let before = p.shown(rating: rating)
+        p.compact(rating: rating, onlySent: true)
+        XCTAssertEqual(p.log.count, WatchProgress.compactAbove / 2)
+        XCTAssertEqual(p.log.filter { p.sent?[$0.rid] == nil }.count, 1000, "every unsent result is kept")
+        XCTAssertEqual(p.shown(rating: rating).recs, before.recs)
+        XCTAssertEqual(p.shown(rating: rating).tac.n, before.tac.n)
+    }
+
+    func testCompactionWithNothingSentFoldsNothing() {
+        var p = WatchProgress(sets: "s")
+        for i in 0..<(WatchProgress.compactAbove + 10) {
+            p.record(.tactic(id: "a", ok: true, revealed: false, at: Double(i), sets: "s", rid: "r\(i)"))
+        }
+        p.compact(rating: rating, onlySent: true)
+        XCTAssertEqual(p.log.count, WatchProgress.compactAbove + 10)
+        XCTAssertEqual(p.base.folded, 0)
+    }
+}

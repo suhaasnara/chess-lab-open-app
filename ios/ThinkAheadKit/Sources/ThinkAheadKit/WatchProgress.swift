@@ -158,6 +158,8 @@ public struct WatchProgress: Codable, Equatable {
 
     /// The log may grow to this many results before the oldest are folded into the base.
     public static let compactAbove = 5000
+    /// How far ahead of the watch's clock a base may claim to be before `apply` treats its time as wrong: a day.
+    public static let clockSlack = 24 * 60 * 60 * 1000.0
 
     public init(sets: String) { self.sets = sets }
 
@@ -228,8 +230,12 @@ public struct WatchProgress: Codable, Equatable {
     /// A state from the iPhone arrives: it becomes the base, and every result it has recorded leaves the log. What is
     /// left (results made after the iPhone built the state, or not yet delivered) is replayed on top, so nothing just
     /// done disappears.
-    public mutating func apply(_ st: PhoneState) {
-        guard st.made >= base.made else { return }            // an older state than the one we have: ignore
+    ///
+    /// An older state than the base is ignored, unless the base claims a time more than a day ahead of `now`: it was made
+    /// by an iPhone whose clock was wrong, and keeping it would lock out every later state (3 Dec 2026 review).
+    public mutating func apply(_ st: PhoneState, now: Double = Date().timeIntervalSince1970 * 1000) {
+        let baseFromTheFuture = base.made > now + WatchProgress.clockSlack
+        guard st.made >= base.made || baseFromTheFuture else { return }
         var b = Base()
         b.made = st.made
         b.tac = st.tac ?? Rating()
@@ -253,15 +259,18 @@ public struct WatchProgress: Codable, Equatable {
 
     /// Keeps the file small on a watch used for a long time without the iPhone app: past `compactAbove` results, the
     /// oldest half is folded into the base. The trade-off: those results can no longer be sent to an iPhone app
-    /// installed later (base.folded counts them). Only types the watch replays are folded.
-    public mutating func compact(rating: (String, String) -> Int?) {
+    /// installed later (base.folded counts them). Only types the watch replays are folded. With the iPhone app installed
+    /// (`onlySent`), only results already handed to the system for delivery are folded, so none is lost on the way
+    /// (3 Dec 2026 review); the oldest results are folded first.
+    public mutating func compact(rating: (String, String) -> Int?, onlySent: Bool = false) {
         guard log.count > WatchProgress.compactAbove else { return }
         let sorted = log.sorted(by: { $0.at < $1.at })
-        let cut = sorted.count - WatchProgress.compactAbove / 2
+        var cut = sorted.count - WatchProgress.compactAbove / 2
         var s = Shown(tac: base.tac, blind: base.blind, recs: base.recs)
         var keep: [WatchResult] = [], folded = 0
-        for (i, r) in sorted.enumerated() {
-            if i < cut, ["tactic", "calc", "blind"].contains(r.type) { WatchProgress.replay(r, into: &s, rating: rating); folded += 1 }
+        for r in sorted {
+            let foldable = ["tactic", "calc", "blind"].contains(r.type) && (!onlySent || sent?[r.rid] != nil)
+            if cut > 0, foldable { WatchProgress.replay(r, into: &s, rating: rating); folded += 1; cut -= 1 }
             else { keep.append(r) }
         }
         base.tac = s.tac; base.blind = s.blind; base.recs = s.recs; base.folded += folded
