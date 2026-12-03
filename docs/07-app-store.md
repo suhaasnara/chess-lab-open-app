@@ -142,7 +142,7 @@ usually takes a day or two. "Manually release this version" keeps it unpublished
 
 **Description** (4,000 max):
 > Think Ahead is a free, open-source chess trainer. Everything runs on your iPhone or iPad, works offline, and needs no
-> account. Nothing you do is uploaded.
+> account. No analytics, and nothing is sent to us.
 >
 > OPENINGS
 > Drill your repertoire against moves real players choose, from 1000-rated club games up to elite play. Import your
@@ -178,13 +178,21 @@ usually takes a day or two. "Manually release this version" keeps it unpublished
 **Keywords** (100 max, commas without spaces; no other apps' names, guideline 2.3.7):
 `chess,puzzles,tactics,openings,trainer,endgames,calculation,blindfold,repertoire,pgn,offline,watch`
 
-**Review notes** (only Apple sees these):
-> No account or sign-in is needed. Everything is bundled and works offline, including in airplane mode. To try it:
-> Today shows a short session; Openings, Tactics and Extra → Calculation or Endgames each work at once. Analyze my
-> games (Extra) fetches public games from Lichess or Chess.com for any username, e.g. "DrNykterstein" on Lichess.
-> Settings (Extra → Settings) → iPhone app has the review reminder, with a "Send a test reminder" button. The Apple
-> Watch app is independent (WKRunsIndependentlyOfCompanionApp) and has its own puzzle sets; with the iPhone app
-> installed, results sync via WatchConnectivity. No data is collected; outside links open in Safari.
+**Review notes** (only Apple sees these; rewritten 3 Dec 2026 so a reviewer finds the native parts, guideline 4.2):
+> No account or sign-in. Everything (puzzles, opening books, the Stockfish engine) is bundled and works fully offline,
+> including in airplane mode. Nothing is downloaded or executed at runtime.
+> Native features to try:
+> 1. Apple Watch app: native SwiftUI, works on its own (Tactics, Calculation, Blind tactics, with their own puzzle
+>    sets; WKRunsIndependentlyOfCompanionApp). With the iPhone app installed, results sync both ways over
+>    WatchConnectivity. A watch complication shows tactics to retry and Blind tactics due.
+> 2. Home-screen and Lock Screen widget ("Think Ahead"): the reviews due; a tap opens that page.
+> 3. PGN files: open any .pgn from Files, Mail or AirDrop with Think Ahead; the app asks where it goes (Analyze, a
+>    repertoire, Guess the move). Play → Share PGN opens the share sheet; Extra → Players → Print, the print sheet.
+> 4. Review reminders: Extra → Settings → iPhone app → "Send a test reminder". Permission is asked there or after a
+>    few results, never at launch.
+> 5. Haptics on right and wrong moves; progress backed up automatically to Files (On My iPhone → Think Ahead).
+> Online (optional): Extra → Analyze my games fetches public games from the Lichess or Chess.com public APIs for a
+> username you type, e.g. "DrNykterstein" on Lichess. No data is collected; outside links open in Safari.
 
 ## Risks at review, and what covers them
 
