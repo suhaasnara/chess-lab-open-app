@@ -116,7 +116,9 @@ them). Sign-in required: **No**. Review notes: below.
    (`set -o pipefail`; never `-sdk`, it breaks the embedded watch app).
 4. Scan **that exact archive**, and keep the output with the notes for this build:
    `python3 -I tools/guard/app_guard.py build build/archives/ThinkAhead-1.0-<build>.xcarchive/Products/Applications/App.app`.
-   It must say clean. Also check the bundled site is the pin: `grep -o 'v=[0-9a-f]*'` on its `public/index.html`.
+   It must say clean. Then check it carries the pinned site and watch sets, file by file (3 Dec 2026; a forgotten
+   `fetch_open.py` or `npx cap sync` otherwise ships an older Open without any error):
+   `python3 -I tools/check_bundle.py build/archives/ThinkAhead-1.0-<build>.xcarchive/Products/Applications/App.app`.
    (The archive is signed for development; Distribute App re-signs it for the App Store.)
 5. Upload: Xcode → Window → Organizer → the archive → **Distribute App** → **App Store Connect** → Upload. The first
    upload makes an **Apple Distribution** certificate in your account (Xcode does it). Export compliance is already

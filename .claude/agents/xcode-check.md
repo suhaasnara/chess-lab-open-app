@@ -38,7 +38,7 @@ grep -E "(error|warning):|\*\* BUILD (SUCCEEDED|FAILED)" "$TMPDIR/xc-app.log" | 
 
 Do the same for the watch log. If a build failed with no `error:` line, show the last 30 lines of its log.
 
-Then run the build scan on the result: `python3 -I tools/guard/app_guard.py build build/DerivedData/Build/Products/Debug-iphonesimulator/App.app`.
+Then run the build scan on the result: `python3 -I tools/guard/app_guard.py build build/DerivedData/Build/Products/Debug-iphonesimulator/App.app`. Then `python3 -I tools/check_bundle.py build/DerivedData/Build/Products/Debug-iphonesimulator/App.app` (the build carries the pinned Open; report a mismatch, it means fetch_open.py or cap sync was skipped).
 
 Report in this shape, and nothing more:
 
