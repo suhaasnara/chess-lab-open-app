@@ -257,6 +257,14 @@ public struct WatchProgress: Codable, Equatable {
         sends = sends?.filter { left.contains($0.key) }
     }
 
+    /// True when applying this state would take the watch back: it is newer than the base (so `apply` takes it) but has
+    /// fewer rated games in Tactics or Blind tactics than the base. Ratings only count up, so the iPhone has lost history:
+    /// the app reinstalled, a reset, or an older backup restored (3 Dec 2026 review). The watch keeps a copy first.
+    public func losesHistory(_ st: PhoneState, now: Double = Date().timeIntervalSince1970 * 1000) -> Bool {
+        guard st.made >= base.made || base.made > now + WatchProgress.clockSlack else { return false }
+        return (st.tac?.n ?? 0) < base.tac.n || (st.blind?.n ?? 0) < base.blind.n
+    }
+
     /// Keeps the file small on a watch used for a long time without the iPhone app: past `compactAbove` results, the
     /// oldest half is folded into the base. The trade-off: those results can no longer be sent to an iPhone app
     /// installed later (base.folded counts them). Only types the watch replays are folded. With the iPhone app installed
