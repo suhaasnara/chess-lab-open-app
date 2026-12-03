@@ -25,7 +25,7 @@ struct BoardView: View {
             let s = side / 8
             ZStack(alignment: .topLeading) {
                 // the wood has a light square top left from either side (a8 for White, h1 for Black), so it never turns
-                Image("maple").resizable().interpolation(.high)
+                Image("maple").resizable().interpolation(.high).accessibilityHidden(true)
                 VStack(spacing: 0) {
                     ForEach(0..<8, id: \.self) { row in
                         HStack(spacing: 0) {
@@ -100,6 +100,21 @@ struct BoardView: View {
         .frame(width: s, height: s)
         .contentShape(Rectangle())
         .onTapGesture { onTap?(sq) }
+        // VoiceOver (3 Dec 2026 review): each square reads as one button, "e4, white knight", and says when it is the
+        // picked piece or a legal move, so a puzzle can be played without seeing the board. A double tap is the same tap.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(BoardView.spoken(sq, board.squares[sq]))
+        .accessibilityValue(selected == sq ? "picked" : dots.contains(sq) ? "can move here" : cross == sq ? "wrong move" : "")
+        .accessibilityAddTraits(onTap == nil ? [] : selected == sq ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { onTap?(sq) }
+    }
+
+    /// What VoiceOver says for a square: its name, then the piece on it ("e4, white knight"), or "empty".
+    static func spoken(_ sq: Int, _ piece: Character?) -> String {
+        guard let p = piece else { return "\(Board.name(sq)), empty" }
+        let names: [Character: String] = ["k": "king", "q": "queen", "r": "rook", "b": "bishop", "n": "knight", "p": "pawn"]
+        let kind = names[Character(String(p).lowercased())] ?? "piece"
+        return "\(Board.name(sq)), \(Board.isWhite(p) ? "white" : "black") \(kind)"
     }
 }
 
@@ -270,6 +285,10 @@ struct StatusLine: View {
             .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity)
             .accessibilityAddTraits(.updatesFrequently)
+            // a new verdict ("Solved ✓", "Try again") is spoken as it appears, not only felt as a buzz
+            .onChange(of: text) { _, new in
+                if !new.isEmpty { AccessibilityNotification.Announcement(new).post() }
+            }
     }
 }
 
