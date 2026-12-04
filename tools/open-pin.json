@@ -1,6 +1,6 @@
 {
  "_about": "The Open build bundled in the app (www/), copied by tools/fetch_open.py. Change it only with that script's --pin, in its own commit.",
- "commit": "b1c8846bf55e9bd2c0f4a8458dc887a01cd19568",
+ "commit": "c9eccae549efae76b866857f17e04add996b3858",
  "files": {
   "404.html": "1d1ae35d2ead2a9e899ce35a5cb5279d2a371843574c9e0b4ae2a92b391440fb",
   "apple-touch-icon.png": "3f475cc10d9b60a13a4a7424053f43399e2ada4dd40a6b192052ada35b59244c",
@@ -77,7 +77,7 @@
   "js/endgames.js": "21131a712a6b7d10e02de66fd9a11d2c6d93c23f4c730f3dc8f92e02fae9cd38",
   "js/gameview.js": "d6954e28042fb918b9e4abc06a8ac24b8feaa38c5fb33fea8a4dfe0526d45a7b",
   "js/gtm.js": "32a2cd742f5d2bd4f647b70414e8d14e4579b68f65a315364de8858a3442f709",
-  "js/native.js": "c4c95143836e7aa968689fc2c0e2580e4becb92aa0d1ea0f8d757253f9a03479",
+  "js/native.js": "c56578f93fc402adb259012967a3768d49dabc08bfd43e217ba6982013742a8c",
   "js/openings.js": "0873a098e3c58aaa62ba3dd98f38f42e2dd73e3688cb2376f6c5ac7efdcd931d",
   "js/pgnfile.js": "b93b28980eb4e0850a490dec7647ec50a27e4555f5638b993b934a9ac1ebfe60",
   "js/play.js": "141d283b879b403838ce162b436f690281b5773048c502ece0da5fec656a2b4b",
@@ -102,7 +102,7 @@
   "shared/engine.js": "72fed93e9fd34560986eac8e98bfb7e5887d8ce0d5c898fa046e31857f07d918",
   "shared/help.js": "33b61e50f92839723f47f9f4f03227f1914666cb9cd1137280a9ef545ae7ef19",
   "shared/keys.js": "49cea0aec4c2ad94442c1d5375db4f201904759b79c10415c452a50345bcdf57",
-  "shared/native.js": "aca2f8710c516e168a0eb6bce55ca01e487a7599807f968989d5a583aa5270da",
+  "shared/native.js": "62631e4df4601a97c78da25cbe544943635b7210aadf67a4fe5aef2f71c134fc",
   "shared/nav.js": "36600bb7f3e8ed6718b42c445cb822cf914af59ea00d9d238e7da12cc37fa565",
   "shared/net.js": "4073eb2e8be66e6f2f620c45f05e8153d923b09d4c2945cf99e5161ef7600c9f",
   "shared/perf.js": "1c267154ba1e3bf14b93b15c44abddc01416b375ed00b1b49f325dc0ca35493a",
