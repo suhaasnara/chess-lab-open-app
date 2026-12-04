@@ -218,6 +218,8 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   (`site/js/textsize.js`: root font-size min(system body size, 21px), 17px at the default, `html.dt`); the phone tab bar
   keeps its size. Checked in the simulator at the largest accessibility size: capped, tab bar on one line. Open pinned at
   `090597f`, sets `open-090597f-7dba3697` (same puzzles). Build number 8 for **1.0 (8)**.
+- **4 Dec, after 1.0 (8)** (Open #69, the last of CLR-293): list dots said in words, Today's heading, a skip link. Open
+  pinned at `470cd37`, sets `open-470cd37-7dba3697` (same puzzles); for the version after 1.0 (8), build number unchanged.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
