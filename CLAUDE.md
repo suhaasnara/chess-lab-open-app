@@ -204,6 +204,11 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   glance's `puzzle` (Kit `Glance.Puzzle`, checked: legal setup move, one king each); a tap opens it in Tactics by
   `thinkahead://puzzle?id=`; Open's maple board and cburnett pieces in the widget's own catalog). Open pinned at
   `c9eccae`, sets `open-c9eccae-7dba3697` (same puzzles). Not yet checked on a device: a shortcut run from Spotlight.
+- **4 Dec, toward 1.0 (8)** (app #75 and this PR, Open #64; roadmap #200, #199, #481): watch Blind goes to 10, 12 and 16
+  hidden moves on 44 mm and larger (`blindMaxPlies`: the sets carry 16; 40/41 mm stay at 8, #284); Back up now also
+  opens iOS's Save to sheet for a copy anywhere, such as iCloud Drive (`WatchBridge.saveTo`); the app asks for a rating
+  on the 5th day Today's session is finished, again only after 120 days (`Native.sessionDone`, `WatchBridge.requestReview`;
+  none in TestFlight). Open pinned at `b35fe1a`, sets `open-b35fe1a-7dba3697` (same puzzles).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run

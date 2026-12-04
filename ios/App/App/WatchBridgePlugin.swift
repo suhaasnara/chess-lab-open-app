@@ -3,6 +3,7 @@ import UIKit
 import Capacitor
 import WatchConnectivity
 import WidgetKit
+import StoreKit
 import ThinkAheadKit
 
 /*
@@ -37,6 +38,10 @@ import ThinkAheadKit
    file (kind "history"). It waits here until the page has asked "Bring them in?" and answered.
  - share({name, text}): iOS's share sheet for a file the page made (a game's PGN): AirDrop, Messages, Mail, Save to
    Files, another chess app. Resolves {shared} when the sheet closes.
+ - saveTo({name, text}) (4 Dec 2026, roadmap #199): iOS's Save to sheet (a document picker exporting a copy) for the
+   backup, so a copy can go to iCloud Drive or any folder in Files. Resolves {saved, folder} or {saved: false}.
+ - requestReview() (roadmap #481): asks iOS to show the App Store rating prompt. iOS decides whether it shows (at most
+   3 times a year, never in TestFlight or a development build); the page picks the moment.
 */
 @objc(WatchBridgePlugin)
 public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
@@ -52,7 +57,9 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "incoming", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getHistory", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "clearHistory", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "clearHistory", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "saveTo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
     ]
 
     private let queue = DispatchQueue(label: "thinkahead.watchbridge")
@@ -114,6 +121,44 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
                 pop.permittedArrowDirections = []
             }
             host.present(sheet, animated: true)
+        }
+    }
+
+    /// The Save to sheet's delegate, kept while the sheet is up (a picker holds its delegate weakly).
+    private var saving: SaveTo?
+
+    @objc func saveTo(_ call: CAPPluginCall) {
+        guard let text = call.getString("text") else { call.reject("text missing"); return }
+        // a plain file name: no folders, no hidden file, a .json ending
+        var name = (call.getString("name") ?? "backup.json").components(separatedBy: CharacterSet(charactersIn: "/\\:")).joined(separator: "-")
+        name = String(name.drop { $0 == "." }.prefix(100))
+        if name.isEmpty { name = "backup.json" }
+        if !name.lowercased().hasSuffix(".json") { name += ".json" }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("save-\(UUID().uuidString)")
+        let url = dir.appendingPathComponent(name)
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try Data(text.utf8).write(to: url, options: .atomic)
+        } catch { call.reject("could not write the file: \(error.localizedDescription)"); return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let host = self.bridge?.viewController else { try? FileManager.default.removeItem(at: dir); call.reject("no view"); return }
+            if let old = self.saving { old.finish(nil) }                      // one sheet at a time
+            let picker = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+            let d = SaveTo(dir: dir) { [weak self] folder in
+                call.resolve(folder.map { ["saved": true, "folder": $0] } ?? ["saved": false])
+                self?.saving = nil
+            }
+            picker.delegate = d
+            self.saving = d
+            host.present(picker, animated: true)
+        }
+    }
+
+    @objc func requestReview(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let scene = self?.bridge?.viewController?.view.window?.windowScene else { call.resolve(["asked": false]); return }
+            AppStore.requestReview(in: scene)
+            call.resolve(["asked": true])
         }
     }
 
@@ -287,4 +332,24 @@ class ThinkAheadViewController: CAPBridgeViewController {
             sv.bouncesZoom = false
         }
     }
+}
+
+/// The Save to sheet's delegate: says which folder the copy went to (its name only), or nil when cancelled, once, then
+/// removes the temporary copy.
+final class SaveTo: NSObject, UIDocumentPickerDelegate {
+    private let dir: URL
+    private var done: ((String?) -> Void)?
+
+    init(dir: URL, done: @escaping (String?) -> Void) { self.dir = dir; self.done = done }
+
+    func finish(_ folder: String?) {
+        try? FileManager.default.removeItem(at: dir)
+        done?(folder); done = nil
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        finish(urls.first.map { $0.deletingLastPathComponent().lastPathComponent } ?? "Files")
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish(nil) }
 }
