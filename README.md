@@ -42,7 +42,8 @@ Needs Xcode 26+, Node 22+, Python 3, and an Apple developer team for running on 
 5. Try the sync: solve a few puzzles on the watch, then open Think Ahead on the iPhone. Settings → iPhone app says
    "Recorded N results from the watch"; the watch's Home says "Synced with iPhone …".
 
-Moving to a newer Open: `python3 -I tools/fetch_open.py --pin <full commit SHA>`, then `python3 -I tools/fetch_open.py`,
+Moving to a newer Open: `python3 -I tools/bump_open.py <full commit SHA>` (the pin, the copy, `npx cap sync ios`, the
+compile checks, the leak guard and `tools/check_bundle.py`, stopping at the first failure), then
 `python3 -I tools/make_watch_assets.py` (if the pieces or board changed), and commit `tools/open-pin.json` on its own.
 
 ## Check it
