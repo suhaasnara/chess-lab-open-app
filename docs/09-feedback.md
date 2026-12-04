@@ -71,8 +71,8 @@ clear from the code. Never mark an unreproduced item fixed.
 - **Each fix gets a test** that fails without it: Open's unit tests or its browser checks for a page, `swift test` for
   watch logic. A record or rating rule keeps its values from Open's own JavaScript (CLAUDE.md, Parity with Open).
 - **Open first, then the pin.** Open's PR is checked (`node --max-old-space-size=8192 run.js` in `tests/`, the browser
-  checks), merged **only with his yes** (merging deploys the website), then: `python3 -I tools/fetch_open.py --pin <full
-  SHA>`, `python3 -I tools/fetch_open.py`, `npx cap sync ios`, and `tools/open-pin.json` committed on its own. After
+  checks), merged **only with his yes** (merging deploys the website), then: `python3 -I tools/bump_open.py <full
+  SHA>` (every step of the bump, stopping at the first failure) and `tools/open-pin.json` committed on its own. After
   merging more than one Open PR, run Open's unit tests on main before pinning.
 - **Swift changes:** the `xcode-check` agent (App and Watch schemes), then `app_guard.py build` on its `App.app`.
 - **Before every push, here:** `python3 -I tools/guard/app_guard.py all` and `(cd ios/ThinkAheadKit && swift test -c

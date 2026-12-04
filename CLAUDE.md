@@ -24,13 +24,16 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 | `ios/App/Watch/Sets/` (generated, gitignored) | The three puzzle sets the watch carries, built from the pinned Open |
 | `ios/ThinkAheadKit/` | The watch's logic as a Swift package (Board, the sets, `WatchProgress`, `Rules`), tested with `swift test` |
 | `tools/guard/` | The leak guard (`app_guard.py`; `privacy_guard.py` is a pinned copy of Open's, never edited here; `assets.lock`) |
-| `tools/` | `fetch_open.py`, `check_bundle.py`, `make_watch_assets.py`, `install_icon.swift` (his icon), `make_splash.swift` (the launch image), `check_network.py`, `import_private_swift.py` |
+| `tools/` | `fetch_open.py`, `bump_open.py` (a pin bump in one command), `check_bundle.py`, `make_watch_assets.py`, `install_icon.swift` (his icon), `make_splash.swift` (the launch image), `check_network.py`, `import_private_swift.py` |
 | `.github/workflows/` | `guard.yml` (Linux, every push) and `kit.yml` (Linux, PRs and main, when the Kit, the pin or `fetch_open.py` change), `app-build.yml` (macOS, by hand only) |
 | `.claude/agents/xcode-check.md` | Runs the two compile checks and the build scan, reports only the result |
 
 ## Run / test
 - Needs Xcode 26+ (he is on 27.2), Node 22+, Python 3. Devices: iPhone 15 Pro, Apple Watch Ultra 2, iPad (9th gen).
 - Setup: `npm ci` → `python3 -I tools/fetch_open.py` → `npx cap sync ios`. Re-run the last two after a pin or plugin change.
+- **A pin bump:** `python3 -I tools/bump_open.py <full Open SHA>` runs every step in order (pin, copy, cap sync, the two
+  compile checks, `app_guard.py build`, `check_bundle.py`, `app_guard.py all`), stops at the first failure, says whether
+  the watch's puzzles changed and whether Open's own guard moved; then commit `tools/open-pin.json` on its own.
 - Free, local, before every push: `python3 -I tools/guard/app_guard.py all`; `(cd ios/ThinkAheadKit && swift test -c release)`.
 - Compile checks (prefer the `xcode-check` agent): the `App` and `Watch` schemes with
   `-destination 'generic/platform=iOS Simulator'` / `'generic/platform=watchOS Simulator'`, `-derivedDataPath build/DerivedData
