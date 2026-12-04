@@ -193,7 +193,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   its whole progress (`WatchHistory`, a `transferFile` of kind `history`, one at a time). The iPhone app keeps it
   (`WatchBridge.getHistory` / `clearHistory`, a `history` event) and the page asks "Bring in your watch's progress?":
   Bring them in merges by Open's rules (a record the iPhone lacks or has older; a rating that counted more games), No
-  (a Reset meant it) takes nothing. Either way the history is forgotten and the watch follows the iPhone. Lands in 1.0 (6).
+  (a Reset meant it) takes nothing. Either way the history is forgotten and the watch follows the iPhone. Open pinned at `b1c8846` (Open #61, a lighter first load; #62). Lands in 1.0 (6).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
