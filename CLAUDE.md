@@ -214,6 +214,10 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   focus and close on Escape (`window.Dialogs`; the app's own sheets still wait for their buttons); hidden drop-downs
   are aria-hidden. Open pinned at `9c797ef`, sets `open-9c797ef-7dba3697` (same puzzles). Not yet checked on a device:
   VoiceOver on the iPhone board, an iPad hardware keyboard on Today and Tactics.
+- **4 Dec, Dynamic Type** (Open #68, CLR-293): on iOS the page's text follows the system text size
+  (`site/js/textsize.js`: root font-size min(system body size, 21px), 17px at the default, `html.dt`); the phone tab bar
+  keeps its size. Checked in the simulator at the largest accessibility size: capped, tab bar on one line. Open pinned at
+  `090597f`, sets `open-090597f-7dba3697` (same puzzles). Build number 8 for **1.0 (8)**.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run

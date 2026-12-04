@@ -1,6 +1,6 @@
 {
  "_about": "The Open build bundled in the app (www/), copied by tools/fetch_open.py. Change it only with that script's --pin, in its own commit.",
- "commit": "9c797ef7efe4b736c4ac9c11cf4413a1b0987d0c",
+ "commit": "090597f98640e2fb3a6d0235c2356e3cea4ae26b",
  "files": {
   "404.html": "1d1ae35d2ead2a9e899ce35a5cb5279d2a371843574c9e0b4ae2a92b391440fb",
   "apple-touch-icon.png": "3f475cc10d9b60a13a4a7424053f43399e2ada4dd40a6b192052ada35b59244c",
@@ -64,7 +64,7 @@
   "data/tactics-today.json": "ef5f4634dd39e3abf6821730c32cf89da83faeb61005fb3e0c6331a48617cfb2",
   "data/tactics.json": "a7d9bd1bec23cdfff13a86a54f5aa4a59ffa6b80ba8eb1738e601844843edd78",
   "fonts.css": "2b8667fa2716ead586d9a9229783116b218e0e01e8d532b42015cfed6d86f2d1",
-  "index.html": "b33ad3ca32480be954702527af6e136c2914e8284c8783d3d28356d6ff462022",
+  "index.html": "acd6fbceb89b888fc8fbdfe5dd7c799c59fe0f17d9783f4238a2a9fea9c63485",
   "js/agames.js": "66c580e5c89f8cf758dfcd7f155d9a3c9a3b3e942210e1f3ce1da23161ea38e8",
   "js/analyze.js": "7e3cfb8f135f77ecb79cbf7ad396e81c522f41e102719e76a644d33a0b8bff4b",
   "js/astats.js": "8607dc961ec9421c0e1c88f7b61f763840ab3fb74d8841bc8fdabf083da47673",
@@ -87,6 +87,7 @@
   "js/settingspage.js": "debf0322e13607d51c9431d3d64db441eb1096e76180b71d1a1a3998f701630c",
   "js/shared.js": "d5528ec4331fd31dd5d14d421bbb8e0afcaf23daad092bd4f38557c83132b5c3",
   "js/tactics.js": "bd48866b3c664ab9cd316933185baf0e42809421efc36eeb966fc9b1fbda761c",
+  "js/textsize.js": "3de2539dc7e4234f4013b1ca7ce567726d86cd595b082003cd5e14bcbaba7016",
   "js/today.js": "0531d83310d1c23c81cd954ad747990332fb26c087b93f431767381a87468e5f",
   "js/watch.js": "ff567b302f975584d34b752c64c543305ce0a9b51a8f84cb4c619ad8c5328981",
   "sf/Copying.txt": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
@@ -120,7 +121,7 @@
   "shared/varline.js": "9c82c554e21828284a490f8eb6937ed902b01976e9cb4833b834e3e6d146b280",
   "shared/winpct.js": "e528a9fd91150b1d2cadcfebc591e7d57953bac9c58a298e3bcb8fac53253040",
   "shared/yearly.js": "3bf400c3804a1f4390da7c163b5939ccb4ae3278de89a27debe1a9f0222fa903",
-  "style.css": "4b125be00d7ec63d1b9bc4b034318e5b38178aa4ba8099c08d62f78a73379e5a",
+  "style.css": "b26a02e4b529a9a8eac6c005214e42fc7128bf7a4aef0d67bf660f9eec2e9f52",
   "vendor/LICENSE-chessjs.txt": "c09370a8369f5626b396dbb8f77306dd9bbcc48f973977f37067e06de29684ad",
   "vendor/chess.js": "1a6803b787dc4a6f71aabdd0b010cee7bf0fc70ce032f5ed8d7738684d431bfc"
  },
