@@ -175,7 +175,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   number" raised the build to 2 in the upload; the project still says 1). Both scanned clean. Next: TestFlight internal
   testing on his devices (step G of `docs/07-app-store.md`). **1.0 (3) on 1 Dec** (TestFlight notes round 1: main
   `360f41d` + the build number, Open `b103e1e`, by `xcodebuild -exportArchive`; the project now says 3; scan clean, 163
-  files). **1.0 (4) on 3 Dec** (the deep review fixes, app #63/#64: main `84af178`, Open `b103e1e`, by `xcodebuild -exportArchive`; scan clean, 163 files; `check_bundle.py` passed). **The next upload is 1.0 (5).**
+  files). **1.0 (4) on 3 Dec** (the deep review fixes, app #63/#64: main `84af178`, Open `b103e1e`, by `xcodebuild -exportArchive`; scan clean, 163 files; `check_bundle.py` passed). **1.0 (5) on 3 Dec** (the third review round, app #66/#67: main `ea69cda`, Open `384459e`, by `xcodebuild -exportArchive`; scan clean, 168 files; `check_bundle.py` passed; installed on his three devices). **The next upload is 1.0 (6).**
 - **1 Dec, TestFlight notes round 1** (his iPhone; Open #58, #57; roadmap rows "Openings: the result shown twice", "Extra
   shows a due badge", "Analyze my games sat alone", "Today: make Analyze my games clear", "Redo line gets the usual redo
   arrow"): Openings drops the strip under the board (the card says the result once); Extra's "N due" badges show on phones
@@ -188,6 +188,12 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   games (`WatchProgress.losesHistory`), `tools/check_bundle.py`, Kit CI on PRs and main only. Watch Tactics: a wrong move
   anywhere in the line is the miss (Open #60, his call). Open pinned at `384459e` (its CSP, licences, structured data;
   the guard allows `schema.org` and `www.adobe.com`), sets `open-384459e-7dba3697` (same puzzles).
+- **3 Dec, the watch hands its history back** (option B, his call; this app's `claude/watch-history-b`, Open
+  `claude/watch-history-b`): when an iPhone state would lose games (`losesHistory`), the watch keeps its copy and sends
+  its whole progress (`WatchHistory`, a `transferFile` of kind `history`, one at a time). The iPhone app keeps it
+  (`WatchBridge.getHistory` / `clearHistory`, a `history` event) and the page asks "Bring in your watch's progress?":
+  Bring them in merges by Open's rules (a record the iPhone lacks or has older; a rating that counted more games), No
+  (a Reset meant it) takes nothing. Either way the history is forgotten and the watch follows the iPhone. Open pinned at `b1c8846` (Open #61, a lighter first load; #62). Lands in 1.0 (6).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run

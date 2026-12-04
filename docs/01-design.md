@@ -195,6 +195,7 @@ WatchConnectivity, the same framework as the private app, but with the direction
 | `result` | watch → iPhone | `transferUserInfo` | queued by watchOS, delivered in order even hours later; the private app's proven path |
 | `state` | iPhone → watch | `transferFile` (kind `state`) | the iPhone's merged progress for the three sets; can be ~100 KB, too big for application context; a newer one replaces one still waiting |
 | `sets` | iPhone → watch | `transferFile` (kind `sets`) | only when the iPhone build carries newer sets than the watch (2.4) |
+| `history` | watch → iPhone | `transferFile` (kind `history`) | 3 Dec 2026, option B: only when a state has fewer rated games than the watch (`WatchProgress.losesHistory`: the app reinstalled, a reset, an older backup). The watch keeps a copy, sends its whole progress (`WatchHistory`), and the site asks "Bring them in?" before merging it (newer records win, the rating with more games); No forgets it |
 
 **A result** (one per finished puzzle):
 

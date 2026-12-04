@@ -1,7 +1,7 @@
 {
   "_about": "tools/guard/privacy_guard.py is a copy of Open's guard, never edited here. app_guard.py pin checks that the copy still has this SHA-256; CI also fetches Open at this commit and compares. To update: copy the new file from Open, change commit and sha256 together, in one PR.",
   "repo": "suhaasnara/chess-lab-open",
-  "commit": "8eb0c44d180d9cb1c0c1a19e31a10edfd53c7878",
+  "commit": "b1c8846bf55e9bd2c0f4a8458dc887a01cd19568",
   "path": "tools/privacy_guard.py",
-  "sha256": "cffc4ffb9edc0bb2d4635e6922cf9cda4ab9fc4b919ecb790af5627c36e45703"
+  "sha256": "6a4ab588be70a83ae9b9e94ff131785315068299d4d8b76711b3c06b45bd6706"
 }

@@ -133,7 +133,9 @@ final class Store: ObservableObject {
             let copy = file.deletingLastPathComponent().appendingPathComponent("progress-before-iphone-\(Int(Store.now)).json")
             do {
                 try progress.save(to: copy)
-                progressNote = "Your iPhone sent less progress than this watch had (reinstalled or reset?). The watch's copy is kept."
+                progressNote = "Your iPhone sent less progress than this watch had (reinstalled or reset?). The watch's copy is kept, and your iPhone will ask whether to bring it in."
+                // option B (his call, 3 Dec 2026): hand the whole history back; the iPhone asks before it takes any of it
+                if let data = progress.history(rating: rating).json() { sync.sendHistory(data) }
             } catch { print("[watch] state not applied: no copy of this watch's progress could be saved: \(error)"); return }
         }
         progress.apply(st)

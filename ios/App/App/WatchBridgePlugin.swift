@@ -32,6 +32,9 @@ import ThinkAheadKit
    App Group folder the home-screen widget reads, and the widget is asked to redraw when what it shows changed.
  - incoming(): what iOS handed the app while the page wasn't listening (a .pgn file, a widget's link; Incoming.swift),
    taken once. An "incoming" event says more arrived.
+ - getHistory() / clearHistory() and a "history" event (3 Dec 2026, option B): when a state showed this iPhone has less
+   progress than the watch (the app reinstalled, a reset, an older backup), the watch sends its whole progress back as a
+   file (kind "history"). It waits here until the page has asked "Bring them in?" and answered.
  - share({name, text}): iOS's share sheet for a file the page made (a game's PGN): AirDrop, Messages, Mail, Save to
    Files, another chess app. Resolves {shared} when the sheet closes.
 */
@@ -47,7 +50,9 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setGlance", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "incoming", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getHistory", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearHistory", returnType: CAPPluginReturnPromise)
     ]
 
     private let queue = DispatchQueue(label: "thinkahead.watchbridge")
@@ -124,6 +129,26 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
         if let data = try? JSONSerialization.data(withJSONObject: arr) {
             try? data.write(to: pendingURL, options: .atomic)
         }
+    }
+
+    // MARK: the watch's history (option B, 3 Dec 2026)
+
+    /// Where a history from the watch waits until the page has asked about it (only the newest is kept).
+    private var historyURL: URL { pendingURL.deletingLastPathComponent().appendingPathComponent("watch-history.json") }
+
+    /// The watch's whole progress, if one arrived and the page hasn't answered yet: {history} or {} when there is none.
+    @objc func getHistory(_ call: CAPPluginCall) {
+        queue.async {
+            guard let data = try? Data(contentsOf: self.historyURL),
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  (obj["kind"] as? String) == "history" else { call.resolve([:]); return }
+            call.resolve(["history": obj])
+        }
+    }
+
+    /// The page answered (brought it in, or not): forget it.
+    @objc func clearHistory(_ call: CAPPluginCall) {
+        queue.async { try? FileManager.default.removeItem(at: self.historyURL); call.resolve() }
     }
 
     // MARK: methods called by the site
@@ -222,6 +247,16 @@ public class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     /// A state reached the watch (or failed for good): its temporary file is no longer needed.
     public func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
         try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+    }
+
+    /// The watch's history (kind "history"), sent when a state showed this iPhone has less than the watch: kept until
+    /// the page asks whether to bring it in. The file is deleted when this method returns, so it is copied now.
+    public func session(_ session: WCSession, didReceive file: WCSessionFile) {
+        guard (file.metadata?["kind"] as? String) == "history", let data = try? Data(contentsOf: file.fileURL) else { return }
+        queue.async {
+            try? data.write(to: self.historyURL, options: .atomic)
+            DispatchQueue.main.async { self.notifyListeners("history", data: [:], retainUntilConsumed: true) }
+        }
     }
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
