@@ -187,11 +187,14 @@ struct SettingsView: View {
     @AppStorage(WatchSettings.blindRun) private var run = 0
     @AppStorage(WatchSettings.coords) private var coords = true
 
-    /// 2, 4, 6, 8, plus the number in use when it is another one (from the iPhone, or where Auto left it): the picker
-    /// showed nothing for it (roadmap #282).
-    private var choices: [Int] { Set([2, 4, 6, 8] + (auto ? [] : [plies])).sorted() }
+    /// 2, 4, 6, 8, and on a 44 mm or larger watch 10, 12 and 16 (roadmap #200: he liked 8 and wanted more; 16 is what
+    /// the sets carry and the site's own maximum), plus the number in use when it is another one (from the iPhone, or
+    /// where Auto left it): the picker showed nothing for it (roadmap #282).
+    private var choices: [Int] {
+        Set([2, 4, 6, 8] + (blindMaxPlies > 8 ? [10, 12, 16] : []) + (auto ? [] : [plies])).sorted()
+    }
 
-    /// Auto, 2, 4, 6, 8 hidden plies (Auto starts from the current number and moves with your streak).
+    /// Auto, then the choices (Auto starts from the current number and moves with your streak).
     private var hidden: Binding<Int> {
         Binding(get: { auto ? 0 : plies }, set: { v in
             if v == 0 { auto = true } else { auto = false; plies = v }
