@@ -14,7 +14,10 @@ import ThinkAheadKit
 */
 @main
 struct ThinkAheadWidgets: WidgetBundle {
-    var body: some Widget { DueWidget() }
+    var body: some Widget {
+        DueWidget()
+        PuzzleWidget()
+    }
 }
 
 struct DueWidget: Widget {
@@ -159,7 +162,7 @@ struct DueView: View {
     }
 }
 
-private extension View {
+extension View {
     /// iOS 17 draws a widget's ground itself (and removes it in StandBy and on a tinted home screen); iOS 16 needs it here,
     /// on the home screen only (the Lock Screen's widgets have none).
     @ViewBuilder func widgetGround(home: Bool) -> some View {

@@ -103,3 +103,46 @@ final class GlanceTests: XCTestCase {
         XCTAssertNil(Glance.decode(Data()).flatMap { $0.point(at: 0) })
     }
 }
+
+/// The puzzle widget's puzzle (roadmap #479).
+final class GlancePuzzleTests: XCTestCase {
+    private let fen = "r3k3/ppp1qp2/1b1p3p/4p2r/2B1P1b1/P1PP1P2/1P4PQ/RN3R1K b q - 2 18"   // Lichess 00FF5, before e7h4
+
+    private func glance(_ puzzle: String) -> Glance? {
+        let head = ##"{"v":1,"made":1,"points":[{"at":1,"n":2,"lines":["2 drills"],"hash":"#drills"}],"puzzle":"##
+        return Glance.decode(Data((head + puzzle + "}").utf8))
+    }
+
+    /// The position shown is the one you face: the setup move played, and it is the highlight.
+    func testThePuzzleShowsThePositionAfterTheSetupMove() throws {
+        let g = try XCTUnwrap(glance(#"{"id":"00FF5","fen":"\#(fen)","pre":"e7h4","title":"Puzzle 1","rating":1919}"#))
+        let p = try XCTUnwrap(g.puzzle)
+        XCTAssertEqual(p.title, "Puzzle 1"); XCTAssertEqual(p.rating, 1919)
+        let pos = try XCTUnwrap(p.position)
+        XCTAssertTrue(pos.board.whiteToMove, "White to move after Black's setup move")
+        XCTAssertEqual(pos.board.squares[Board.square("h4")!], "q")
+        XCTAssertNil(pos.board.squares[Board.square("e7")!])
+        XCTAssertEqual(pos.last.map { [$0.0, $0.1] }, [Board.square("e7")!, Board.square("h4")!])
+    }
+
+    /// A puzzle the widget can't show or the app can't open is dropped, and the reviews forecast still reads.
+    func testABadPuzzleIsDroppedNotTheGlance() {
+        for bad in [#"{"id":"../x","fen":"\#(fen)"}"#, #"{"id":"a","fen":"8/8/8 w - - 0 1"}"#,
+                    #"{"id":"a","fen":"\#(fen)","pre":"e7h9"}"#, #"{"id":"a","fen":"\#(fen)","pre":"a1a2"}"#,
+                    #"{"id":"a","fen":"\#(fen)","rating":"high"}"#, #""no""#, "null"] {
+            let g = glance(bad)
+            XCTAssertNotNil(g, bad); XCTAssertNil(g?.puzzle, bad); XCTAssertEqual(g?.points.first?.n, 2, bad)
+        }
+        XCTAssertNotNil(glance(#"{"id":"a","fen":"\#(fen)"}"#)?.puzzle, "no setup move: the position as stored")
+    }
+
+    /// A new puzzle is a change the widget must redraw for, even when the counts are the same.
+    func testANewPuzzleIsANewForecast() throws {
+        let a = try XCTUnwrap(glance(#"{"id":"00FF5","fen":"\#(fen)","pre":"e7h4"}"#))
+        var b = a; b.puzzle?.id = "00FF6"
+        XCTAssertTrue(a.sameForecast(a, from: 1))
+        XCTAssertFalse(a.sameForecast(b, from: 1))
+        let back = try XCTUnwrap(Glance.decode(a.encoded()))
+        XCTAssertEqual(back.puzzle, a.puzzle, "it round-trips")
+    }
+}

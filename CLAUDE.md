@@ -197,6 +197,13 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   (`WatchBridge.getHistory` / `clearHistory`, a `history` event) and the page asks "Bring in your watch's progress?":
   Bring them in merges by Open's rules (a record the iPhone lacks or has older; a rating that counted more games), No
   (a Reset meant it) takes nothing. Either way the history is forgotten and the watch follows the iPhone. Open pinned at `b1c8846` (Open #61, a lighter first load; #62). Lands in 1.0 (6).
+- **4 Dec, for 1.0 (7)** (his picks; app #70–#72, Open #63): **App Shortcuts** (#480, `Shortcuts.swift`: Start
+  today's session, Tactics, Blind tactics in Spotlight, Siri and Shortcuts, through `Incoming.open`; the guard scans
+  `.actionsdata` as text); **`tools/bump_open.py`** (#482: a pin bump's every step in one command, commits nothing);
+  the **puzzle widget** (#479, `PuzzleWidget.swift`: Today's next puzzle as a board, small, large and StandBy, from the
+  glance's `puzzle` (Kit `Glance.Puzzle`, checked: legal setup move, one king each); a tap opens it in Tactics by
+  `thinkahead://puzzle?id=`; Open's maple board and cburnett pieces in the widget's own catalog). Open pinned at
+  `c9eccae`, sets `open-c9eccae-7dba3697` (same puzzles). Not yet checked on a device: a shortcut run from Spotlight.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run

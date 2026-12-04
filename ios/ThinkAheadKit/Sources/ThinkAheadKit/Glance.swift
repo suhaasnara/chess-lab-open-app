@@ -12,8 +12,11 @@ import Foundation
  - Watch: the watch app writes it (`Glance.watch`) from its own progress: tactics to try again and Blind tactics due.
 
  The file is small JSON:
-   {"v":1, "made":<ms>, "title":"Tactics 1850", "points":[{"at":<ms>, "n":3, "lines":["2 drills","1 endgame"], "hash":"#drills"}, …]}
+   {"v":1, "made":<ms>, "title":"Tactics 1850", "points":[{"at":<ms>, "n":3, "lines":["2 drills","1 endgame"], "hash":"#drills"}, …],
+    "puzzle":{"id":"00FF5", "fen":"…", "pre":"e7h4", "title":"Puzzle 1", "rating":1919}}
  `at` is when a point starts; the first point is "now" when it was made, later ones only where the counts change.
+ `puzzle` (roadmap #479, iPhone only, optional): your next puzzle on Today, for the puzzle widget. `fen` is the puzzle as
+ stored (Lichess's: before the opponent's setup move `pre`), so the widget plays `pre` itself and shows that move.
 */
 public struct Glance: Codable, Equatable {
     public struct Point: Codable, Equatable {
@@ -27,13 +30,60 @@ public struct Glance: Codable, Equatable {
         }
     }
 
+    /// The puzzle the puzzle widget shows, and a tap opens (`thinkahead://puzzle/<id>`).
+    public struct Puzzle: Codable, Equatable {
+        public var id: String
+        public var fen: String
+        public var pre: String?
+        public var title: String?
+        public var rating: Int?
+
+        public init(id: String, fen: String, pre: String? = nil, title: String? = nil, rating: Int? = nil) {
+            self.id = id; self.fen = fen; self.pre = pre; self.title = title; self.rating = rating
+        }
+
+        /// The position you face (after the setup move) and that move, for the highlight; nil when the FEN doesn't read
+        /// as a board (eight ranks of eight squares, one king each) or the setup move isn't legal there.
+        public var position: (board: Board, last: (Int, Int)?)? {
+            let rows = fen.split(separator: " ").first.map { $0.split(separator: "/", omittingEmptySubsequences: false) } ?? []
+            guard rows.count == 8, rows.allSatisfy({ r in r.reduce(0) { $0 + ($1.wholeNumberValue ?? 1) } == 8 }) else { return nil }
+            if let u = pre, !Board(fen: fen).legalMoves().contains(where: { $0 == u || $0 == u + "q" && u.count == 4 }) { return nil }
+            let line = Line(fen: fen, uci: pre.map { [$0] } ?? [])
+            guard line.count == (pre == nil ? 0 : 1), let b = line.boards.last,
+                  b.squares.filter({ $0 == "K" }).count == 1, b.squares.filter({ $0 == "k" }).count == 1 else { return nil }
+            return (b, line.lasts.last ?? nil)
+        }
+
+        /// Kept only when it is one the widget can show and the app can open: a plain id, a FEN that reads, a UCI move.
+        static func clean(_ p: Puzzle?) -> Puzzle? {
+            guard var p, p.id.range(of: "^[A-Za-z0-9]{1,16}$", options: .regularExpression) != nil, p.fen.count <= 100 else { return nil }
+            if let u = p.pre, u.range(of: "^[a-h][1-8][a-h][1-8][qrbn]?$", options: .regularExpression) == nil { return nil }
+            p.title = p.title.map { String($0.prefix(40)) }
+            if let r = p.rating, !(0...4000).contains(r) { p.rating = nil }
+            return p.position == nil ? nil : p
+        }
+    }
+
     public var v: Int
     public var made: Double
     public var title: String?           // a second fact for the watch ("Tactics 1850"); none on the iPhone
     public var points: [Point]
+    public var puzzle: Puzzle?
 
-    public init(made: Double, title: String? = nil, points: [Point]) {
-        self.v = 1; self.made = made; self.title = title; self.points = points
+    public init(made: Double, title: String? = nil, points: [Point], puzzle: Puzzle? = nil) {
+        self.v = 1; self.made = made; self.title = title; self.points = points; self.puzzle = puzzle
+    }
+
+    enum CodingKeys: String, CodingKey { case v, made, title, points, puzzle }
+
+    /// A puzzle that doesn't read is dropped, never the glance: the reviews widget keeps working.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        v = try c.decode(Int.self, forKey: .v)
+        made = try c.decode(Double.self, forKey: .made)
+        title = try c.decodeIfPresent(String.self, forKey: .title)
+        points = try c.decode([Point].self, forKey: .points)
+        puzzle = (try? c.decodeIfPresent(Puzzle.self, forKey: .puzzle)) ?? nil
     }
 
     /// The App Group both halves can read (the app and its widget; on the watch, the watch app and its complication).
@@ -50,6 +100,7 @@ public struct Glance: Codable, Equatable {
         }
         g.points = Glance.compact(g.points)
         if let t = g.title { g.title = String(t.prefix(40)) }
+        g.puzzle = Puzzle.clean(g.puzzle)
         return g
     }
 
@@ -87,7 +138,7 @@ public struct Glance: Codable, Equatable {
     /// The two say the same from `now` on (the point showing now, and every later one).
     public func sameForecast(_ other: Glance, from now: Double) -> Bool {
         func strip(_ p: Point?) -> Point? { p.map { Point(at: 0, n: $0.n, lines: $0.lines, hash: $0.hash) } }
-        return title == other.title && strip(point(at: now)) == strip(other.point(at: now))
+        return title == other.title && puzzle == other.puzzle && strip(point(at: now)) == strip(other.point(at: now))
             && points.filter { $0.at > now } == other.points.filter { $0.at > now }
     }
 
