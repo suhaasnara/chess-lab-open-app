@@ -209,6 +209,11 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   opens iOS's Save to sheet for a copy anywhere, such as iCloud Drive (`WatchBridge.saveTo`); the app asks for a rating
   on the 5th day Today's session is finished, again only after 120 days (`Native.sessionDone`, `WatchBridge.requestReview`;
   none in TestFlight). Open pinned at `b35fe1a`, sets `open-b35fe1a-7dba3697` (same puzzles).
+- **4 Dec, accessibility** (Open #65-#67, roadmap CLR-293): a board that takes moves is one Tab stop played with the
+  arrows and Enter/Space, moves said in `#board-live`, a screen reader's activation counts as a tap; dialogs keep the
+  focus and close on Escape (`window.Dialogs`; the app's own sheets still wait for their buttons); hidden drop-downs
+  are aria-hidden. Open pinned at `9c797ef`, sets `open-9c797ef-7dba3697` (same puzzles). Not yet checked on a device:
+  VoiceOver on the iPhone board, an iPad hardware keyboard on Today and Tactics.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
