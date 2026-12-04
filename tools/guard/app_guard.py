@@ -140,7 +140,7 @@ TEXT_EXT = set(G.TEXT_EXT) | {'.swift', '.plist', '.pbxproj', '.xcscheme', '.xcw
                               '.xcconfig', '.gitignore', '.gitattributes', '.lock',
                               '.actionsdata'}   # App Intents' metadata (JSON; App Shortcuts, roadmap #480): scanned as text
 BINARY_EXT = set(G.BINARY_EXT) | {'.pdf'}
-BUILD_BINARY_EXT = BINARY_EXT | {'.car', '.nib', '.ttf', '.otf', '.dylib', '.mobileprovision', '.data', '.sig'}
+BUILD_BINARY_EXT = BINARY_EXT | {'.car', '.nib', '.ttf', '.otf', '.dylib', '.mobileprovision', '.data', '.sig', '.version'}   # .version: App Intents' Siri phrase data marker (one byte)
 BUILD_NAMES = {'PkgInfo', 'CodeResources', 'embedded.mobileprovision'}
 MACHO = (b'\xcf\xfa\xed\xfe', b'\xce\xfa\xed\xfe', b'\xca\xfe\xba\xbe', b'\xfe\xed\xfa\xcf', b'\xbe\xba\xfe\xca')
 SKIP_DIRS = {'.git', 'node_modules'}   # caches are not skipped: if one is lying in the tree, the scan says so
@@ -308,6 +308,43 @@ def binary_runs(raw):
     return '\n'.join([runs_of(bytes(buf))] + vals)
 
 
+def lzfse_decode(raw):
+    """The bytes inside an LZFSE file (App Intents' Siri phrase data, Metadata.appintents/nlu/nlu.lzfse: roadmap #480), or
+    None when they can't be read here. On a Mac, Apple's libcompression reads every kind of block; elsewhere (Linux CI)
+    only stored blocks ('bvx-') are read in Python, and any other block is None. A file that isn't read is never passed."""
+    try:
+        import ctypes
+        lib = ctypes.CDLL('/usr/lib/libcompression.dylib')
+        lib.compression_decode_buffer.restype = ctypes.c_size_t
+        lib.compression_decode_buffer.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t,
+                                                  ctypes.c_void_p, ctypes.c_int]
+        size = max(4096, len(raw) * 8)
+        while size <= 256 << 20:
+            dst = ctypes.create_string_buffer(size)
+            n = lib.compression_decode_buffer(dst, size, raw, len(raw), None, 0x801)   # COMPRESSION_LZFSE
+            if n == 0:
+                return None
+            if n < size:
+                return dst.raw[:n]
+            size *= 4
+        return None
+    except OSError:
+        pass
+    out, i = bytearray(), 0
+    while i + 4 <= len(raw):
+        magic = raw[i:i + 4]
+        if magic == b'bvx$':
+            return bytes(out)
+        if magic != b'bvx-' or i + 8 > len(raw):
+            return None
+        n = int.from_bytes(raw[i + 4:i + 8], 'little')
+        if i + 8 + n > len(raw):
+            return None
+        out += raw[i + 8:i + 8 + n]
+        i += 8 + n
+    return None
+
+
 def check_file(rel, raw, mode, lock=None):
     """mode: 'repo' (working tree), 'history' (a blob of an old commit), 'build' (a built app)"""
     out, name = [], rel.rsplit('/', 1)[-1]
@@ -323,6 +360,11 @@ def check_file(rel, raw, mode, lock=None):
                 return out + [(rel, 0, 'a binary plist that does not parse')]
             check_config(name, rel, text, out, data=p)
             return check_text(text, rel, out=out)
+        if ext == '.lzfse':
+            data = lzfse_decode(raw)
+            if data is None:
+                return out + [(rel, 0, 'a compressed file that could not be read here, so not scanned [manifest]')]
+            return check_text(binary_runs(data), rel, names=False, urls=False, out=out)
         try:
             text = raw.decode('utf-8')
             is_text = '\x00' not in text and (ext in TEXT_EXT or name in BUILD_NAMES)
@@ -736,6 +778,8 @@ def canary():
         ('the private file inside the bundle', {'App.app/Watch/Watch.app/x.pdf': CAN['file']}, 'file'),
         ('an App Transport Security exception in the built Info.plist', {'App.app/Info.plist': plistlib.dumps({'NSAppTransportSecurity': {'NSAllowsArbitraryLoads': True}}, fmt=plistlib.FMT_BINARY)}, 'config'),
         ('a file the build should not hold', {'App.app/backup.zip': b'PK\x03\x04\x00\x00'}, 'manifest'),
+        ('… in the Siri phrase data (LZFSE, read before scanning)', {'App.app/Metadata.appintents/nlu/nlu.lzfse': b'bvx-' + len(b'\x00Siri open https://' + CAN['dotted_host'].encode() + b'\x00').to_bytes(4, 'little') + b'\x00Siri open https://' + CAN['dotted_host'].encode() + b'\x00' + b'bvx$'}, 'dotted'),
+        ('an LZFSE file that does not decode', {'App.app/Metadata.appintents/nlu/nlu.lzfse': b'bvx2' + bytes(40)}, 'manifest'),
         ('no ITSAppUsesNonExemptEncryption = NO', {'App.app/Info.plist': plistlib.dumps({**INFO_OK, 'ITSAppUsesNonExemptEncryption': True}, fmt=plistlib.FMT_BINARY)}, 'bundle'),
         ('the privacy manifest missing', {'App.app/PrivacyInfo.xcprivacy': None}, 'bundle'),
         ('a privacy manifest that declares tracking', {'App.app/PrivacyInfo.xcprivacy': plistlib.dumps({**PRIVACY_OK, 'NSPrivacyTracking': True}).decode()}, 'bundle'),
