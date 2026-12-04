@@ -7,7 +7,8 @@ import ThinkAheadKit
  - a .pgn file: from Files, Mail, Safari's downloads, AirDrop, or "Open in Think Ahead" in another app's share sheet
    (Info.plist declares the PGN type, so iOS offers this app for it). Its text is read here (PGN.text: any common
    encoding, at most 8 MB, nothing that isn't a PGN), then the page asks where it goes.
- - a link from the widget (thinkahead://open#drills): the page it names.
+ - a link from the widget (thinkahead://open#drills): the page it names; or from the puzzle widget
+   (thinkahead://puzzle?id=00FF5, roadmap #479): that puzzle, opened in Tactics.
  On a cold start the page isn't loaded yet when iOS hands over the file, so items wait here and the page asks for them
  when it starts; while it runs, a notification tells WatchBridge, which tells the page ("incoming").
 */
@@ -39,7 +40,15 @@ final class Incoming {
     }
 
     func handle(_ url: URL, inPlace: Bool) {
-        if url.scheme == "thinkahead" { open("#" + (url.fragment ?? "")); return }
+        if url.scheme == "thinkahead" {
+            if url.host == "puzzle" {
+                let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "id" }?.value ?? ""
+                if id.range(of: "^[A-Za-z0-9]{1,16}$", options: .regularExpression) != nil { add(["kind": "puzzle", "id": id]) }
+            } else {
+                open("#" + (url.fragment ?? ""))
+            }
+            return
+        }
         guard url.isFileURL else { return }
         DispatchQueue.global(qos: .userInitiated).async { self.read(url, inPlace: inPlace) }
     }
