@@ -23,7 +23,11 @@
     },
     "ios/App/Watch/Assets.xcassets/maple.imageset/maple.jpg": {
       "sha256": "bb87290d35132f95df5554e8b02ecdac91805e8298be9e77024a11c3479df85b",
-      "source": "Chess Lab Open site/assets/board/maple.jpg at 55b49bc, unchanged (tools/make_watch_assets.py); Lichess maple board, AGPLv3+"
+      "source": "Open site/assets/board/maple.jpg at b1c8846, unchanged (tools/make_watch_assets.py); Lichess maple board, AGPLv3+"
+    },
+    "ios/App/Widgets/Assets.xcassets/maple.imageset/maple.jpg": {
+      "sha256": "bb87290d35132f95df5554e8b02ecdac91805e8298be9e77024a11c3479df85b",
+      "source": "Open site/assets/board/maple.jpg at b1c8846, unchanged (tools/make_watch_assets.py); Lichess maple board, AGPLv3+"
     }
   }
 }
