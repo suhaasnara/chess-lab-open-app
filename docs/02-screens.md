@@ -158,7 +158,7 @@ row, one fewer after 2 misses).
 │  ( Play it | Think,      │
 │              reveal )    │
 │ Blind tactics            │
-│  Hidden moves   Auto ›   │  ← Auto, 2, 4, 6, 8
+│  Hidden moves   Auto ›   │  ← Auto, 2, 4, 6, 8 (and 10, 12, 16 from 44 mm)
 │ Tactics                  │
 │  Puzzles   Near rating › │  ← Easier / Near / Harder (±250 around your rating, shifted 200)
 │ Board coordinates On  ◉  │  ← a–h and 1–8 inside the edge squares, as on Open

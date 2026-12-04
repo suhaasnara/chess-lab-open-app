@@ -14,6 +14,10 @@ import ThinkAheadKit
  - Auto (Settings): one more hidden ply after 3 clean solves in a row, one fewer after 2 misses (Rules.autoStep).
  When it's over the board plays it all out (the hidden moves, then the solution); ‹ › or the Digital Crown step through.
 */
+/// The most hidden plies this watch shows. The sets carry 16 before each puzzle (Open's tools/build_watch_sets.js), the
+/// site's own maximum, so 16 is the cap; 40 and 41 mm watches stop at 8, where 16 shrank the moves to 6.6 pt (roadmap #284).
+let blindMaxPlies = watchScreen.width < 180 ? 8 : 16
+
 struct BlindSession: View {
     @EnvironmentObject var store: Store
     @AppStorage(WatchSettings.blindPlies) private var plies = 4
@@ -23,9 +27,8 @@ struct BlindSession: View {
     var body: some View {
         Group {
             if let z = current {
-                // 40 and 41 mm watches show at most 8 hidden plies: 16 shrank the moves to 6.6 pt (roadmap #284). The
-                // puzzle records the plies it really hid.
-                BlindView(z: z, plies: min(currentPlies, watchScreen.width < 180 ? 8 : 16)) { next(z.id) }
+                // the puzzle records the plies it really hid (blindMaxPlies: 8 on 40 and 41 mm watches)
+                BlindView(z: z, plies: min(currentPlies, blindMaxPlies)) { next(z.id) }
                     .id(z.id)
             } else {
                 // all tried and none due yet is not "every one tried" (roadmap #282)
