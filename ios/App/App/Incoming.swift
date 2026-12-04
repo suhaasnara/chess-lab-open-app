@@ -39,14 +39,15 @@ final class Incoming {
     }
 
     func handle(_ url: URL, inPlace: Bool) {
-        if url.scheme == "thinkahead" {
-            // only a page name: "#" and lowercase letters, as the reminder's taps (shared/native.js)
-            let hash = "#" + (url.fragment ?? "")
-            if hash.range(of: "^#[a-z]{1,20}$", options: .regularExpression) != nil { add(["kind": "open", "hash": hash]) }
-            return
-        }
+        if url.scheme == "thinkahead" { open("#" + (url.fragment ?? "")); return }
         guard url.isFileURL else { return }
         DispatchQueue.global(qos: .userInitiated).async { self.read(url, inPlace: inPlace) }
+    }
+
+    /// A page to open (a widget's link, an App Shortcut): only a page name, "#" and lowercase letters, as the
+    /// reminder's taps (shared/native.js).
+    func open(_ hash: String) {
+        if hash.range(of: "^#[a-z]{1,20}$", options: .regularExpression) != nil { add(["kind": "open", "hash": hash]) }
     }
 
     private func read(_ url: URL, inPlace: Bool) {
