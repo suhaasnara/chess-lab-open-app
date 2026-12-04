@@ -19,7 +19,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 | --- | --- |
 | `capacitor.config.json` | `com.suhaasnarayanan.chessopen`, "Think Ahead", `webDir: www`, **no `server.url`** (the site is bundled), `contentInset: "never"` |
 | `www/` (generated, gitignored) | Open as pinned in `tools/open-pin.json`, copied by `tools/fetch_open.py` |
-| `ios/App/App/` | The iPhone app: Capacitor's shell, `WatchBridgePlugin.swift` (WatchBridge v2 + `ThinkAheadViewController`, which registers it), `Info.plist`, `PrivacyInfo.xcprivacy` |
+| `ios/App/App/` | The iPhone app: Capacitor's shell, `WatchBridgePlugin.swift` (WatchBridge v2 + `ThinkAheadViewController`, which registers it), `Incoming.swift` (files and links to open), `Shortcuts.swift` (App Shortcuts: Today, Tactics, Blind tactics), `Info.plist`, `PrivacyInfo.xcprivacy` |
 | `ios/App/Watch/` | The Apple Watch app (SwiftUI; a synced folder of the `Watch` target): Home, Tactics, Calculation, Blind tactics, Settings, About, `Store`, `Sync`, the asset catalog |
 | `ios/App/Watch/Sets/` (generated, gitignored) | The three puzzle sets the watch carries, built from the pinned Open |
 | `ios/ThinkAheadKit/` | The watch's logic as a Swift package (Board, the sets, `WatchProgress`, `Rules`), tested with `swift test` |
