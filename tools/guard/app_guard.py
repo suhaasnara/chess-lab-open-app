@@ -137,7 +137,8 @@ email_ok = lambda e: e.lower().endswith('@users.noreply.github.com') or e.lower(
 
 TEXT_EXT = set(G.TEXT_EXT) | {'.swift', '.plist', '.pbxproj', '.xcscheme', '.xcworkspacedata', '.entitlements',
                               '.xcprivacy', '.storyboard', '.strings', '.resolved', '.m', '.h', '.mjs', '.cjs', '.ts',
-                              '.xcconfig', '.gitignore', '.gitattributes', '.lock'}
+                              '.xcconfig', '.gitignore', '.gitattributes', '.lock',
+                              '.actionsdata'}   # App Intents' metadata (JSON; App Shortcuts, roadmap #480): scanned as text
 BINARY_EXT = set(G.BINARY_EXT) | {'.pdf'}
 BUILD_BINARY_EXT = BINARY_EXT | {'.car', '.nib', '.ttf', '.otf', '.dylib', '.mobileprovision', '.data', '.sig'}
 BUILD_NAMES = {'PkgInfo', 'CodeResources', 'embedded.mobileprovision'}
@@ -731,6 +732,7 @@ def canary():
         ('a private host compiled into the watch binary', {'App.app/Watch/Watch.app/Watch': b'\xcf\xfa\xed\xfe\x00 ' + CAN['dotted_host'].encode() + b'\x00'}, 'dotted'),
         ('… in a binary plist', {'App.app/Info.plist': plistlib.dumps({'X': 'https://' + CAN['dotted_host']}, fmt=plistlib.FMT_BINARY)}, 'dotted'),
         ('a canary text file inside the watch app', {'App.app/Watch/Watch.app/notes.txt': f'{CAN["phrase"]}'}, 'phrase'),
+        ('… in the App Intents metadata (scanned as text)', {'App.app/Metadata.appintents/extract.actionsdata': json.dumps({'actions': {'X': {'descriptionText': f'see https://{CAN["dotted_host"]}/'}}})}, 'dotted'),
         ('the private file inside the bundle', {'App.app/Watch/Watch.app/x.pdf': CAN['file']}, 'file'),
         ('an App Transport Security exception in the built Info.plist', {'App.app/Info.plist': plistlib.dumps({'NSAppTransportSecurity': {'NSAllowsArbitraryLoads': True}}, fmt=plistlib.FMT_BINARY)}, 'config'),
         ('a file the build should not hold', {'App.app/backup.zip': b'PK\x03\x04\x00\x00'}, 'manifest'),
