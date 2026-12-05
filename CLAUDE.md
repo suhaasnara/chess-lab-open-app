@@ -223,6 +223,9 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 - **4 Dec, phone landscape** (Open #70-#72; CLR-395): a phone on its side (landscape, under 500 px tall) gets the board
   in a sticky left column. Not reached in the app: the iPhone is portrait-only and iPads are at least 768 px tall (board
   pages pixel-identical at the four iPad sizes). Open pinned at `e17074b`, sets `open-e17074b-7dba3697` (same puzzles).
+- **4 Dec, before going public** (roadmap #37, #477): the last history scan is done and the repo is safe to make
+  public as it is (`docs/07-app-store.md`, step 4; delete CI run 43906341182 first). 1.0 is not offered on Mac or
+  Vision Pro (his call): untick both in Pricing and Availability (step D). Both steps are his.
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
