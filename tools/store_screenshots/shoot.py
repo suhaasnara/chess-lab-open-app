@@ -41,9 +41,9 @@ DEVICES = {   # key: (simulator name, device type, runtime, expected pixel size)
 # The phone and iPad shots, in App Store order: (file name, the screen helper.js opens, seconds to settle). Each is a fresh
 # launch with -demoPage (a thinkahead:// link would make iOS ask "Open in Think Ahead?" on the screenshot).
 PAGES = [
-    ('today', 'session', 7),
+    ('today', 'session', 9),
     ('drill', 'drills', 9),
-    ('report', 'report', 8),
+    ('report', 'report', 10),
     ('openings', 'opening:preset-italian', 16),
     ('puzzle', 'puzzle:PUZZLE', 8),
     ('calculation', 'calc:CALC', 8),
