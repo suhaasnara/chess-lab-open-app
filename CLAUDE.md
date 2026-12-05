@@ -1,6 +1,6 @@
 # chess-lab-open-app: Think Ahead, for iPhone and Apple Watch
 
-`~/Developer/chess-lab-open-app`, remote `github.com/suhaasnara/chess-lab-open-app` (**private for now, public later**,
+`~/Developer/chess-lab-open-app`, remote `github.com/suhaasnara/chess-lab-open-app` (**public since 4 Dec 2026**,
 GPL-3.0-or-later). The public iPhone and Apple Watch app around **Open**, the public website
 (`suhaasnara/chess-lab-open`, `~/Developer/chess-lab-open`). Both are shown to people as **Think Ahead** since 22 Nov 2026
 (called Chess Lab Open before; final once App Store Connect accepts the name); repo names, URLs and storage keys keep
