@@ -14,6 +14,8 @@ Written 16 Nov 2026 and followed since (Milestone A and Open's app layer are bui
    the Stage 1 checklist.
 6. [09-feedback.md](09-feedback.md): how his notes (from TestFlight or any test) become fixes: where notes go, the
    roadmap, which repo each fix lives in, checks, installs, a new TestFlight build, and closing the round.
+7. [10-store-listing.md](10-store-listing.md): the App Store product page field by field (screenshots, text, keywords,
+   review notes), his clicks to Submit for Review, and how the screenshots are retaken (`tools/store_screenshots/`).
 
 ## What changed on 18 Nov 2026
 

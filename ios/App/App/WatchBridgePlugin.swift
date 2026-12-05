@@ -4,6 +4,7 @@ import Capacitor
 import WatchConnectivity
 import WidgetKit
 import StoreKit
+import WebKit
 import ThinkAheadKit
 
 /*
@@ -331,7 +332,42 @@ class ThinkAheadViewController: CAPBridgeViewController {
             sv.maximumZoomScale = 1
             sv.bouncesZoom = false
         }
+        #if DEBUG
+        loadDemoState()
+        #endif
     }
+
+    #if DEBUG
+    /* App Store screenshots only (tools/store_screenshots, roadmap CLR-545); compiled out of Release, so nothing of it
+       ships. `xcrun simctl launch <iPhone> <bundle id> -demoState demo-state.json`, with that file copied into the
+       app's Library folder first: {"state": {localStorage key: string value}, "script": "optional JS"}, written by
+       tools/store_screenshots/demo_state.js. Before the page's first script, the page's storage is cleared and filled
+       from "state" (once per launch: later loads in the same run keep what the page saved), so every screenshot starts
+       from the same made-up progress; "script" runs once the page has loaded (the screenshot tool's helpers), with
+       `-demoPage <name>` as window.demoPage: which screen to show (a launch argument, as a thinkahead:// link makes
+       iOS ask "Open in Think Ahead?" first). */
+    private func loadDemoState() {
+        guard let name = UserDefaults.standard.string(forKey: "demoState"), !name.contains("/"),
+              let data = FileManager.default.contents(atPath: NSHomeDirectory() + "/Library/" + name),
+              let file = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let state = file["state"] as? [String: String],
+              let stateData = try? JSONSerialization.data(withJSONObject: state),
+              let json = String(data: stateData, encoding: .utf8)
+        else { return }
+        let fill = """
+        (function(){ if(sessionStorage.getItem('demo-loaded')) return; localStorage.clear();
+          const m=\(json); for(const k in m) localStorage.setItem(k,m[k]); sessionStorage.setItem('demo-loaded','1') })();
+        """
+        let ucc = webView?.configuration.userContentController
+        ucc?.addUserScript(WKUserScript(source: fill, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if let script = file["script"] as? String, !script.isEmpty {
+            let page = UserDefaults.standard.string(forKey: "demoPage") ?? ""
+            let arg = String(data: (try? JSONSerialization.data(withJSONObject: [page])) ?? Data(), encoding: .utf8) ?? "[\"\"]"
+            ucc?.addUserScript(WKUserScript(source: "window.demoPage=\(arg)[0];\n" + script,
+                                            injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        }
+    }
+    #endif
 }
 
 /// The Save to sheet's delegate: says which folder the copy went to (its name only), or nil when cancelled, once, then
