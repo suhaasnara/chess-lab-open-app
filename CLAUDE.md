@@ -25,6 +25,7 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 | `ios/ThinkAheadKit/` | The watch's logic as a Swift package (Board, the sets, `WatchProgress`, `Rules`), tested with `swift test` |
 | `tools/guard/` | The leak guard (`app_guard.py`; `privacy_guard.py` is a pinned copy of Open's, never edited here; `assets.lock`) |
 | `tools/` | `fetch_open.py`, `bump_open.py` (a pin bump in one command), `check_bundle.py`, `make_watch_assets.py`, `install_icon.swift` (his icon), `make_splash.swift` (the launch image), `check_network.py`, `import_private_swift.py` |
+| `tools/store_screenshots/` | The App Store screenshots: `shoot.py` (Debug build, its own simulators, the Debug-only `-demoState`/`-demoPage` hook), `demo_state.js` (made-up progress, through Open's Playwright), `helper.js`, `demo-games.json`; `docs/10-store-listing.md` |
 | `.github/workflows/` | `guard.yml` (Linux, every push) and `kit.yml` (Linux, PRs and main, when the Kit, the pin or `fetch_open.py` change), `app-build.yml` (macOS, by hand only) |
 | `.claude/agents/xcode-check.md` | Runs the two compile checks and the build scan, reports only the result |
 
@@ -233,6 +234,9 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
 - Open's unit tests run out of memory on his Mac's Node 26; run them with `node --max-old-space-size=8192 run.js`
   (CI uses Node 22).
 - The privacy policy is live: https://suhaasnarayanan.com/chess-lab-open/#about (Open #20; in the app since the pin bump).
+- **4 Dec, the product page** (roadmap CLR-545): `docs/10-store-listing.md` has every App Store field to paste, the
+  screenshots (`tools/store_screenshots/shoot.py`: iPhone 6.9" and 6.3", iPad 13", watch, from a made-up player's
+  progress) and his clicks to Submit for Review. No app preview for 1.0.
 - Open later: sending newer sets from the iPhone (design §2.4); the name;
   Open's welcome card shows again after a restore (harmless); Back up to a chosen place, longer watch
   lines (roadmap ideas from the device test). The private kit's shared copy is at Open `7d6432b` (28 Nov), the same
