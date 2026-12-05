@@ -1,11 +1,34 @@
 # The iPhone app on a GitHub macOS runner: an unsigned simulator build of Open (pinned, tools/open-pin.json) inside the
 # app, the build scan on the exact .app, the network check, and a screenshot of the app running in the simulator.
 # No Apple account, no signing, nothing installed anywhere but the runner's simulator.
-# Run by hand (Actions → App build → Run workflow): while this repo is private, macOS minutes count 10× against the
-# free quota (docs/03-leak-prevention.md §6). Once the repo is public it can run on every pull request.
+# The repo is public since 4 Dec 2026, so standard GitHub runners (macOS included) cost nothing: it runs on every pull
+# request and push to main that can change the built app (not on docs-only changes), and by hand. While the repo was
+# private it ran by hand only, as macOS minutes counted 10× (docs/03-leak-prevention.md §6).
+# Pushes run it on main; branches run it once, in their pull request (not twice, for the push and the PR).
 name: App build
 on:
+  push:
+    branches: [main]
+    paths:
+      - ios/**
+      - tools/**
+      - package.json
+      - package-lock.json
+      - capacitor.config.json
+      - .github/workflows/app-build.yml
+  pull_request:
+    paths:
+      - ios/**
+      - tools/**
+      - package.json
+      - package-lock.json
+      - capacitor.config.json
+      - .github/workflows/app-build.yml
   workflow_dispatch:
+# A newer push to the same branch or PR cancels the run still going.
+concurrency:
+  group: app-build-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
