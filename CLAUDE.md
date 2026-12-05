@@ -220,6 +220,9 @@ words, and name the Apple / Capacitor concept involved the first time it comes u
   `090597f`, sets `open-090597f-7dba3697` (same puzzles). Build number 8 for **1.0 (8)**.
 - **4 Dec, after 1.0 (8)** (Open #69, the last of CLR-293): list dots said in words, Today's heading, a skip link. Open
   pinned at `470cd37`, sets `open-470cd37-7dba3697` (same puzzles); for the version after 1.0 (8), build number unchanged.
+- **4 Dec, phone landscape** (Open #70-#72; CLR-395): a phone on its side (landscape, under 500 px tall) gets the board
+  in a sticky left column. Not reached in the app: the iPhone is portrait-only and iPads are at least 768 px tall (board
+  pages pixel-identical at the four iPad sizes). Open pinned at `e17074b`, sets `open-e17074b-7dba3697` (same puzzles).
 - Two Open PRs that pass apart can fail together (#34 + #35 on 23 Nov: a test listed Settings groups by name). Run
   Open's unit tests on main after merging more than one, before pinning.
 - Open's deploy can fail with "No artifacts named github-pages" (a GitHub timing race; 22 and 23 Nov). Don't re-run
