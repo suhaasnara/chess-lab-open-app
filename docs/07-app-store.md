@@ -59,7 +59,8 @@ publishes nothing. Only "Submit for Review" (and then releasing) makes it public
    for it above the bottom bar), and a landscape layout is a larger change in Open. The iPad keeps all four
    orientations.
 3. ~~**The real icon.**~~ **Done 22 Nov:** his design, a board-square shield (`docs/icon/`).
-4. **Make this repo public (#37)**, after a last history scan. GPL-3.0 (Stockfish) means the source must be available
+4. ~~**Make this repo public (#37)**~~ **Done 4 Dec:** public after the last history scan below (the CI run deleted first).
+   Originally: make it public after a last history scan. GPL-3.0 (Stockfish) means the source must be available
    to everyone who gets the app. The app's About page already links to this repo, which is a dead link while it's
    private. Do this before anyone but you gets a build, and before review.
    **History scan done 4 Dec:** every commit on every branch, every PR head (GitHub keeps them after a branch is
