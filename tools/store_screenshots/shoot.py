@@ -38,16 +38,17 @@ DEVICES = {   # key: (simulator name, device type, runtime, expected pixel size)
     'ipad': ('TA Store iPad 13', 'iPad-Pro-13-inch-M5-12GB', IOS, (2064, 2752)),
     'watch': ('TA Store Watch', 'Apple-Watch-Ultra-4-49mm', WATCHOS, (422, 514)),
 }
-# The phone and iPad shots, in App Store order: (file name, the screen helper.js opens, seconds to settle). Each is a fresh
+# The phone and iPad shots, in App Store order: (file name, the screen helper.js opens, seconds to settle: generous, since the helper waits for the page, then holds
+# its scroll for about 3 s, and a busy simulator is slower). Each is a fresh
 # launch with -demoPage (a thinkahead:// link would make iOS ask "Open in Think Ahead?" on the screenshot).
 PAGES = [
-    ('today', 'session', 9),
-    ('drill', 'drills', 9),
-    ('report', 'report', 10),
-    ('openings', 'opening:preset-italian', 16),
-    ('puzzle', 'puzzle:PUZZLE', 8),
-    ('calculation', 'calc:CALC', 8),
-    ('progress', 'charts', 8),
+    ('today', 'session', 13),
+    ('drill', 'drills', 13),
+    ('report', 'report', 14),
+    ('openings', 'opening:preset-italian', 20),
+    ('puzzle', 'puzzle:PUZZLE', 13),
+    ('calculation', 'calc:CALC', 13),
+    ('progress', 'charts', 13),
 ]
 CALC = 'zlgoC'   # the Calculation puzzle shown
 # -welcomed YES: the first-launch how-to counts as seen (an @AppStorage key, read from the launch arguments)

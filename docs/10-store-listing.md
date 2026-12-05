@@ -14,7 +14,8 @@ review notes point at each native part.
 ## 1. Screenshots
 
 Taken by `python3 -I tools/store_screenshots/shoot.py` (section 5 says how) into `build/store/screenshots/`
-(gitignored; `build/store/contact-sheet.png` shows them all at once). Plain app screens, no captions or frames
+(gitignored; `build/store/contact-sheet.png` shows them all at once). The set for 1.0, taken 5 Dec 2026 at Open
+`e17074b`, is kept on his Mac in `~/Developer/chess-lab-open-app/build/app-store/screenshots-submit/`. Plain app screens, no captions or frames
 (`07-app-store.md` never planned overlays). The progress on them belongs to "Sam Rivera", a made-up player; the games
 are public Lichess games (CC0) with every name, rating, date and link replaced.
 
