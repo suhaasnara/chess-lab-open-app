@@ -62,6 +62,12 @@ publishes nothing. Only "Submit for Review" (and then releasing) makes it public
 4. **Make this repo public (#37)**, after a last history scan. GPL-3.0 (Stockfish) means the source must be available
    to everyone who gets the app. The app's About page already links to this repo, which is a dead link while it's
    private. Do this before anyone but you gets a build, and before review.
+   **History scan done 4 Dec:** every commit on every branch, every PR head (GitHub keeps them after a branch is
+   deleted), PR descriptions and comments, and the CI logs were checked with `tools/app_guard.py all` and a wider pattern
+   search. Verdict: safe to make public as it is. Nothing to rotate, no history to rewrite. One cleanup first: delete
+   CI run 43906341182 (`gh run delete 43906341182`), whose log names a commit GitHub made for PR #2's test merge with
+   a personal author address. Optional: trim the private names from the descriptions of PRs #2, #14 and #19. Full
+   findings are in roadmap row #37.
 
 ## App Store Connect, step by step (You; about 20 minutes)
 
@@ -92,6 +98,9 @@ Lichess or Chess.com goes from your device to them, and nothing comes to us.) Th
 Collected**.
 
 **D. Pricing and availability.** Free. All countries except China mainland (if Games is primary).
+- **Not on Mac or Apple Vision Pro** (his call, 4 Dec, roadmap #477). App Store Connect offers an iPad app on Apple
+  silicon Macs and on Vision Pro by default. Untick both under Pricing and Availability before Submit for Review.
+  Nothing was tested there: WatchConnectivity is missing, and the widget and Files backup behave differently on a Mac.
 - **EU trader status:** EU law (the DSA) asks every developer whether they are a "trader". A free, unmonetised hobby
   app can declare **non-trader**. A trader's address and phone number are shown on the product page. This is your
   call.
