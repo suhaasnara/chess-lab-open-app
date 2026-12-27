@@ -150,9 +150,7 @@ Online (optional): Extra → Analyze my games fetches public games from the Lich
 
 Mac and Vision Pro are already off (#477). Nothing below is public until he presses Release after approval.
 
-1. **The build.** Upload 1.0 (9) first if the build to ship should carry what main has after 1.0 (8) (Open `e17074b`,
-   phone landscape and the last accessibility work), with `07-app-store.md` step F; otherwise use 1.0 (8). Wait for it
-   to finish processing (an email).
+1. **The build.** 1.0 (9) is uploaded (26 Dec 2026, Open `c78afd8`): use it once it has finished processing (an email).
 2. ASC → Apps → Think Ahead: Chess Trainer → **iOS App 1.0** (Prepare for Submission).
 3. **Previews and Screenshots:**
    - iPhone: open the 6.9" tab (or 6.3" if that is the one ASC marks as required) → delete the old four → drag in
