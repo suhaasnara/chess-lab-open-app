@@ -7,9 +7,14 @@ the Access-Control-Allow-Origin header). This sends each kind of request Open ma
 header. It reads public data only and changes nothing anywhere (the Lichess import is checked with its preflight,
 nothing is posted).
 
-  python3 -I tools/check_network.py      exit 0 if every API allows the app's origin
+A server that answers "too many requests" (HTTP 429) and still names the app's origin has answered the question, so it
+passes, marked "limited": GitHub's runners share their addresses, and Lichess limits them now and then (26 Dec 2026). A 429
+without the header, and any other error, still fails.
 
-Runs on the Mac and in the manual macOS CI job; not on every push, since it depends on other people's servers.
+  python3 -I tools/check_network.py              exit 0 if every API allows the app's origin
+  python3 -I tools/check_network.py --selftest   check the rule itself, with no network
+
+Runs on the Mac and in the macOS App build job; not in the Linux checks, since it depends on other people's servers.
 """
 import sys
 import urllib.error
@@ -42,17 +47,39 @@ def check(method, url, extra):
     return status, allow
 
 
+def verdict(status, allow):
+    """'ok', 'limited' (a 429 that still lets the app read it) or 'FAIL'"""
+    if allow not in (ORIGIN, '*'):
+        return 'FAIL'
+    return 'ok' if status < 400 else 'limited' if status == 429 else 'FAIL'
+
+
+def selftest():
+    cases = [(200, ORIGIN, 'ok'), (204, '*', 'ok'), (429, ORIGIN, 'limited'), (429, '*', 'limited'),
+             (429, None, 'FAIL'), (429, 'https://lichess.org', 'FAIL'), (200, None, 'FAIL'), (200, 'null', 'FAIL'),
+             (403, ORIGIN, 'FAIL'), (404, '*', 'FAIL'), (500, ORIGIN, 'FAIL'), (503, '*', 'FAIL')]
+    wrong = [c for c in cases if verdict(*c[:2]) != c[2]]
+    for status, allow, want in wrong:
+        print(f'  FAIL  HTTP {status}, {allow}: {verdict(status, allow)}, should be {want}')
+    print('Self-test: ' + (f'{len(wrong)} wrong.' if wrong else f'{len(cases)} cases right.'))
+    return 1 if wrong else 0
+
+
 def main():
-    bad = 0
+    if '--selftest' in sys.argv[1:]:
+        return selftest()
+    bad = limited = 0
     for what, method, url, extra in CHECKS:
         try:
             status, allow = check(method, url, extra)
         except Exception as e:
             print(f'  FAIL  {what}: {e.__class__.__name__}: {e}'); bad += 1; continue
-        ok = status < 400 and allow in (ORIGIN, '*')
-        print(f'  {"ok  " if ok else "FAIL"}  {what}: HTTP {status}, Access-Control-Allow-Origin: {allow}')
-        bad += not ok
-    print('Network: every API answers the app.' if not bad else f'Network check FAILED: {bad} of {len(CHECKS)}.')
+        v = verdict(status, allow)
+        print(f'  {v:<7} {what}: HTTP {status}, Access-Control-Allow-Origin: {allow}')
+        bad += v == 'FAIL'
+        limited += v == 'limited'
+    print(f'Network check FAILED: {bad} of {len(CHECKS)}.' if bad else 'Network: every API lets the app read its answers'
+          + (f' ({limited} of {len(CHECKS)} limited the request).' if limited else '.'))
     return 1 if bad else 0
 
 
